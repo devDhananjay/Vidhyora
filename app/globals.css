@@ -368,27 +368,43 @@
 
 @media print {
   @page {
-    margin: 14mm 16mm;
+    margin: 12mm 14mm;
   }
 
   html,
   body {
     background: #fff !important;
     color: #111 !important;
+    height: auto !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  .print-invoice-sheet {
+  /* Hide chrome that slips past Tailwind print:hidden in nested shells */
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-invoice-sheet,
+  .print-packing-slip {
     box-shadow: none !important;
-    border: none !important;
     width: 100% !important;
     max-width: 100% !important;
     overflow: visible !important;
+  }
+
+  .print-invoice-sheet {
+    border: none !important;
     padding: 0 !important;
   }
 
-  .print-invoice-sheet * {
+  .print-invoice-sheet *,
+  .print-packing-slip * {
     overflow: visible !important;
+  }
+
+  .print-packing-slip + .print-packing-slip {
+    break-before: page;
   }
 }

@@ -149,8 +149,8 @@ export function DashboardShell({
   const lockMainScroll = pathname === "/admin/support-chat";
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-surface text-foreground">
-      <header className="z-50 shrink-0 border-b border-border bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-surface text-foreground print:h-auto print:overflow-visible print:bg-white">
+      <header className="z-50 shrink-0 border-b border-border bg-background print:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
@@ -207,7 +207,7 @@ export function DashboardShell({
 
       {/* Mobile drawer */}
       {mobileOpen ? (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <div className="fixed inset-0 z-[60] print:hidden lg:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-black/40"
@@ -259,8 +259,8 @@ export function DashboardShell({
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1">
-        <aside className="hidden h-full w-64 shrink-0 overflow-y-auto border-r border-border bg-background lg:block">
+      <div className="flex min-h-0 flex-1 print:block print:min-h-0 print:overflow-visible">
+        <aside className="hidden h-full w-64 shrink-0 overflow-y-auto border-r border-border bg-background print:hidden lg:block">
           <nav className="space-y-1 p-4">
             {items.map((item) => (
               <NavLink
@@ -273,9 +273,9 @@ export function DashboardShell({
         </aside>
         <main
           className={cn(
-            "min-h-0 min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:p-8",
+            "min-h-0 min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:p-8 print:overflow-visible print:p-0",
             lockMainScroll
-              ? "flex flex-col overflow-hidden"
+              ? "flex flex-col overflow-hidden print:block"
               : "overflow-y-auto",
           )}
         >

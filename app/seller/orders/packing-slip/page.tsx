@@ -29,7 +29,7 @@ export default async function PackingSlipPage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl bg-white px-4 py-6 text-neutral-900">
+    <div className="mx-auto max-w-3xl bg-white px-4 py-6 text-neutral-900 print:max-w-none print:px-0 print:py-0">
       <div className="mb-6 flex items-center justify-between print:hidden">
         <div>
           <h1 className="text-xl font-semibold">Packing slips</h1>
@@ -40,7 +40,7 @@ export default async function PackingSlipPage({
         <PrintPackingSlipsButton />
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-8 print:space-y-0">
         {slips.map((slip, index) => {
           const addr = slip.shippingAddress || {};
           const line1 = [addr.line1, addr.addressLine1, addr.street]
@@ -58,7 +58,7 @@ export default async function PackingSlipPage({
           return (
             <section
               key={slip.id}
-              className="break-after-page rounded-xl border border-neutral-300 p-6 print:break-after-page print:rounded-none print:border-black"
+              className="print-packing-slip rounded-xl border border-neutral-300 p-6 print:rounded-none print:border print:border-black print:p-4"
             >
               <div className="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
                 <div>

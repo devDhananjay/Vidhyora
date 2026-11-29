@@ -33,7 +33,7 @@ export function AdminSellerSwitcher({
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#ead9c4] bg-[#f6ebe8] px-6 py-3 text-sm ${isPending ? "opacity-70" : ""}`}
+      className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#ead9c4] bg-[#f6ebe8] px-6 py-3 text-sm print:hidden ${isPending ? "opacity-70" : ""}`}
     >
       <p className="text-[#8b2e2e]">
         {isPending

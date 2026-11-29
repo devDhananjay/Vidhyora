@@ -193,7 +193,7 @@ export default async function SellerOrderDetailPage({
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Order Summary */}
+          {/* Order Summary — use order totals (amounts). orderItem.tax is GST %. */}
           <Card>
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
@@ -201,24 +201,62 @@ export default async function SellerOrderDetailPage({
             <CardContent className="space-y-3">
               <div className="flex justify-between text-sm">
                 <span>Subtotal</span>
-                <span>{formatCurrency(Number(orderItem.price) * orderItem.quantity)}</span>
+                <span>
+                  {formatCurrency(Number(orderItem.order.subtotal))}
+                </span>
               </div>
-              {Number(orderItem.discount) > 0 && (
+              {Number(orderItem.order.discount) > 0 ? (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Discount</span>
-                  <span>-{formatCurrency(Number(orderItem.discount))}</span>
+                  <span>
+                    -{formatCurrency(Number(orderItem.order.discount))}
+                  </span>
+                </div>
+              ) : null}
+              {Number(orderItem.order.shippingFee) > 0 ? (
+                <div className="flex justify-between text-sm">
+                  <span>Shipping</span>
+                  <span>
+                    {formatCurrency(Number(orderItem.order.shippingFee))}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex justify-between text-sm">
+                  <span>Shipping</span>
+                  <span>FREE</span>
                 </div>
               )}
+              {Number(orderItem.order.giftPackagingFee) > 0 ? (
+                <div className="flex justify-between text-sm">
+                  <span>Gift packaging</span>
+                  <span>
+                    {formatCurrency(Number(orderItem.order.giftPackagingFee))}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex justify-between text-sm">
-                <span>Tax</span>
-                <span>{formatCurrency(Number(orderItem.tax))}</span>
+                <span>
+                  Tax (GST
+                  {Number(orderItem.tax) > 0 && Number(orderItem.tax) <= 40
+                    ? ` ${Number(orderItem.tax)}%`
+                    : ""}
+                  )
+                </span>
+                <span>{formatCurrency(Number(orderItem.order.tax))}</span>
               </div>
               <div className="border-t pt-3">
                 <div className="flex justify-between font-semibold">
                   <span>Total</span>
-                  <span>{formatCurrency(Number(orderItem.total))}</span>
+                  <span>
+                    {formatCurrency(Number(orderItem.order.total))}
+                  </span>
                 </div>
               </div>
+              {orderItem.order.couponCode ? (
+                <p className="text-xs text-muted-foreground">
+                  Coupon: {orderItem.order.couponCode}
+                </p>
+              ) : null}
             </CardContent>
           </Card>
 

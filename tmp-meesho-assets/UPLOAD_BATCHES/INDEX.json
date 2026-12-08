@@ -1,0 +1,32 @@
+[
+  {
+    "batch": "BATCH01_Rings_9skus",
+    "category": "Rings",
+    "count": 9,
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/UPLOAD_BATCHES/BATCH01_Rings_9skus"
+  },
+  {
+    "batch": "BATCH02_Rings_6skus",
+    "category": "Rings",
+    "count": 6,
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/UPLOAD_BATCHES/BATCH02_Rings_6skus"
+  },
+  {
+    "batch": "BATCH03_Pendants-Lockets_8skus",
+    "category": "Pendants & Lockets",
+    "count": 8,
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/UPLOAD_BATCHES/BATCH03_Pendants-Lockets_8skus"
+  },
+  {
+    "batch": "BATCH04_Earrings-Studs_5skus",
+    "category": "Earrings & Studs",
+    "count": 5,
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/UPLOAD_BATCHES/BATCH04_Earrings-Studs_5skus"
+  },
+  {
+    "batch": "BATCH05_Bangles-Bracelets_3skus",
+    "category": "Bangles & Bracelets",
+    "count": 3,
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/UPLOAD_BATCHES/BATCH05_Bangles-Bracelets_3skus"
+  }
+]

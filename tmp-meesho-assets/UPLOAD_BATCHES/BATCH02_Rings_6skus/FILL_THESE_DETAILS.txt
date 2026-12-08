@@ -1,0 +1,51 @@
+CATEGORY: Rings
+Meesho path: Women Fashion > Accessories > Jewellery > Rings
+Products: 6 (max 9)
+
+01_VDY-RING-001.jpg
+  Name: VIDYORA Dual Stone Open Diamond Ring
+  SKU: VDY-RING-001
+  Price: ₹174 (site ₹249)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: A stunning open-style gold finish finger ring featuring a radiant emerald-cut halo centrepiece paired with a matching accent stone.
+
+02_RING-SQ-PAVE-GLD-01.jpg
+  Name: Geometric Square Pave-Set Gold Ring
+  SKU: RING-SQ-PAVE-GLD-01
+  Price: ₹174 (site ₹249)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Elevate your everyday luxury with this modern geometric square pave-set ring featuring a stylish split-shank band.
+
+03_VDR-RNG-VIO-001.jpg
+  Name: Enchanted Violet Blossom Open Ring
+  SKU: VDR-RNG-VIO-001
+  Price: ₹174 (site ₹249)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: An enchanting open ring featuring hand-enameled violet floral motifs, delicate pearls, and gold-finish vine detailing.
+
+04_RING-CHEV-SLV-01.jpg
+  Name: Elegant Diamond Chevron Wishbone Finger Ring
+  SKU: RING-CHEV-SLV-01
+  Price: ₹174 (site ₹249)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: A sleek V-shaped chevron ring embellished with sparkling pavé stones, perfect for stacking or understated everyday luxury.
+
+05_VDY-RG-LINK-01.jpg
+  Name: VIDYORA Diamond Gold Pave Link Ring
+  SKU: VDY-RG-LINK-01
+  Price: ₹188 (site ₹269)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Stunning anti-tarnish rose gold finish link ring featuring sparkling pave-set stones for everyday luxury.
+
+06_FR-MQ-GLD-001.jpg
+  Name: Marquise Cut Solitaire & Pavé Dual Band Gold Ring
+  SKU: FR-MQ-GLD-001
+  Price: ₹251 (site ₹359)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: An exquisite yellow gold-finished dual band ring featuring a brilliant marquise-cut solitaire paired with a delicate pavé chevron accent.

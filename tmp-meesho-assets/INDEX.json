@@ -1,0 +1,254 @@
+[
+  {
+    "category": "Rings",
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/Rings-pack1",
+    "count": 9,
+    "products": [
+      {
+        "name": "VIDYORA Golden Tulip Floral Finger Ring",
+        "sku": "VD-RING-TULIP-01",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "VIDYORA by Vidushi Interwoven Gold Finish Band Ring",
+        "sku": "V-RNG-001",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "VIDYORA Golden Intertwined Braided Band Ring",
+        "sku": "VDY-RING-BRAID-01",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Minimalist Open Heart Gold Finish Finger Ring",
+        "sku": "VID-RNG-HRT-001",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "VIDYORA Minimalist Geometric Gold Finish Finger Ring",
+        "sku": "VID-RNG-001",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 1
+      },
+      {
+        "name": "Vidyora Graceful Leaf Adjustable Finger Ring",
+        "sku": "VDY-RN-LEAF-01",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Celestial Crescent Moon & Solitaire Adjustable Finger Ring",
+        "sku": "VDY-RING-MOON-001",
+        "meeshoPrice": 104,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Vidyora Floral Solitaire Gold Finish Ring",
+        "sku": "VDY-RNG-001",
+        "meeshoPrice": 108,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Vidyora Elegance Multi-Stone Gold Finish Finger Ring",
+        "sku": "VDY-RING-001-ZQDYG1",
+        "meeshoPrice": 111,
+        "stock": 15,
+        "imgs": 2
+      }
+    ]
+  },
+  {
+    "category": "Rings",
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/Rings-pack2",
+    "count": 6,
+    "products": [
+      {
+        "name": "VIDYORA Dual Stone Open Diamond Ring",
+        "sku": "VDY-RING-001",
+        "meeshoPrice": 174,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Geometric Square Pave-Set Gold Ring",
+        "sku": "RING-SQ-PAVE-GLD-01",
+        "meeshoPrice": 174,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Enchanted Violet Blossom Open Ring",
+        "sku": "VDR-RNG-VIO-001",
+        "meeshoPrice": 174,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Elegant Diamond Chevron Wishbone Finger Ring",
+        "sku": "RING-CHEV-SLV-01",
+        "meeshoPrice": 174,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "VIDYORA Diamond Gold Pave Link Ring",
+        "sku": "VDY-RG-LINK-01",
+        "meeshoPrice": 188,
+        "stock": 15,
+        "imgs": 4
+      },
+      {
+        "name": "Marquise Cut Solitaire & Pav\u00e9 Dual Band Gold Ring",
+        "sku": "FR-MQ-GLD-001",
+        "meeshoPrice": 251,
+        "stock": 15,
+        "imgs": 2
+      }
+    ]
+  },
+  {
+    "category": "Pendants & Lockets",
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/Pendants-Lockets-pack3",
+    "count": 8,
+    "products": [
+      {
+        "name": "VIDYORA Gold Finish Butterfly Pendant Necklace",
+        "sku": "VDY-NEC-BUT-01",
+        "meeshoPrice": 139,
+        "stock": 15,
+        "imgs": 2
+      },
+      {
+        "name": "Elegance Crystal Turtle Pendant Necklace",
+        "sku": "VDY-TURTLE-PENDANT-01",
+        "meeshoPrice": 244,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Elegant Dual Layered Gold Finish Pendant Necklace",
+        "sku": "NECK-DUAL-GLD-01",
+        "meeshoPrice": 244,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Gold-Toned Multi-Charm Pendant Necklace with Mint Green Drop & Pearl",
+        "sku": "NK-MCHM-GRN-01",
+        "meeshoPrice": 279,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Radiant Evil Eye Gold-Plated Pendant Necklace with Cubic Zirconia",
+        "sku": "V-NECK-EVIL-EYE-01",
+        "meeshoPrice": 314,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Golden Caged Heart Crystal Pendant with Snake Chain",
+        "sku": "VID-PND-CAGHRT-01",
+        "meeshoPrice": 244,
+        "stock": 15,
+        "imgs": 2
+      },
+      {
+        "name": "VIDYORA Elegant Rose Gold Finish Pink & Green Stone Floral Necklace",
+        "sku": "VD-NECK-FL01",
+        "meeshoPrice": 244,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "VIDYORA Layered Pearl & Pink Stone Pendant Necklace",
+        "sku": "VDY-LNK-001",
+        "meeshoPrice": 209,
+        "stock": 15,
+        "imgs": 3
+      }
+    ]
+  },
+  {
+    "category": "Earrings & Studs",
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/Earrings-Studs-pack4",
+    "count": 5,
+    "products": [
+      {
+        "name": "VIDYORA Golden Heart Charm Hoop Earrings",
+        "sku": "VID-EAR-HRT-001",
+        "meeshoPrice": 118,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Geometric Square Mother of Pearl & Solitaire Rose Gold Stud Earrings",
+        "sku": "VY-ER-SQMOP-RG",
+        "meeshoPrice": 174,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "Contemporary Rose Gold Geometric Drop Earrings",
+        "sku": "VID-DRP-RG-CIRC01",
+        "meeshoPrice": 174,
+        "stock": 15,
+        "imgs": 2
+      },
+      {
+        "name": "VIDYORA Minimalist Rose Gold Mother of Pearl Drop Earrings",
+        "sku": "VD-EER-001",
+        "meeshoPrice": 160,
+        "stock": 15,
+        "imgs": 4
+      },
+      {
+        "name": "VIDYORA Rose Gold Finish Floral Stud Earrings",
+        "sku": "VDY-ER-CLV-001",
+        "meeshoPrice": 244,
+        "stock": 15,
+        "imgs": 4
+      }
+    ]
+  },
+  {
+    "category": "Bangles & Bracelets",
+    "folder": "/Users/meondev/Desktop/VIDYORA/tmp-meesho-assets/Bangles-Bracelets-pack5",
+    "count": 3,
+    "products": [
+      {
+        "name": "VIDYORA Dual Clover Black and White Enamel Gold-Finish Bangle",
+        "sku": "VDY-BNG-CLV-001",
+        "meeshoPrice": 209,
+        "stock": 15,
+        "imgs": 3
+      },
+      {
+        "name": "VIDYORA Golden Butterfly & Leaf Hinged Bangle",
+        "sku": "VID-BGL-BUTTERFLY-01-38RBZ1",
+        "meeshoPrice": 209,
+        "stock": 15,
+        "imgs": 2
+      },
+      {
+        "name": "Golden Butterfly Dual-Motif Pave Diamond Cuff Bangle",
+        "sku": "VID-BGL-BUTTERFLY-01",
+        "meeshoPrice": 209,
+        "stock": 15,
+        "imgs": 3
+      }
+    ]
+  }
+]

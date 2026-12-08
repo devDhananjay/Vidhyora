@@ -1,0 +1,1 @@
+(() => { window.__amzDocs = {}; return 'ok'; })()

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getOrderById } from "@/actions/orders/get-orders";
+import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { OrderDetailHeader } from "@/components/orders/order-detail-header";
 import { OrderItems } from "@/components/orders/order-items";
 import { OrderTimeline } from "@/components/orders/order-timeline";
@@ -19,7 +20,10 @@ export default async function OrderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const order = await getOrderById(id);
+  const [order, commerce] = await Promise.all([
+    getOrderById(id),
+    getCommerceSettings(),
+  ]);
 
   if (!order) {
     notFound();
@@ -39,7 +43,10 @@ export default async function OrderDetailPage({
 
         {/* Sidebar */}
         <div className="lg:col-span-1 space-y-6">
-          <OrderSummaryCard order={order} />
+          <OrderSummaryCard
+            order={order}
+            razorpayEnabled={commerce.razorpayEnabled}
+          />
           <div className="rounded-xl border p-6">
             <h3 className="mb-4 font-semibold">Documents</h3>
             <Link

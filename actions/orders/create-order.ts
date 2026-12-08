@@ -13,11 +13,8 @@ import { fulfillRazorpayCheckout } from "@/lib/payments/fulfill-razorpay";
 import { cartTotals, createShopOrder, stockError } from "@/lib/orders/place-order";
 import { resolveCartCouponDiscount } from "@/lib/coupons/coupon-utils";
 import { notifyOrderConfirmed } from "@/lib/email/transactional";
-import {
-  codUnavailableMessage,
-  isCodAvailableForPincode,
-} from "@/lib/shipping/cod";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
+import { createCheckoutStockHold } from "@/lib/orders/checkout-stock-hold";
 import {
   getRequestIp,
   rateLimit,
@@ -173,15 +170,10 @@ export async function createOrder(
     }
 
     if (validatedData.paymentMethod === "COD") {
-      if (!commerce.codEnabled) {
-        return { success: false, error: "Cash on Delivery is currently disabled" };
-      }
-      if (!isCodAvailableForPincode(address.postalCode)) {
-        return {
-          success: false,
-          error: codUnavailableMessage(address.postalCode),
-        };
-      }
+      return {
+        success: false,
+        error: "Cash on Delivery is not available. Please pay online.",
+      };
     }
 
     const availability = stockError(checkoutItems);
@@ -248,8 +240,9 @@ export async function createOrder(
     const occasionNote = validatedData.occasionNote || null;
 
     if (validatedData.paymentMethod === "RAZORPAY") {
+      const amountPaise = Math.round(totals.total * 100);
       const razorpayOrder = await razorpayService.createOrder({
-        amount: Math.round(totals.total * 100),
+        amount: amountPaise,
         currency: "INR",
         receipt: `chk${Date.now()}`.slice(0, 40),
         notes: {
@@ -257,12 +250,33 @@ export async function createOrder(
           addressId: address.id,
           couponCode: couponOptions.couponCode ?? "",
           hidePriceOnInvoice: hidePriceOnInvoice ? "1" : "0",
-          giftMessage: giftMessage ?? "",
-          occasionNote: occasionNote ?? "",
+          giftMessage: (giftMessage ?? "").slice(0, 200),
+          occasionNote: (occasionNote ?? "").slice(0, 200),
           fastDelivery: commerceShipping.fastDeliveryFee > 0 ? "1" : "0",
           buyNowItemId: buyNowItemId || "",
+          expectedAmountPaise: String(amountPaise),
         },
       });
+
+      try {
+        await createCheckoutStockHold({
+          userId,
+          razorpayOrderId: razorpayOrder.id,
+          lines: checkoutItems.map((item) => ({
+            variantId: item.variantId,
+            quantity: item.quantity,
+          })),
+        });
+      } catch (holdError) {
+        console.error("Checkout stock hold failed:", holdError);
+        return {
+          success: false,
+          error:
+            holdError instanceof Error
+              ? holdError.message
+              : "Could not reserve stock for payment",
+        };
+      }
 
       return {
         success: true,
@@ -380,6 +394,26 @@ export async function confirmRazorpayOrder(input: {
     }
     if (session?.user?.id && session.user.id !== address.userId) {
       return { success: false, error: "Invalid address" };
+    }
+
+    // Bind confirm to the Razorpay order notes (blocks address/user swap)
+    try {
+      const rpOrder = await razorpayService.getOrder(input.razorpay_order_id);
+      if (
+        rpOrder.notes?.addressId &&
+        rpOrder.notes.addressId !== address.id
+      ) {
+        return { success: false, error: "Payment does not match this address" };
+      }
+      if (
+        rpOrder.notes?.userId &&
+        rpOrder.notes.userId !== address.userId
+      ) {
+        return { success: false, error: "Payment does not match this account" };
+      }
+    } catch (error) {
+      console.error("confirmRazorpayOrder order lookup failed:", error);
+      return { success: false, error: "Could not verify payment with Razorpay" };
     }
 
     const result = await fulfillRazorpayCheckout({

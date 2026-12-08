@@ -1,0 +1,42 @@
+{
+  "category": "Bangles & Bracelets",
+  "meeshoPath": "Women Fashion / Accessories / Jewellery / Bangles & Bracelets",
+  "products": [
+    {
+      "file": "01_VDY-BNG-CLV-001.jpg",
+      "name": "VIDYORA Dual Clover Black and White Enamel Gold-Finish Bangle",
+      "sku": "VDY-BNG-CLV-001",
+      "meeshoPrice": 209,
+      "sitePrice": 299,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Elevate your everyday style with this elegant gold-finish bangle featuring charming dual black and white enamel clover motifs."
+    },
+    {
+      "file": "02_VID-BGL-BUTTERFLY-01-38RBZ1.jpg",
+      "name": "VIDYORA Golden Butterfly & Leaf Hinged Bangle",
+      "sku": "VID-BGL-BUTTERFLY-01-38RBZ1",
+      "meeshoPrice": 209,
+      "sitePrice": 299,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "An exquisite matte gold finish hinged bangle featuring delicate leaf motifs and a sparkling pav\u00e9 diamond-accented center butterfly."
+    },
+    {
+      "file": "03_VID-BGL-BUTTERFLY-01.jpg",
+      "name": "Golden Butterfly Dual-Motif Pave Diamond Cuff Bangle",
+      "sku": "VID-BGL-BUTTERFLY-01",
+      "meeshoPrice": 209,
+      "sitePrice": 299,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Elevate your ensemble with this elegant gold-finish cuff bangle, beautifully adorned with sparkling pave stones and two delicate interlocking butterfly motifs."
+    }
+  ]
+}

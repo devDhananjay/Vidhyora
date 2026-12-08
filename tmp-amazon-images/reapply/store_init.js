@@ -1,0 +1,1 @@
+(() => { window.__reDocs={}; return 'ok'; })()

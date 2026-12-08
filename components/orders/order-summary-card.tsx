@@ -2,16 +2,30 @@ import { formatCurrency } from "@/lib/utils";
 import type { OrderWithDetails } from "@/types/order";
 import { MapPin, CreditCard } from "lucide-react";
 import {
+  canPayCodOrderOnline,
   getPaymentProviderLabel,
   paymentProviderFrom,
 } from "@/lib/orders/order-utils";
 import { PaymentStatusBadge } from "@/components/orders/payment-status-badge";
+import { PayCodOnlineButton } from "@/components/orders/pay-cod-online-button";
 
 type OrderSummaryCardProps = {
   order: OrderWithDetails;
+  razorpayEnabled?: boolean;
 };
 
-export function OrderSummaryCard({ order }: OrderSummaryCardProps) {
+export function OrderSummaryCard({
+  order,
+  razorpayEnabled = true,
+}: OrderSummaryCardProps) {
+  const showPayOnline =
+    razorpayEnabled &&
+    canPayCodOrderOnline({
+      paymentStatus: order.paymentStatus,
+      orderStatus: order.orderStatus,
+      payments: order.payments,
+    });
+
   return (
     <div className="space-y-6">
       {/* Price Details */}
@@ -126,6 +140,18 @@ export function OrderSummaryCard({ order }: OrderSummaryCardProps) {
               {getPaymentProviderLabel(paymentProviderFrom(order.payments))}
             </span>
           </div>
+          {showPayOnline ? (
+            <div className="border-t pt-3">
+              <PayCodOnlineButton
+                orderId={order.id}
+                amount={Number(order.total)}
+                className="w-full"
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                Pay now with UPI / card — no need to keep cash ready.
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

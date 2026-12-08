@@ -157,9 +157,41 @@ export function getPaymentStatusLabel(
 }
 
 export function paymentProviderFrom(
-  payments?: Array<{ provider: string }> | null,
+  payments?: Array<{ provider: string; status?: string }> | null,
 ): string | null {
-  return payments?.[0]?.provider ?? null;
+  if (!payments?.length) return null;
+  const capturedOnline = payments.find(
+    (payment) =>
+      payment.provider === "RAZORPAY" && payment.status === "CAPTURED",
+  );
+  if (capturedOnline) return "RAZORPAY";
+  const cod = payments.find((payment) => payment.provider === "COD");
+  if (cod && cod.status !== "FAILED") return "COD";
+  return payments[0]?.provider ?? null;
+}
+
+export function canPayCodOrderOnline(order: {
+  paymentStatus: string;
+  orderStatus: string;
+  payments?: Array<{ provider: string; status: string }> | null;
+}): boolean {
+  if (
+    order.paymentStatus === "PAID" ||
+    order.paymentStatus === "REFUNDED" ||
+    order.paymentStatus === "PARTIALLY_REFUNDED"
+  ) {
+    return false;
+  }
+  if (
+    order.orderStatus === "CANCELLED" ||
+    order.orderStatus === "RETURNED" ||
+    order.orderStatus === "REFUNDED"
+  ) {
+    return false;
+  }
+  return (order.payments ?? []).some(
+    (payment) => payment.provider === "COD" && payment.status !== "CAPTURED",
+  );
 }
 
 export type SellerFulfillmentStep = {

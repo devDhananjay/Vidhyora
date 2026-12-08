@@ -5,12 +5,14 @@ import { format } from "date-fns";
 import { auth } from "@/lib/auth";
 import { getUserById } from "@/actions/admin/get-users";
 import { RoleBadge } from "@/components/admin/role-badge";
+import { ImpersonateUserButton } from "@/components/admin/impersonate-user-button";
 import { UserPasswordResetForm } from "@/components/admin/user-password-reset-form";
 import { UserProfileForm } from "@/components/admin/user-profile-form";
 import { UserRoleForm } from "@/components/admin/user-role-form";
 import { UserStatusActions } from "@/components/admin/user-status-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isPlatformAdmin, isSuperAdmin } from "@/lib/roles";
 import { formatCurrency } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -31,6 +33,15 @@ export default async function AdminUserDetailPage({
 
   const canAssignAdminRoles = session?.user?.role === "SUPER_ADMIN";
   const isSelf = session?.user?.id === user.id;
+  const actorRole = session?.user?.role;
+  const canImpersonate =
+    Boolean(actorRole) &&
+    !isSelf &&
+    user.isActive &&
+    !session?.impersonator &&
+    (isSuperAdmin(actorRole) ||
+      (!isPlatformAdmin(user.role) &&
+        (user.role === "CUSTOMER" || user.role === "SELLER")));
 
   return (
     <div className="space-y-6">
@@ -66,11 +77,19 @@ export default async function AdminUserDetailPage({
             </div>
           </div>
           {!isSelf ? (
-            <UserStatusActions
-              userId={user.id}
-              isActive={user.isActive}
-              role={user.role}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              {canImpersonate ? (
+                <ImpersonateUserButton
+                  userId={user.id}
+                  userLabel={user.name || user.email}
+                />
+              ) : null}
+              <UserStatusActions
+                userId={user.id}
+                isActive={user.isActive}
+                role={user.role}
+              />
+            </div>
           ) : (
             <p className="text-sm text-muted-foreground">
               This is your account

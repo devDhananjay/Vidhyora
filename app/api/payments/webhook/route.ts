@@ -3,6 +3,10 @@ import prisma from "@/lib/prisma";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
 import { fulfillRazorpayCheckout } from "@/lib/payments/fulfill-razorpay";
 import { notifyOrderConfirmed } from "@/lib/email/transactional";
+import {
+  releaseCheckoutHoldByRazorpayOrderId,
+  releaseStaleCheckoutHolds,
+} from "@/lib/orders/checkout-stock-hold";
 
 export const runtime = "nodejs";
 
@@ -52,6 +56,18 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Housekeeping: free expired checkout holds on every webhook hit
+    void releaseStaleCheckoutHolds({ onlyExpired: true }).catch((error) =>
+      console.error("[webhook] expired hold sweep failed:", error),
+    );
+
+    if (
+      (eventType === "payment.failed" || eventType === "payment.cancelled") &&
+      payment?.order_id
+    ) {
+      await releaseCheckoutHoldByRazorpayOrderId(payment.order_id);
+    }
+
     if (
       (eventType === "payment.captured" || eventType === "order.paid") &&
       payment?.id &&
@@ -83,18 +99,87 @@ export async function POST(request: Request) {
       } else {
         const existing = await prisma.payment.findUnique({
           where: { transactionId: payment.order_id },
+          include: {
+            order: { include: { items: true } },
+          },
         });
         if (existing && existing.status !== "CAPTURED") {
-          await prisma.payment.update({
-            where: { id: existing.id },
-            data: {
-              status: "CAPTURED",
-              providerPaymentId: payment.id,
-            },
-          });
-          await prisma.order.update({
-            where: { id: existing.orderId },
-            data: { paymentStatus: "PAID", orderStatus: "CONFIRMED" },
+          const order = existing.order;
+          const shouldConfirm = order.orderStatus === "ORDERED";
+
+          // Amount check for COD→online captures (existing order total is fixed)
+          try {
+            const { razorpayService } = await import(
+              "@/lib/payments/razorpay-service"
+            );
+            const rpPayment = await razorpayService.getPaymentDetails(
+              payment.id,
+            );
+            const expectedPaise = Math.round(Number(order.total) * 100);
+            if (Number(rpPayment.amount) !== expectedPaise) {
+              console.error(
+                `[webhook] COD convert amount mismatch order=${order.id} paid=${rpPayment.amount} expected=${expectedPaise}`,
+              );
+              return NextResponse.json(
+                { ok: false, error: "Amount mismatch" },
+                { status: 400 },
+              );
+            }
+          } catch (verifyError) {
+            console.error("[webhook] amount verify failed:", verifyError);
+            return NextResponse.json(
+              { ok: false, error: "Could not verify payment amount" },
+              { status: 500 },
+            );
+          }
+
+          await prisma.$transaction(async (tx) => {
+            await tx.payment.update({
+              where: { id: existing.id },
+              data: {
+                status: "CAPTURED",
+                provider: "RAZORPAY",
+                providerPaymentId: payment.id,
+              },
+            });
+
+            await tx.payment.updateMany({
+              where: {
+                orderId: order.id,
+                provider: "COD",
+                status: { not: "CAPTURED" },
+              },
+              data: { status: "FAILED" },
+            });
+
+            await tx.order.update({
+              where: { id: order.id },
+              data: {
+                paymentStatus: "PAID",
+                ...(shouldConfirm
+                  ? { orderStatus: "CONFIRMED" as const }
+                  : {}),
+              },
+            });
+
+            if (shouldConfirm) {
+              for (const item of order.items) {
+                await tx.productVariant.update({
+                  where: { id: item.variantId },
+                  data: {
+                    stock: { decrement: item.quantity },
+                    reservedStock: { decrement: item.quantity },
+                  },
+                });
+              }
+              await tx.orderStatusHistory.create({
+                data: {
+                  orderId: order.id,
+                  status: "CONFIRMED",
+                  note: "Paid online via Razorpay webhook (COD conversion)",
+                },
+              });
+            }
           });
         }
       }

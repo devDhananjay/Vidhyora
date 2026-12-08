@@ -1,0 +1,30 @@
+[
+  {
+    "sku": "VDY-NEC-BUT-01",
+    "cat": "Pendants",
+    "name": "VIDYORA Gold Finish Butterfly Pendant Necklace",
+    "stock": 3,
+    "vertical": "pendant_locket"
+  },
+  {
+    "sku": "VDY-TURTLE-PENDANT-01",
+    "cat": "Pendants",
+    "name": "Elegance Crystal Turtle Pendant Necklace",
+    "stock": 1,
+    "vertical": "pendant_locket"
+  },
+  {
+    "sku": "VDY-STU-BLU-001",
+    "cat": "Stud Earrings",
+    "name": "Vidyora Serene Blue Floral Enamel Stud Earrings",
+    "stock": 4,
+    "vertical": "earring"
+  },
+  {
+    "sku": "VDY-BNG-CLV-001",
+    "cat": "Bangles",
+    "name": "VIDYORA Dual Clover Black and White Enamel Gold-Finish Bangle",
+    "stock": 3,
+    "vertical": "bangle_bracelet_armlet"
+  }
+]

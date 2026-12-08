@@ -1,0 +1,2 @@
+chunks=10
+file=C_bangle-bracelet-armlet_90e0d6acca2249bf_3011-1139FK_REQ6AIX6X6L6H.xls

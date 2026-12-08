@@ -12,6 +12,8 @@ import {
   phoneAccountEmail,
   phoneLocalDigits,
 } from "@/lib/sms/send-sms";
+import { verifyImpersonationToken } from "@/lib/auth/impersonation-token";
+import { isPlatformAdmin, isSuperAdmin } from "@/lib/roles";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -133,7 +135,7 @@ async function authorizePhoneOtp(credentials: unknown) {
   };
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
   providers: [
@@ -179,6 +181,88 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
       authorize: authorizePhoneOtp,
     }),
+    Credentials({
+      id: "impersonate",
+      name: "Admin impersonation",
+      credentials: {
+        token: { label: "Token", type: "text" },
+      },
+      async authorize(credentials) {
+        const token =
+          typeof credentials?.token === "string" ? credentials.token : "";
+        const payload = verifyImpersonationToken(token);
+        if (!payload) return null;
+
+        if (payload.kind === "restore") {
+          const admin = await prisma.user.findUnique({
+            where: { id: payload.adminId },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              image: true,
+              role: true,
+              isActive: true,
+            },
+          });
+          if (!admin?.isActive || !isPlatformAdmin(admin.role)) return null;
+          return {
+            id: admin.id,
+            email: admin.email,
+            name: admin.name,
+            image: admin.image,
+            role: admin.role,
+          };
+        }
+
+        const [admin, target] = await Promise.all([
+          prisma.user.findUnique({
+            where: { id: payload.adminId },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              role: true,
+              isActive: true,
+            },
+          }),
+          prisma.user.findUnique({
+            where: { id: payload.targetUserId },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              image: true,
+              role: true,
+              isActive: true,
+            },
+          }),
+        ]);
+
+        if (!admin?.isActive || !isPlatformAdmin(admin.role)) return null;
+        if (!target?.isActive) return null;
+        if (admin.id === target.id) return null;
+        if (
+          !isSuperAdmin(admin.role) &&
+          target.role !== "CUSTOMER" &&
+          target.role !== "SELLER"
+        ) {
+          return null;
+        }
+
+        return {
+          id: target.id,
+          email: target.email,
+          name: target.name,
+          image: target.image,
+          role: target.role,
+          impersonatorId: admin.id,
+          impersonatorRole: admin.role,
+          impersonatorName: admin.name,
+          impersonatorEmail: admin.email,
+        };
+      },
+    }),
   ],
   callbacks: {
     ...authConfig.callbacks,
@@ -211,8 +295,47 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.id = dbUser.id;
           token.role = dbUser.role;
         }
+        if (user.name !== undefined) token.name = user.name;
+        if (user.email) token.email = user.email;
+        if (user.image !== undefined) token.picture = user.image;
+
+        if (user.impersonatorId && user.impersonatorRole) {
+          token.impersonatorId = user.impersonatorId;
+          token.impersonatorRole = user.impersonatorRole;
+          token.impersonatorName = user.impersonatorName ?? null;
+          token.impersonatorEmail = user.impersonatorEmail ?? null;
+        } else {
+          delete token.impersonatorId;
+          delete token.impersonatorRole;
+          delete token.impersonatorName;
+          delete token.impersonatorEmail;
+        }
       }
+
       return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as UserRole;
+        if (typeof token.name === "string" || token.name === null) {
+          session.user.name = token.name;
+        }
+        if (typeof token.email === "string") {
+          session.user.email = token.email;
+        }
+        if (token.impersonatorId && token.impersonatorRole) {
+          session.impersonator = {
+            id: token.impersonatorId,
+            role: token.impersonatorRole,
+            name: token.impersonatorName ?? null,
+            email: token.impersonatorEmail ?? null,
+          };
+        } else {
+          delete session.impersonator;
+        }
+      }
+      return session;
     },
   },
   events: {

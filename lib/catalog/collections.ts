@@ -19,12 +19,13 @@ export const COLLECTION_MAP: Record<string, CollectionDefinition> = {
     title: "Jewellery Under ₹50,000",
     metaTitle: "Buy Affordable Jewellery Online Under 50000",
     description:
-      "Shop affordable stainless steel fashion jewellery under ₹50,000 on VIDYORA — gold-finish rings, earrings, necklaces and bracelets with pan-India delivery.",
+      "Shop affordable anti tarnish stainless steel jewellery under ₹50,000 on VIDYORA — gold-finish rings, earrings, necklaces and bracelets with pan-India delivery.",
     intro:
-      "Discover everyday jewellery under ₹50,000 — stylish gold-finish pieces curated for daily wear and thoughtful gifting without stretching your budget.",
+      "Discover everyday anti tarnish jewellery under ₹50,000 — 316L stainless steel gold-finish pieces for daily wear and gifting without stretching your budget.",
     keywords: [
       "jewellery under 50000",
-      "affordable fashion jewellery",
+      "anti tarnish jewellery",
+      "affordable stainless steel jewellery",
       "gold finish jewellery under 50k",
       "buy jewellery online India",
     ],
@@ -79,13 +80,14 @@ export const COLLECTION_MAP: Record<string, CollectionDefinition> = {
     title: "Daily Wear Jewellery",
     metaTitle: "Daily Wear Jewellery Online",
     description:
-      "Shop daily wear jewellery online at VIDYORA — lightweight earrings, rings and pendants for office, travel and everyday elegance.",
+      "Shop anti tarnish daily wear jewellery online at VIDYORA — lightweight 316L stainless steel earrings, rings and pendants for office and everyday elegance.",
     intro:
-      "Comfortable, stackable and work-ready — daily wear jewellery designed to go from morning meetings to evening plans without feeling heavy or overdone.",
+      "Comfortable, stackable and work-ready — anti tarnish daily wear jewellery in stainless steel, made to go from morning meetings to evening plans.",
     keywords: [
       "daily wear jewellery",
-      "everyday jewellery online",
-      "lightweight jewellery",
+      "anti tarnish jewellery",
+      "everyday stainless steel jewellery",
+      "lightweight waterproof jewellery",
       "office wear earrings",
     ],
     filters: { occasion: "daily", collection: "Daily Wear" },

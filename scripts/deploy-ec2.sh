@@ -76,8 +76,18 @@ fi
 rm -rf /tmp/sharp-install /home/ec2-user/.npm/_cacache
 node -e 'try{require("sharp");console.log("sharp_ok")}catch(e){console.log("sharp_fail",e.message)}' \
   || true
+cd /home/ec2-user/VIDYORA/app
+# Load app .env into this shell so PM2 --update-env picks live secrets
+# (PM2 does not auto-read .env; without this, old test keys can stick).
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
 cd /home/ec2-user/VIDYORA
 pm2 startOrReload ecosystem.config.cjs --update-env
+pm2 env 4 2>/dev/null | grep -E '^RAZORPAY_KEY_ID:|^NEXT_PUBLIC_RAZORPAY_KEY_ID:' | sed 's/\(SECRET\).*/\1=***/' || true
 df -h /
 REMOTE
 

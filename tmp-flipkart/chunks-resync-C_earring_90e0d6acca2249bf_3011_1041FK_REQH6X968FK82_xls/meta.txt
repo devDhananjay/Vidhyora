@@ -1,0 +1,4 @@
+chunks=9
+file=C_earring_90e0d6acca2249bf_3011-1041FK_REQH6X968FK82.xls
+b64len=348160
+binlen=261120

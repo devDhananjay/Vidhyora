@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
@@ -10,14 +10,12 @@ import {
   confirmRazorpayOrder,
   createOrder,
 } from "@/actions/orders/create-order";
-import {
-  codUnavailableMessage,
-  isCodAvailableForPincode,
-} from "@/lib/shipping/cod";
+import { releaseCheckoutHold } from "@/actions/orders/release-checkout-hold";
 import { calculateCartSummary } from "@/lib/cart/cart-utils";
 import type { CartWithItems } from "@/types/cart";
 import { appAlert } from "@/components/shared/app-dialog";
 import type { GuestAddressDraft } from "@/components/checkout/guest-address-form";
+import { buildRazorpayCheckoutOptions } from "@/lib/payments/razorpay-checkout";
 
 type AddressLite = {
   id: string;
@@ -31,6 +29,7 @@ type CheckoutSummaryProps = {
   selectedAddressId?: string;
   guestAddress?: GuestAddressDraft;
   addresses?: AddressLite[];
+  /** @deprecated COD is disabled site-wide */
   codEnabled?: boolean;
   giftNotesEnabled?: boolean;
   buyNowItemId?: string;
@@ -78,16 +77,11 @@ export function CheckoutSummary({
   itemCount,
   selectedAddressId,
   guestAddress,
-  addresses = [],
-  codEnabled = true,
   giftNotesEnabled = true,
   buyNowItemId,
 }: CheckoutSummaryProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [paymentMethod, setPaymentMethod] = useState<"RAZORPAY" | "COD">(
-    "RAZORPAY",
-  );
   const [hidePriceOnInvoice, setHidePriceOnInvoice] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
   const [occasionNote, setOccasionNote] = useState("");
@@ -106,21 +100,6 @@ export function CheckoutSummary({
       gstPercent: initialSummary.gstPercent,
     });
   }, [cart, initialSummary, fastDelivery]);
-
-  const selectedAddress = useMemo(
-    () => addresses.find((address) => address.id === selectedAddressId),
-    [addresses, selectedAddressId],
-  );
-  const checkoutPincode =
-    selectedAddress?.postalCode || guestAddress?.postalCode || "";
-  const codAvailable =
-    codEnabled && isCodAvailableForPincode(checkoutPincode);
-
-  useEffect(() => {
-    if (!codAvailable && paymentMethod === "COD") {
-      setPaymentMethod("RAZORPAY");
-    }
-  }, [codAvailable, paymentMethod]);
 
   const handlePlaceOrder = async () => {
     const usingGuest = Boolean(guestAddress);
@@ -142,10 +121,6 @@ export function CheckoutSummary({
         return;
       }
     }
-    if (paymentMethod === "COD" && !codAvailable) {
-      await appAlert(codUnavailableMessage(checkoutPincode));
-      return;
-    }
 
     startTransition(async () => {
       const formData = new FormData();
@@ -163,7 +138,7 @@ export function CheckoutSummary({
         formData.append("guestPostalCode", guestAddress.postalCode);
         formData.append("guestCountry", "IN");
       }
-      formData.append("paymentMethod", paymentMethod);
+      formData.append("paymentMethod", "RAZORPAY");
       formData.append(
         "hidePriceOnInvoice",
         hidePriceOnInvoice ? "true" : "false",
@@ -186,25 +161,9 @@ export function CheckoutSummary({
         return;
       }
 
-      if (paymentMethod === "COD") {
-        if (!result.data?.orderId) {
-          await appAlert("Failed to create order", { variant: "error" });
-          return;
-        }
-        if (usingGuest && result.data.orderNumber) {
-          router.push(
-            `/order-confirmed?n=${encodeURIComponent(result.data.orderNumber)}`,
-          );
-        } else {
-          router.push(`/orders/${result.data.orderId}?success=true`);
-        }
-        router.refresh();
-        return;
-      }
-
       if (!result.data?.razorpayOrderId) {
         await appAlert(
-          "Online payment could not start. Please try Cash on Delivery.",
+          "Online payment could not start. Please try again in a moment.",
           { variant: "error" },
         );
         return;
@@ -221,21 +180,20 @@ export function CheckoutSummary({
       try {
         await loadRazorpayScript();
       } catch {
-        await appAlert(
-          "Could not open Razorpay. Please try again or use Cash on Delivery.",
-          { variant: "error" },
-        );
+        await appAlert("Could not open Razorpay. Please try again.", {
+          variant: "error",
+        });
         return;
       }
 
-      const options = {
+      const options = buildRazorpayCheckoutOptions({
         key:
-          result.data.razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: Math.round(result.data.amount * 100),
-        currency: "INR",
-        name: "VIDYORA",
+          result.data.razorpayKeyId ||
+          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+          "",
+        amountPaise: Math.round(result.data.amount * 100),
+        orderId: result.data.razorpayOrderId,
         description: "Jewellery order",
-        order_id: result.data.razorpayOrderId,
         prefill: guestAddress
           ? {
               name: guestAddress.fullName,
@@ -243,11 +201,7 @@ export function CheckoutSummary({
               contact: guestAddress.phone,
             }
           : undefined,
-        handler: async (response: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) => {
+        handler: async (response) => {
           const confirmed = await confirmRazorpayOrder({
             addressId: payAddressId,
             razorpay_order_id: response.razorpay_order_id,
@@ -272,20 +226,17 @@ export function CheckoutSummary({
             await appAlert(confirmed.error, { variant: "error" });
           }
         },
-        modal: {
-          ondismiss: () => {
-            void appAlert("Payment cancelled. Your cart is still saved.");
-          },
+        onDismiss: () => {
+          void releaseCheckoutHold(result.data.razorpayOrderId);
+          void appAlert("Payment cancelled. Your cart is still saved.");
         },
-        theme: {
-          color: "#8b2e2e",
-        },
-      };
+      });
 
       const razorpay = new window.Razorpay(options);
       razorpay.on("payment.failed", () => {
+        void releaseCheckoutHold(result.data.razorpayOrderId);
         void appAlert(
-          "Payment failed. Your cart is still saved — try again or use COD.",
+          "Payment failed. Your cart is still saved — please try again.",
           { variant: "error" },
         );
       });
@@ -460,45 +411,16 @@ export function CheckoutSummary({
         </div>
       ) : null}
 
-      <div className="my-6 space-y-3">
-        <label className="flex cursor-pointer items-center gap-3">
-          <input
-            type="radio"
-            name="payment"
-            value="RAZORPAY"
-            checked={paymentMethod === "RAZORPAY"}
-            onChange={() => setPaymentMethod("RAZORPAY")}
-            className="size-4 accent-[#8b2e2e]"
-          />
-          <span className="text-sm">Online Payment (Razorpay)</span>
-        </label>
-        <label
-          className={`flex items-center gap-3 ${
-            codAvailable ? "cursor-pointer" : "cursor-not-allowed opacity-60"
-          }`}
-        >
-          <input
-            type="radio"
-            name="payment"
-            value="COD"
-            checked={paymentMethod === "COD"}
-            disabled={!codAvailable}
-            onChange={() => setPaymentMethod("COD")}
-            className="size-4 accent-[#8b2e2e]"
-          />
+      <div className="my-6">
+        <div className="flex items-center gap-3 rounded-xl border border-[#ead9c4]/80 bg-[#faf8f6] px-4 py-3">
+          <span className="size-4 rounded-full border-[5px] border-[#8b2e2e] bg-white" />
           <span className="text-sm">
-            Cash on Delivery
-            {!codEnabled ? (
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Cash on Delivery is currently unavailable
-              </span>
-            ) : !codAvailable && checkoutPincode ? (
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {codUnavailableMessage(checkoutPincode)}
-              </span>
-            ) : null}
+            Online payment
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              UPI, cards, net banking &amp; wallets via Razorpay
+            </span>
           </span>
-        </label>
+        </div>
       </div>
 
       <Button
@@ -509,16 +431,12 @@ export function CheckoutSummary({
           isPending || (!selectedAddressId && !guestAddress)
         }
       >
-        {isPending
-          ? "Processing..."
-          : paymentMethod === "COD"
-            ? "Place COD order"
-            : "Pay with Razorpay"}
+        {isPending ? "Processing..." : "Pay with Razorpay"}
       </Button>
 
       <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="size-4" />
-        Cart stays until payment succeeds or you place a COD order
+        Cart stays saved until payment succeeds
       </div>
     </div>
   );

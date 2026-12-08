@@ -1,0 +1,43 @@
+CATEGORY: Earrings & Studs
+Meesho path: Women Fashion > Accessories > Jewellery > Earrings & Studs
+Products: 5 (max 9)
+
+01_VID-EAR-HRT-001.jpg
+  Name: VIDYORA Golden Heart Charm Hoop Earrings
+  SKU: VID-EAR-HRT-001
+  Price: ₹118 (site ₹169)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA by Vidushi
+  Desc: Charming gold-finish hoop earrings featuring a dainty dangling puffy heart pendant.
+
+02_VY-ER-SQMOP-RG.jpg
+  Name: Geometric Square Mother of Pearl & Solitaire Rose Gold Stud Earrings
+  SKU: VY-ER-SQMOP-RG
+  Price: ₹174 (site ₹249)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: Vidyora
+  Desc: Modern rose gold-finish stud earrings featuring luminous mother-of-pearl square plaques accented with sparkling solitaire accents.
+
+03_VID-DRP-RG-CIRC01.jpg
+  Name: Contemporary Rose Gold Geometric Drop Earrings
+  SKU: VID-DRP-RG-CIRC01
+  Price: ₹174 (site ₹249)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Elevate your modern style with these chic rose gold drop earrings featuring a circular geometric design and delicate hanging chain accents.
+
+04_VD-EER-001.jpg
+  Name: VIDYORA Minimalist Rose Gold Mother of Pearl Drop Earrings
+  SKU: VD-EER-001
+  Price: ₹160 (site ₹229)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Sophisticated geometric drop earrings featuring a luminous mother-of-pearl inlay set in a polished rose gold finish.
+
+05_VDY-ER-CLV-001.jpg
+  Name: VIDYORA Rose Gold Finish Floral Stud Earrings
+  SKU: VDY-ER-CLV-001
+  Price: ₹244 (site ₹349)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Delicate rose gold finish floral stud earrings adorned with sparkling pavé stones for everyday elegance.

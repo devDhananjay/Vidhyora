@@ -1,0 +1,102 @@
+{
+  "category": "Pendants & Lockets",
+  "meeshoPath": "Women Fashion / Accessories / Jewellery / Pendants & Lockets",
+  "products": [
+    {
+      "file": "01_VDY-NEC-BUT-01.jpg",
+      "name": "VIDYORA Gold Finish Butterfly Pendant Necklace",
+      "sku": "VDY-NEC-BUT-01",
+      "meeshoPrice": 139,
+      "sitePrice": 199,
+      "stock": 15,
+      "brand": "VIDYORA by Vidushi",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "An exquisite gold-finish butterfly pendant necklace featuring delicate textured craftsmanship, perfect for everyday elegance."
+    },
+    {
+      "file": "02_VDY-TURTLE-PENDANT-01.jpg",
+      "name": "Elegance Crystal Turtle Pendant Necklace",
+      "sku": "VDY-TURTLE-PENDANT-01",
+      "meeshoPrice": 244,
+      "sitePrice": 349,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "A charming gold-finish turtle pendant necklace featuring a sparkling pink center stone and delicate pav\u00e9 accents."
+    },
+    {
+      "file": "03_NECK-DUAL-GLD-01.jpg",
+      "name": "Elegant Dual Layered Gold Finish Pendant Necklace",
+      "sku": "NECK-DUAL-GLD-01",
+      "meeshoPrice": 244,
+      "sitePrice": 349,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Chic dual-layered gold finish necklace featuring a sparkling solitaire droplet and a sleek modern drop bar."
+    },
+    {
+      "file": "04_NK-MCHM-GRN-01.jpg",
+      "name": "Gold-Toned Multi-Charm Pendant Necklace with Mint Green Drop & Pearl",
+      "sku": "NK-MCHM-GRN-01",
+      "meeshoPrice": 279,
+      "sitePrice": 399,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "A graceful gold-finish snake chain necklace adorned with sparkling pav\u00e9 loops, a delicate pearl, and a mint green teardrop pendant."
+    },
+    {
+      "file": "05_V-NECK-EVIL-EYE-01.jpg",
+      "name": "Radiant Evil Eye Gold-Plated Pendant Necklace with Cubic Zirconia",
+      "sku": "V-NECK-EVIL-EYE-01",
+      "meeshoPrice": 314,
+      "sitePrice": 449,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Ward off negativity in style with this stunning gold-plated evil eye necklace encrusted with sparkling cubic zirconia stones."
+    },
+    {
+      "file": "06_VID-PND-CAGHRT-01.jpg",
+      "name": "Golden Caged Heart Crystal Pendant with Snake Chain",
+      "sku": "VID-PND-CAGHRT-01",
+      "meeshoPrice": 244,
+      "sitePrice": 349,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "A radiant heart-cut faceted clear crystal encased in an intricate yellow gold wire cage, paired with an elegant snake chain."
+    },
+    {
+      "file": "07_VD-NECK-FL01.jpg",
+      "name": "VIDYORA Elegant Rose Gold Finish Pink & Green Stone Floral Necklace",
+      "sku": "VD-NECK-FL01",
+      "meeshoPrice": 244,
+      "sitePrice": 349,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "A charming gold-finished snake chain necklace featuring a delicate floral pendant with sparkling pink and green gemstone accents."
+    },
+    {
+      "file": "08_VDY-LNK-001.jpg",
+      "name": "VIDYORA Layered Pearl & Pink Stone Pendant Necklace",
+      "sku": "VDY-LNK-001",
+      "meeshoPrice": 209,
+      "sitePrice": 299,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Elegant anti-tarnish layered necklace featuring lustrous pearls and a charming pink gemstone pendant in gold finish."
+    }
+  ]
+}

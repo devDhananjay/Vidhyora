@@ -1,0 +1,44 @@
+(() => {
+  return (async () => {
+    const name = "C_ring_QUALITY_ENHANCE.xls";
+    const parts = window.__fkB64 || [];
+    if (!parts.length || parts.some(x => !x)) return { err: 'INCOMPLETE', n: parts.filter(Boolean).length, total: parts.length };
+    const b64 = parts.join('');
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const file = new File([bytes], name, { type: 'application/vnd.ms-excel' });
+    const input = document.querySelector('#upload-catalog-file');
+    if (!input) return { err: 'NO_INPUT' };
+    window.__fkUp = [];
+    const origFetch = window.fetch;
+    window.fetch = async function(...args) {
+      const url = typeof args[0]==='string' ? args[0] : (args[0] && args[0].url) || '';
+      const res = await origFetch.apply(this, args);
+      if (/upload|catalog|bulk-edit/i.test(url)) {
+        let text=''; try { text = await res.clone().text(); } catch(e) {}
+        window.__fkUp.push({url:url.slice(0,160), status:res.status, text:text.slice(0,500)});
+      }
+      return res;
+    };
+    const dt = new DataTransfer(); dt.items.add(file);
+    input.files = dt.files;
+    const propsKey = Object.keys(input).find(k => k.startsWith('__reactProps'));
+    const props = propsKey ? input[propsKey] : null;
+    if (props && typeof props.onChange === 'function') props.onChange({ target: input, currentTarget: input, bubbles: true, persist() {} });
+    else input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 1500));
+    // click Upload in dialog
+    const dialogs=[...document.querySelectorAll('dialog, [class*=Modal], [class*=Dialog], [class*=Drawer], div')];
+    const dlg=dialogs.find(d => /Upload Catalog File/i.test(d.innerText||'') && (d.innerText||'').includes(name) && (d.innerText||'').length < 600);
+    let uploadBtn = dlg && [...dlg.querySelectorAll('button')].find(b => (b.innerText||'').trim()==='Upload');
+    if (!uploadBtn) uploadBtn=[...document.querySelectorAll('button')].find(b => (b.innerText||'').trim()==='Upload' && /Upload Catalog File/i.test((b.closest('dialog,[class*=Drawer],[class*=Modal]')||document.body).innerText||''));
+    if (uploadBtn) {
+      const bp=Object.keys(uploadBtn).find(k=>k.startsWith('__reactProps'));
+      if (bp && uploadBtn[bp]?.onClick) uploadBtn[bp].onClick({preventDefault(){},stopPropagation(){},target:uploadBtn,currentTarget:uploadBtn,bubbles:true,persist(){}});
+      else uploadBtn.click();
+    }
+    await new Promise(r => setTimeout(r, 8000));
+    return { ok:true, name:input.files[0]?.name, size:input.files[0]?.size, clicked:!!uploadBtn, net:window.__fkUp, body:document.body.innerText.split('\n').map(s=>s.trim()).filter(s=>/success|fail|error|upload|invalid|catalog/i.test(s)).slice(0,20) };
+  })();
+})()

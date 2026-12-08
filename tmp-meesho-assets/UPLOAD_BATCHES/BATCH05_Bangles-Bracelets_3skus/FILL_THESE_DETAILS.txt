@@ -1,0 +1,27 @@
+CATEGORY: Bangles & Bracelets
+Meesho path: Women Fashion > Accessories > Jewellery > Bangles & Bracelets
+Products: 3 (max 9)
+
+01_VDY-BNG-CLV-001.jpg
+  Name: VIDYORA Dual Clover Black and White Enamel Gold-Finish Bangle
+  SKU: VDY-BNG-CLV-001
+  Price: ₹209 (site ₹299)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Elevate your everyday style with this elegant gold-finish bangle featuring charming dual black and white enamel clover motifs.
+
+02_VID-BGL-BUTTERFLY-01-38RBZ1.jpg
+  Name: VIDYORA Golden Butterfly & Leaf Hinged Bangle
+  SKU: VID-BGL-BUTTERFLY-01-38RBZ1
+  Price: ₹209 (site ₹299)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: An exquisite matte gold finish hinged bangle featuring delicate leaf motifs and a sparkling pavé diamond-accented center butterfly.
+
+03_VID-BGL-BUTTERFLY-01.jpg
+  Name: Golden Butterfly Dual-Motif Pave Diamond Cuff Bangle
+  SKU: VID-BGL-BUTTERFLY-01
+  Price: ₹209 (site ₹299)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Elevate your ensemble with this elegant gold-finish cuff bangle, beautifully adorned with sparkling pave stones and two delicate interlocking butterfly motifs.

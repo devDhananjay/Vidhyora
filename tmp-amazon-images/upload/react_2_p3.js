@@ -1,0 +1,4 @@
+(() => {
+          window.__docParts["VIDYORA_product_2.jpg"].parts[3] = "IEkxg7P8SPcQY+tCDY7MAN3j5ileKAX8w/UZVqXasZYzPxGV6ToSMV5dmQlG1L9LEiVtKx3DqwUaEtCzuRJgfUj+pAJExpAtIl9RBMjfmDetW9ovV1F6wgAWxh7GMtFittWEMbli9WMDU5FuMwcaLfBk8nqWfmp2teRX/avAlV22IIO35D9Q9vmL8w90T07T5bf8xvQcnkxlyx7iFXIQxkZaPmECARC1T7x+8fMQKRIj7kSYBEyOpImR7wIAhUzb0N6GzIsFQfUZqYF+N6Nnbw2vr7/j/tMbJat7iae7s9u6MIPZvx4kAdniI+Iq/MAn2frFJxSNq0sZn4jKqnQlnL/EZTEMRl2MGku+A3H3NED98XqQG4u6Ix/UjEkwSnmHQqfeACO43MthFMZqxAKsfuk3TUCdiAELyBPOxIbj7gR2As5HD+4+ZAbjwits7/N/vAIr3Q6EiRLKfHBjFoGP3yJeALxi0AKXg2bcgWkSYEcEjeiRsaMaKKAIxJ+KMYk8wpjxRRSFDZP4jKg8kRRQxGRR4opcQaKKKAKLZiigEluZfBh0yd8NFFACghh8wNle/EUURqzDRiEUUZHiiigD7354PzG2fBiigCMaKKAKKKKAKKKKARMknmKKICxRRRKf/9k=";
+          return {name:"VIDYORA_product_2.jpg", part:3, totalParts:4, have: window.__docParts["VIDYORA_product_2.jpg"].parts.filter(Boolean).length};
+        })()

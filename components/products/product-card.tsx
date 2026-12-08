@@ -88,9 +88,21 @@ export function ProductCard({
   const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
 
-  const listingQuery = searchParams?.toString() || "";
-  const fromPath = listingQuery ? `${pathname}?${listingQuery}` : pathname;
-  const productHref = `/products/${product.slug}?from=${encodeURIComponent(fromPath)}`;
+  // Keep listing filters (category, sort) but never carry an existing from=.
+  // On a product page the current URL is not a listing. Encoding it makes every
+  // related link a new unique URL, so crawlers loop and egress blows up.
+  const params = new URLSearchParams(searchParams?.toString() || "");
+  params.delete("from");
+  const onProductDetail = pathname.startsWith("/products/");
+  const listingQuery = onProductDetail ? "" : params.toString();
+  const fromPath = onProductDetail
+    ? ""
+    : listingQuery
+      ? `${pathname}?${listingQuery}`
+      : pathname;
+  const productHref = fromPath
+    ? `/products/${product.slug}?from=${encodeURIComponent(fromPath)}`
+    : `/products/${product.slug}`;
 
   useEffect(() => {
     if (!hovering || gallery.length < 2) return;

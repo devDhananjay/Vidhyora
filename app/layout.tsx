@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Bodoni_Moda, Caveat, Montserrat } from "next/font/google";
 import "./globals.css";
 import { FirebaseAnalytics } from "@/components/firebase/firebase-analytics";
+import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
 import { AppDialogProvider } from "@/components/shared/app-dialog";
 import { ActionToastProvider } from "@/components/shared/action-toast";
 import { CartDrawerProvider } from "@/components/cart/cart-drawer";
@@ -106,6 +107,9 @@ export default function RootLayout({
           <ActionToastProvider>
             <CartDrawerProvider>
               <WishlistDrawerProvider>
+                <Suspense fallback={null}>
+                  <ImpersonationBanner />
+                </Suspense>
                 <Suspense fallback={null}>
                   <NavigationLoader />
                 </Suspense>

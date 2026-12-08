@@ -890,6 +890,21 @@ model ProcessedWebhook {
   @@unique([provider, eventId])
 }
 
+/// Soft stock hold while a Razorpay checkout payment window is open.
+model CheckoutStockHold {
+  id              String    @id @default(cuid())
+  razorpayOrderId String    @unique
+  userId          String
+  /// [{ "variantId": string, "quantity": number }]
+  lines           Json
+  expiresAt       DateTime
+  releasedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([userId, releasedAt])
+  @@index([expiresAt, releasedAt])
+}
+
 model StoreLocation {
   id         String   @id @default(cuid())
   name       String

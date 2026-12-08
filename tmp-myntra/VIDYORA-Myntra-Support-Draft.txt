@@ -1,0 +1,10 @@
+Subject — VIDYORA bulk listings blocked on jobs 2034564 and 2034559
+
+Hello Myntra Partner Support,
+
+Please investigate bulk listing job 2034564 (Pendant). The second correction was processed on 5 December 2026 at 10:15 IST. Both seller SKUs, VDY-NEC-BUT-01 and VDY-TURTLE-PENDANT-01, still show SKU_VALIDATION_FAILED, with zero SKUs created. The latest error workbook has blank system error messages, and the portal shows “undefined” under Status details. Please provide the underlying validation error or re-run SKU validation on the corrected rows. The latest workbook and corrected submission are available for reference.
+
+Please also enable the commission agreement and buying entity mapping for VIDYORA / Necklace and Chains / Women (buying entity ID 3974). Job 2034559 failed sheet validation for this combination and covers nine products. Please confirm when the mapping is available so we can retry the job.
+
+Thank you,
+VIDYORA

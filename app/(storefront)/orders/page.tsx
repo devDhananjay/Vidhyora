@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getUserOrders } from "@/actions/orders/get-orders";
+import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { AccountBackLink } from "@/components/account/account-back-link";
 import { EmptyOrders } from "@/components/orders/empty-orders";
 import { BuyerOrdersPanel } from "@/components/orders/buyer-orders-panel";
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function OrdersPage() {
-  const orders = await getUserOrders();
+  const [orders, commerce] = await Promise.all([
+    getUserOrders(),
+    getCommerceSettings(),
+  ]);
 
   if (orders.length === 0) {
     return (
@@ -40,7 +44,10 @@ export default async function OrdersPage() {
           </div>
         </div>
 
-        <BuyerOrdersPanel orders={orders} />
+        <BuyerOrdersPanel
+          orders={orders}
+          razorpayEnabled={commerce.razorpayEnabled}
+        />
       </div>
     </div>
   );

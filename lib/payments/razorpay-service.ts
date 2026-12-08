@@ -26,27 +26,25 @@ type RazorpayVerificationData = {
 };
 
 class RazorpayService {
-  private keyId: string;
-  private keySecret: string;
   private baseUrl = "https://api.razorpay.com/v1";
 
-  constructor() {
-    this.keyId = process.env.RAZORPAY_KEY_ID || "";
-    this.keySecret = process.env.RAZORPAY_KEY_SECRET || "";
-
-    if (!this.keyId || !this.keySecret) {
-      console.warn("Razorpay credentials not configured");
-    }
+  private get keyId() {
+    return process.env.RAZORPAY_KEY_ID || "";
   }
 
-  async createOrder(options: RazorpayOrderOptions): Promise<RazorpayOrder> {
+  private get keySecret() {
+    return process.env.RAZORPAY_KEY_SECRET || "";
+  }
+
+  private getAuthHeader() {
     if (!this.keyId || !this.keySecret) {
       throw new Error("Razorpay not configured");
     }
+    return Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
+  }
 
-    const auth = Buffer.from(`${this.keyId}:${this.keySecret}`).toString(
-      "base64",
-    );
+  async createOrder(options: RazorpayOrderOptions): Promise<RazorpayOrder> {
+    const auth = this.getAuthHeader();
 
     const response = await fetch(`${this.baseUrl}/orders`, {
       method: "POST",
@@ -82,14 +80,15 @@ class RazorpayService {
     return expectedSignature === razorpay_signature;
   }
 
-  async getPaymentDetails(paymentId: string) {
-    if (!this.keyId || !this.keySecret) {
-      throw new Error("Razorpay not configured");
-    }
-
-    const auth = Buffer.from(`${this.keyId}:${this.keySecret}`).toString(
-      "base64",
-    );
+  async getPaymentDetails(paymentId: string): Promise<{
+    id: string;
+    amount: number;
+    currency: string;
+    status: string;
+    order_id?: string | null;
+    notes?: Record<string, string> | null;
+  }> {
+    const auth = this.getAuthHeader();
 
     const response = await fetch(`${this.baseUrl}/payments/${paymentId}`, {
       headers: {
@@ -104,14 +103,26 @@ class RazorpayService {
     return response.json();
   }
 
-  async refundPayment(paymentId: string, amountRupees?: number) {
-    if (!this.keyId || !this.keySecret) {
-      throw new Error("Razorpay not configured");
+  async getOrder(orderId: string): Promise<RazorpayOrder & {
+    notes?: Record<string, string> | null;
+  }> {
+    const auth = this.getAuthHeader();
+
+    const response = await fetch(`${this.baseUrl}/orders/${orderId}`, {
+      headers: {
+        Authorization: `Basic ${auth}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch Razorpay order");
     }
 
-    const auth = Buffer.from(`${this.keyId}:${this.keySecret}`).toString(
-      "base64",
-    );
+    return response.json();
+  }
+
+  async refundPayment(paymentId: string, amountRupees?: number) {
+    const auth = this.getAuthHeader();
 
     const body: { amount?: number; notes?: Record<string, string> } = {};
     if (amountRupees != null) {

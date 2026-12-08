@@ -1,0 +1,1480 @@
+{
+  "count": 47,
+  "inStock": 39,
+  "products": [
+    {
+      "id": "cmubjisih0001sg9nljqtldss",
+      "name": "VIDYORA Golden Charm Link Bracelet",
+      "slug": "vidyora-golden-charm-link-bracelet",
+      "brand": "VIDYORA",
+      "category": "Bracelets",
+      "categorySlug": "bracelets",
+      "basePrice": 299,
+      "compareAt": 649,
+      "short": "Elevate your everyday look with this anti-tarnish gold finish link bracelet featuring delicate dangling charms.",
+      "desc": "Add a touch of timeless sophistication to your wrist with the VIDYORA Golden Charm Link Bracelet. Crafted with precision, this stunning piece features contemporary paperclip style links in a radiant gold finish, complemented by charming dangling motifs. Designed for the modern woman, this bracelet is anti-tarnish, ensuring enduring brilliance for daily wear or special occasions. Pair it effortlessly with your casual wear or evening ensembles for an understated yet chic statement.",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "VDY-BRC-001",
+          "price": 299,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "size": "Free Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012922476-whatsapp-image-2026-09-21-at-11-11-48-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012922619-whatsapp-image-2026-09-21-at-11-11-48-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012922838-whatsapp-image-2026-09-21-at-11-11-49-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012922965-whatsapp-image-2026-09-21-at-11-11-49-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012922838-whatsapp-image-2026-09-21-at-11-11-49-pm.jpg",
+      "updatedAt": "2026-10-20T19:45:54.736Z"
+    },
+    {
+      "id": "cmubjpp4d000esg9n3e99y0j2",
+      "name": "VIDYORA Golden Evil Eye & Heart Accent Kada Bracelet",
+      "slug": "vidyora-golden-evil-eye-heart-accent-kada-bracelet",
+      "brand": "VIDYORA",
+      "category": "Kadas",
+      "categorySlug": "kadas",
+      "basePrice": 349,
+      "compareAt": 799,
+      "short": "Add a touch of elegance and protection with this gold-finish evil eye and crystal heart accent kada bracelet.",
+      "desc": "Embrace timeless style and protective charm with this exquisite gold-finish kada bracelet from VIDYORA. Featuring a central mother-of-pearl evil eye motif flanked by delicate sparkling heart accents, this piece seamlessly blends meaningful symbolism with modern chic design. Crafted with precision for everyday elegance and special occasions alike, this durable piece offers a comfortable free size fit with a secure hinge closure. Elevate your wrist stack or wear it solo as a stunning statement pie",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "VD-KADA-EVIL-01",
+          "price": 349,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "Free Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013233525-whatsapp-image-2026-09-21-at-11-16-14-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013233696-whatsapp-image-2026-09-21-at-11-16-14-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013233777-whatsapp-image-2026-09-21-at-11-16-15-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013233696-whatsapp-image-2026-09-21-at-11-16-14-pm.jpg",
+      "updatedAt": "2026-10-20T19:44:52.858Z"
+    },
+    {
+      "id": "cmua62on4000dsgdz53b79v0k",
+      "name": "Elegance Bow Gold-Finish Bracelet",
+      "slug": "elegance-bow-gold-finish-bracelet",
+      "brand": "VIDYORA",
+      "category": "Bracelets",
+      "categorySlug": "bracelets",
+      "basePrice": 299,
+      "compareAt": 599,
+      "short": "Add a touch of dainty charm to your wrist with this exquisite gold-finish bracelet featuring delicate bow motifs.",
+      "desc": "Crafted to perfection, this charming bracelet showcases a sleek herringbone chain accented with graceful, polished bow charms. The radiant gold finish offers a luxurious sheen that effortlessly elevates both casual daytime outfits and elegant evening ensembles. Designed with comfort in mind, it drapes smoothly around the wrist, making it an ideal everyday statement piece or a thoughtful gift for someone special.",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "BR-BOW-001",
+          "price": 299,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "Free Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929929796-product-clean-1789929929641.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929934292-product-clean-1789929934153.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929939019-product-clean-1789929938879.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929929796-product-clean-1789929929641.jpg",
+      "updatedAt": "2026-10-20T19:44:00.458Z"
+    },
+    {
+      "id": "cmu4kgu7u0001sgdra4t6nqll",
+      "name": "Elegant Twisted Wave Diamond Gold Bangle Bracelet",
+      "slug": "elegant-twisted-wave-diamond-gold-bangle-bracelet",
+      "brand": "VIDYORA",
+      "category": "Bangles",
+      "categorySlug": "bangles",
+      "basePrice": 349,
+      "compareAt": 899,
+      "short": "A sophisticated yellow gold hinged bracelet featuring a mesmerizing twisted wave motif embellished with shimmering pavé stones.",
+      "desc": "Elevate your everyday luxury with this exquisite yellow gold wave bracelet. Crafted with precision, the design features fluid, intertwined strands that gracefully loop across the wrist, with one strand encrusted in brilliant micro-pavé set sparkling stones. Designed with an ergonomic oval contour and a seamless hinge clasp, this versatile bracelet delivers maximum comfort and secure wear. Perfect for milestone celebrations, evening wear, or gifting a touch of contemporary elegance.",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "BRC-TW-GLD-001",
+          "price": 349,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": ""
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789626600110-product-1789626599313.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789626630051-product-1789626629370.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/videos/1789663449088-product-video-1789663446812.webm",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789626651810-product-1789626651632.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789626677055-product-clean-1789626676988.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789626600110-product-1789626599313.jpg",
+      "updatedAt": "2026-10-20T19:44:00.458Z"
+    },
+    {
+      "id": "cmua8sgon001tsgblgebx5mso",
+      "name": "VIDYORA Layered Gold-Finish Charm Necklace",
+      "slug": "vidyora-layered-gold-finish-charm-necklace",
+      "brand": "VIDYORA",
+      "category": "Bracelets",
+      "categorySlug": "bracelets",
+      "basePrice": 249,
+      "compareAt": 599,
+      "short": "Stunning multi-layered gold-finish chain necklace featuring delicate geometric charms for a chic, contemporary look.",
+      "desc": "Elevate your everyday and party ensembles with this sophisticated multi-layered necklace from VIDYORA. Expertly crafted with a radiant gold finish, it features a harmonious blend of chunky link chains and refined delicate strands, accented by modern geometric square pendants and playful charms. Designed to effortlessly transition from desk to dinner, this statement piece sits gracefully at the collarbone, adding instant glamour and modern edge to any neckline. Pair it with a crisp white shirt or",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "VDY-NK-001",
+          "price": 249,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935168982-product-clean-1789935168867.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935175122-product-clean-1789935175068.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935185526-product-1789935185306.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935168982-product-clean-1789935168867.jpg",
+      "updatedAt": "2026-10-20T19:44:00.458Z"
+    },
+    {
+      "id": "cmua91pek002asgblcxz1swt3",
+      "name": "Dual Strand Herringbone & Beaded Gold Finish Bracelet",
+      "slug": "dual-strand-herringbone-beaded-gold-finish-bracelet",
+      "brand": "VIDYORA",
+      "category": "Bracelets",
+      "categorySlug": "bracelets",
+      "basePrice": 349,
+      "compareAt": 649,
+      "short": "An elegant dual-strand gold-finish bracelet blending a sleek herringbone chain with delicate gold beads for everyday sophistication.",
+      "desc": "Elevate your wrist stack with this contemporary dual-strand bracelet, crafted with a luminous yellow gold finish. The design pairs a sleek, fluid flat herringbone chain with a dainty complementary chain accented by polished golden spheres, creating effortless layered texture. Fitted with a secure lobster claw clasp and an adjustable extender chain, this bracelet ensures a comfortable, tailored fit. It transitions seamlessly from refined office wear to festive gatherings, making it an essential a",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "BRC-GLD-2STR-001",
+          "price": 349,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": "Gold Finish",
+            "size": "Free Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935139795-product-clean-1789935139653.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935144393-product-clean-1789935144263.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935148932-product-clean-1789935148801.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935139795-product-clean-1789935139653.jpg",
+      "updatedAt": "2026-10-20T19:44:00.458Z"
+    },
+    {
+      "id": "cmu4ismc20007sgpyu2gib811",
+      "name": "Dainty Butterfly Diamond Nose Pin in Yellow Gold",
+      "slug": "dainty-butterfly-diamond-nose-pin-in-yellow-gold",
+      "brand": "VIDYORA",
+      "category": "Nose Pins",
+      "categorySlug": "nosepin",
+      "basePrice": 199,
+      "compareAt": 449,
+      "short": "Adorn your look with this exquisite butterfly-inspired nose pin crafted in yellow gold and sparkling diamonds.",
+      "desc": "Add a touch of grace to your everyday or festive attire with this delicate butterfly nose pin. Meticulously designed in warm yellow gold, it features brilliant-cut diamonds arranged to form fluttering butterfly wings, bringing a whimsical and elegant charm to traditional and modern outfits alike. Crafted with precision for comfortable wear, this lightweight piece adds just the right amount of sparkle to your facial features. Perfect for celebrations, weddings, or everyday elegance, it is a versa",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "NP-BUTTERFLY-YG",
+          "price": 199,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": "Standard"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789643952332-product-1789643951931.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789644005954-product-1789644005588.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789644020651-product-1789644020501.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789643952332-product-1789643951931.jpg",
+      "updatedAt": "2026-10-20T19:40:48.873Z"
+    },
+    {
+      "id": "cmvgrazdj023gsg8glh59x4up",
+      "name": "VIDYORA Golden Tulip Floral Finger Ring",
+      "slug": "vidyora-golden-tulip-floral-finger-ring",
+      "brand": "VIDYORA BY VIDUSHI",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 249,
+      "short": "An exquisite gold-finished finger ring featuring an artistic tulip flower design, perfect for daily elegance and special occasions.",
+      "desc": "Adorn your fingers with the enchanting beauty of nature with this VIDYORA Golden Tulip Floral Finger Ring. Expertly crafted with a radiant gold finish, this statement piece showcases a beautifully detailed tulip blossom accompanied by sculpted leaves that wrap gracefully around the band. Its timeless botanical inspiration makes it an effortless accessory to elevate both casual wear and festive attire.",
+      "sellable": 5,
+      "skus": [
+        {
+          "sku": "VD-RING-TULIP-01",
+          "price": 149,
+          "stock": 5,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505129505-whatsapp-image-2026-10-20-at-7-33-31-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505129641-whatsapp-image-2026-10-20-at-7-33-31-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505129852-whatsapp-image-2026-10-20-at-7-34-35-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505129852-whatsapp-image-2026-10-20-at-7-34-35-pm.jpg",
+      "updatedAt": "2026-10-20T14:22:44.358Z"
+    },
+    {
+      "id": "cmvgqb6pp0221sg8gy9pkz3ki",
+      "name": "VIDYORA by Vidushi Interwoven Gold Finish Band Ring",
+      "slug": "vidyora-by-vidushi-interwoven-gold-finish-band-ring",
+      "brand": "VIDYORA by Vidushi",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 299,
+      "short": "An exquisite interwoven multi-band ring in a radiant gold finish, crafted to make a bold yet elegant statement.",
+      "desc": "Elevate your everyday elegance with this striking interwoven band ring from VIDYORA by Vidushi. Expertly crafted with multiple graceful strands that loop together in a sophisticated knot design, this piece offers a seamless blend of modern artistry and classic luxury. Finished in a warm, glowing gold tone with a refined matte texture, it adds a touch of understated glamour to both casual and festive ensembles. Designed for comfortable wear with an adjustable fit, this versatile ring is a must-ha",
+      "sellable": 3,
+      "skus": [
+        {
+          "sku": "V-RNG-001",
+          "price": 149,
+          "stock": 3,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792503432831-whatsapp-image-2026-10-20-at-7-02-38-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792503432911-whatsapp-image-2026-10-20-at-7-02-39-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792503432992-whatsapp-image-2026-10-20-at-7-02-39-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792503432831-whatsapp-image-2026-10-20-at-7-02-38-pm.jpg",
+      "updatedAt": "2026-10-20T14:20:50.070Z"
+    },
+    {
+      "id": "cmvgr3exb0235sg8g4e0zwpyu",
+      "name": "VIDYORA Golden Intertwined Braided Band Ring",
+      "slug": "vidyora-golden-intertwined-braided-band-ring",
+      "brand": "VIDYORA By Vidushi",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 259,
+      "short": "An exquisite golden braided band ring featuring an intricate interwoven design for timeless elegance.",
+      "desc": "Adorn your fingers with this stunning golden intertwined braided band ring from VIDYORA. Expertly crafted with an artistic interwoven design, this statement piece blends modern sophistication with classic charm. Its rich gold finish catches the light beautifully, making it an ideal accessory for both everyday wear and special festive occasions. Designed for comfort and durability, this ring complements any modern wardrobe effortlessly. Pair it with your favorite ethnic wear or western attire to ",
+      "sellable": 5,
+      "skus": [
+        {
+          "sku": "VDY-RING-BRAID-01",
+          "price": 149,
+          "stock": 5,
+          "weight": null,
+          "attrs": {
+            "name": "Adjustable",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504737730-whatsapp-image-2026-10-20-at-7-28-24-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504737903-whatsapp-image-2026-10-20-at-7-28-24-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504737995-whatsapp-image-2026-10-20-at-7-28-24-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504737730-whatsapp-image-2026-10-20-at-7-28-24-pm-.jpg",
+      "updatedAt": "2026-10-20T14:20:50.070Z"
+    },
+    {
+      "id": "cmvgr0kq4022wsg8g8hynzfgy",
+      "name": "Minimalist Open Heart Gold Finish Finger Ring",
+      "slug": "minimalist-open-heart-gold-finish-finger-ring",
+      "brand": "VIDYORA BY VIDUSHI",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 249,
+      "short": "Celebrate love and subtle elegance with this minimalist open-heart ring featuring a lustrous gold finish.",
+      "desc": "Embrace timeless romance with this beautifully sculpted open-heart finger ring. Featuring a sleek, hollow heart silhouette set gracefully atop a smooth band, this ring offers a clean and contemporary take on a beloved classic motif. Crafted with high-quality stainless steel and finished in rich gold plating, it is designed for comfortable daily wear and long-lasting shine. The feather-light construction makes it perfect for effortless stacking or as a sweet standalone statement. Whether gifted t",
+      "sellable": 3,
+      "skus": [
+        {
+          "sku": "VID-RNG-HRT-001",
+          "price": 149,
+          "stock": 3,
+          "weight": null,
+          "attrs": {
+            "name": "Gold / Adjustable",
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504603273-whatsapp-image-2026-10-20-at-7-22-29-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504603510-whatsapp-image-2026-10-20-at-7-22-30-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504603626-whatsapp-image-2026-10-20-at-7-22-30-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504603273-whatsapp-image-2026-10-20-at-7-22-29-pm.jpg",
+      "updatedAt": "2026-10-20T14:20:50.070Z"
+    },
+    {
+      "id": "cmvgqx703022psg8gn06xard0",
+      "name": "VIDYORA Minimalist Geometric Gold Finish Finger Ring",
+      "slug": "vidyora-minimalist-geometric-gold-finish-finger-ring",
+      "brand": "VIDYORA BY VIDUSHI",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 299,
+      "short": "A sleek, contemporary architectural ring featuring a bold vertical oval design with a sophisticated matte gold finish.",
+      "desc": "Make a striking modern statement with this architectural finger ring from VIDYORA. Beautifully crafted with a unique vertical open oval frame intersected by a smooth band, it blends contemporary minimalism with effortless elegance. The warm matte gold finish enhances its sophisticated appeal, making it a versatile accessory for both daily wear and special occasions.",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VID-RNG-001",
+          "price": 149,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504479867-whatsapp-image-2026-10-20-at-7-16-16-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792504479867-whatsapp-image-2026-10-20-at-7-16-16-pm.jpg",
+      "updatedAt": "2026-10-20T14:20:50.070Z"
+    },
+    {
+      "id": "cmvgrtdaz023nsg8g5prafsc3",
+      "name": "VIDYORA Golden Heart Charm Hoop Earrings",
+      "slug": "vidyora-golden-heart-charm-hoop-earrings",
+      "brand": "VIDYORA by Vidushi",
+      "category": "Hoop Earrings",
+      "categorySlug": "hoops",
+      "basePrice": 169,
+      "compareAt": 269,
+      "short": "Charming gold-finish hoop earrings featuring a dainty dangling puffy heart pendant.",
+      "desc": "Elevate your everyday elegance with these stunning gold-finish hoop earrings by VIDYORA. Crafted with a sleek, polished huggie hoop and accented with a charming, smooth puffy heart charm dangling gracefully below, these earrings blend modern romantic design with versatile style. Perfect for daily wear, romantic dates, or festive occasions, they add a subtle touch of warmth and sophistication to any ensemble. Designed for comfortable wear, these anti-tarnish earrings are securely fastened with a ",
+      "sellable": 3,
+      "skus": [
+        {
+          "sku": "VID-EAR-HRT-001",
+          "price": 169,
+          "stock": 3,
+          "weight": null,
+          "attrs": {
+            "size": "Free Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505955085-whatsapp-image-2026-10-20-at-7-41-25-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505955223-whatsapp-image-2026-10-20-at-7-41-25-pm-.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505955373-whatsapp-image-2026-10-20-at-7-41-25-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1792505955085-whatsapp-image-2026-10-20-at-7-41-25-pm-.jpg",
+      "updatedAt": "2026-10-20T14:20:50.070Z"
+    },
+    {
+      "id": "cmun1iaqj003ksg3v6u9eptf7",
+      "name": "VIDYORA Gold Finish Butterfly Pendant Necklace",
+      "slug": "vidyora-gold-finish-butterfly-pendant-necklace",
+      "brand": "VIDYORA by Vidushi",
+      "category": "Pendants",
+      "categorySlug": "pendants",
+      "basePrice": 199,
+      "compareAt": 399,
+      "short": "An exquisite gold-finish butterfly pendant necklace featuring delicate textured craftsmanship, perfect for everyday elegance.",
+      "desc": "Elevate your style with this enchanting gold-finish butterfly pendant necklace by VIDYORA. Beautifully crafted with a finely textured butterfly motif suspended from a delicate cable chain, this piece adds a graceful and whimsical touch to both casual and festive ensembles. Designed for modern elegance and comfort, this lightweight necklace transitions effortlessly from day to night. Its premium finish ensures long-lasting shine, making it a wonderful addition to your daily wear jewellery collect",
+      "sellable": 3,
+      "skus": [
+        {
+          "sku": "VDY-NEC-BUT-01",
+          "price": 199,
+          "stock": 3,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790708274849-whatsapp-image-2026-09-30-at-12-24-18-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790708274936-whatsapp-image-2026-09-30-at-12-26-53-am.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790708274849-whatsapp-image-2026-09-30-at-12-24-18-am.jpg",
+      "updatedAt": "2026-10-06T09:42:20.533Z"
+    },
+    {
+      "id": "cmun162b50039sg3vb4qhn5uk",
+      "name": "Vidyora Elegance Heart Pendant Necklace",
+      "slug": "vidyora-elegance-heart-pendant-necklace",
+      "brand": "Vidyora by Vidushi",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 210,
+      "compareAt": 499,
+      "short": "A charming gold-finish heart pendant necklace that brings effortless elegance to any outfit.",
+      "desc": "Adorn your neckline with this exquisite heart pendant necklace from Vidyora by Vidushi. Crafted with a radiant gold finish, the flowing abstract heart silhouette symbolizes timeless romance and modern sophistication. Suspended from a delicate yet durable chain, this piece transitions seamlessly from casual daytime wear to elegant evening occasions.",
+      "sellable": 5,
+      "skus": [
+        {
+          "sku": "VDY-NEC-HRT-01",
+          "price": 210,
+          "stock": 5,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707678510-whatsapp-image-2026-09-30-at-12-15-35-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707678694-whatsapp-image-2026-09-30-at-12-15-35-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707678784-whatsapp-image-2026-09-30-at-12-16-35-am.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707678510-whatsapp-image-2026-09-30-at-12-15-35-am.jpg",
+      "updatedAt": "2026-09-29T18:59:14.820Z"
+    },
+    {
+      "id": "cmun0usln0032sg3vawyy9i5z",
+      "name": "Vidyora Star Pendant Necklace with Chain",
+      "slug": "vidyora-star-pendant-necklace-with-chain",
+      "brand": "Vidyora by Vidushi",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 219,
+      "compareAt": 499,
+      "short": "Add a celestial touch to your ensemble with this elegant gold-finish star pendant necklace.",
+      "desc": "Embrace minimalist elegance with this exquisite star pendant necklace by Vidyora. Featuring a polished, dimensional star charm suspended delicately from a finely crafted textured chain, this piece offers a perfect blend of modern style and timeless charm. Ideal for everyday wear or as a subtle statement piece for special occasions, it brings effortless sophistication to any neckline.",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-STAR-NECK-001",
+          "price": 219,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707182217-whatsapp-image-2026-09-30-at-12-06-58-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707182302-whatsapp-image-2026-09-30-at-12-06-58-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707182384-whatsapp-image-2026-09-30-at-12-06-58-am.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790707182217-whatsapp-image-2026-09-30-at-12-06-58-am.jpg",
+      "updatedAt": "2026-09-29T18:41:00.521Z"
+    },
+    {
+      "id": "cmun0mul8002rsg3vpi0pc3vy",
+      "name": "Vidyora Golden Heart Pendant Necklace",
+      "slug": "vidyora-golden-heart-pendant-necklace",
+      "brand": "Vidyora by Vidushi",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 222,
+      "compareAt": 449,
+      "short": "A charming glossy golden heart pendant suspended from a delicate chain, perfect for everyday elegance.",
+      "desc": "Add a touch of romance to your everyday style with this exquisite golden heart pendant necklace from Vidyora by Vidushi. Featuring a smoothly polished, puffed heart pendant that catches the light beautifully, it hangs gracefully from a finely crafted matching chain. Designed for both casual wear and intimate evenings, this piece effortlessly blends modern minimal aesthetics with timeless charm. Expertly crafted with a lustrous gold finish over durable metal, this lightweight necklace ensures com",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-NC-HEART-01",
+          "price": 222,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706800758-whatsapp-image-2026-09-30-at-12-00-32-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706800905-whatsapp-image-2026-09-30-at-12-00-33-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706801045-whatsapp-image-2026-09-30-at-12-01-46-am.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706800758-whatsapp-image-2026-09-30-at-12-00-32-am.jpg",
+      "updatedAt": "2026-09-29T18:38:39.457Z"
+    },
+    {
+      "id": "cmun0fu0e002ksg3vf74l68ky",
+      "name": "VIDYORA Minimalist Crossover Gold Ring",
+      "slug": "vidyora-minimalist-crossover-gold-ring",
+      "brand": "VIDYORA BY VIDUSHI",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 349,
+      "short": "A sleek, contemporary crossover finger ring crafted with a radiant yellow gold finish for effortless everyday elegance.",
+      "desc": "Elevate your everyday style with this striking minimalist crossover ring from VIDYORA. Featuring an artful, interlocking design that catches the light from every angle, this piece blends modern geometric appeal with classic warmth. Expertly crafted with a lustrous yellow gold finish, it offers durable everyday wear without compromising on sophistication. Whether styled solo as a statement piece or stacked with your favorite bands, this versatile ring transitions seamlessly from boardroom chic to",
+      "sellable": 2,
+      "skus": [
+        {
+          "sku": "VDY-RNG-CRS-001",
+          "price": 149,
+          "stock": 2,
+          "weight": null,
+          "attrs": {
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706495932-whatsapp-image-2026-09-29-at-11-54-24-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706496011-whatsapp-image-2026-09-29-at-11-54-24-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706496111-whatsapp-image-2026-09-29-at-11-54-25-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790706495932-whatsapp-image-2026-09-29-at-11-54-24-pm.jpg",
+      "updatedAt": "2026-09-29T18:29:29.946Z"
+    },
+    {
+      "id": "cmun03rsr002dsg3vc226cqvc",
+      "name": "Vidyora Graceful Leaf Adjustable Finger Ring",
+      "slug": "vidyora-graceful-leaf-adjustable-finger-ring",
+      "brand": "Vidyora by Vidushi",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 399,
+      "short": "Embrace nature's elegance with this radiant gold-finish adjustable ring featuring delicate pavé-set leaf motifs.",
+      "desc": "Add a touch of botanical grace to your everyday styling with this exquisite finger ring from Vidyora by Vidushi. Finely crafted with a radiant gold finish, it features two overlapping leaf motifs—one glistening with delicate pavé stones and the other showcasing finely detailed texturing for a stunning contrast. Designed for comfortable wear, this lightweight ring comes with an adjustable open band to fit most finger sizes perfectly. Whether paired with ethnic wear or western formals, this versat",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-RN-LEAF-01",
+          "price": 149,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705927222-whatsapp-image-2026-09-29-at-11-42-19-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705927305-whatsapp-image-2026-09-29-at-11-42-19-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705927391-whatsapp-image-2026-09-29-at-11-42-20-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705927222-whatsapp-image-2026-09-29-at-11-42-19-pm.jpg",
+      "updatedAt": "2026-09-29T18:19:58.165Z"
+    },
+    {
+      "id": "cmumzsh06001fsg3vs8zmyopl",
+      "name": "Celestial Crescent Moon & Solitaire Adjustable Finger Ring",
+      "slug": "celestial-crescent-moon-solitaire-adjustable-finger-ring",
+      "brand": "Vidyora by Vidushi",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 149,
+      "compareAt": 359,
+      "short": "A charming gold-finish open ring featuring a sparkling pavé-set crescent moon and a solitary glowing stone.",
+      "desc": "Add a touch of celestial magic to your everyday style with this exquisite open-band ring from Vidyora by Vidushi. Finely crafted with a radiant gold finish, the design highlights a delicate crescent moon motif encrusted with shimmering cubic zirconia stones, complemented by a sparkling solitary stone on the opposing end. Designed for both elegance and comfort, this adjustable finger ring adapts effortlessly to your fit. Perfect for daily wear, festive occasions, or as a thoughtful gift for someo",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-RING-MOON-001",
+          "price": 149,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705399668-whatsapp-image-2026-09-29-at-11-31-37-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705399780-whatsapp-image-2026-09-29-at-11-31-37-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705399860-whatsapp-image-2026-09-29-at-11-31-37-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705399668-whatsapp-image-2026-09-29-at-11-31-37-pm.jpg",
+      "updatedAt": "2026-09-29T18:16:44.797Z"
+    },
+    {
+      "id": "cmumzw1oz001qsg3v29rvoxv3",
+      "name": "Vidyora Floral Solitaire Gold Finish Ring",
+      "slug": "vidyora-floral-solitaire-gold-finish-ring",
+      "brand": "Vidyora by Vidushi",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 155,
+      "compareAt": 399,
+      "short": "Exquisite gold-finish finger ring featuring a delicate floral solitaire cluster with sparkling American diamonds.",
+      "desc": "Elevate your everyday elegance with this stunning gold-finish finger ring from Vidyora. Expertly crafted with a delicate floral cluster centerpiece studded with brilliant synthetic diamonds and intricate twisted band detailing, it adds a touch of graceful sophistication to any ensemble. Designed for comfort and effortless style, this ring transitions seamlessly from daytime chic to evening glamour. Crafted with premium plating designed for lasting shine and anti-tarnish durability, it makes a wo",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-RNG-001",
+          "price": 155,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "name": "Standard",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705520920-whatsapp-image-2026-09-29-at-11-36-42-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705521003-whatsapp-image-2026-09-29-at-11-36-42-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705521059-whatsapp-image-2026-09-29-at-11-37-36-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705520920-whatsapp-image-2026-09-29-at-11-36-42-pm.jpg",
+      "updatedAt": "2026-09-29T18:16:44.797Z"
+    },
+    {
+      "id": "cmumzqdyl0019sg3v2murgiae",
+      "name": "Vidyora Elegance Multi-Stone Gold Finish Finger Ring",
+      "slug": "vidyora-elegance-multi-stone-gold-finish-finger-ring",
+      "brand": "Vidyora by Vidushi",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 159,
+      "compareAt": 359,
+      "short": "A stunning contemporary double-band gold finish ring adorned with sparkling bezel-set stones, crafted to elevate your everyday elegance.",
+      "desc": "Add a touch of modern sophistication to your collection with this exquisite finger ring from Vidyora. Featuring a unique intertwined double-band silhouette finished in a radiant warm gold tone, this piece is beautifully accented with brilliant bezel-set solitaire and marquise-cut stones that catch the light from every angle. Expertly crafted for comfort and style, this versatile ring transitions seamlessly from daywear to evening glamour. Whether paired with ethnic attire or contemporary western",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-RING-001-ZQDYG1",
+          "price": 159,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "name": "Standard",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705232962-whatsapp-image-2026-09-29-at-11-25-05-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705233055-whatsapp-image-2026-09-29-at-11-25-05-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790705232962-whatsapp-image-2026-09-29-at-11-25-05-pm.jpg",
+      "updatedAt": "2026-09-29T18:16:44.797Z"
+    },
+    {
+      "id": "cmumyq62g000jsg3vyej52iob",
+      "name": "Vidyora Golden Monstera Leaf Enamel Stud Earrings",
+      "slug": "vidyora-golden-monstera-leaf-enamel-stud-earrings",
+      "brand": "Vidyora by Vidushi",
+      "category": "Stud Earrings",
+      "categorySlug": "studs",
+      "basePrice": 199,
+      "compareAt": 449,
+      "short": "Elegant gold-finished monstera leaf stud earrings featuring soft pastel enamel inlay for a chic botanical statement.",
+      "desc": "Elevate your everyday style with these exquisite monstera leaf stud earrings from Vidyora by Vidushi. Crafted with meticulous attention to detail, these earrings feature a polished gold finish framing a delicate soft pink enamel inlay that brings nature-inspired luxury to life. Perfect for both casual daywear and sophisticated evening outings, this lightweight pair adds a contemporary botanical charm to any ensemble. Designed for effortless comfort and secure wear, these earrings come presented ",
+      "sellable": 2,
+      "skus": [
+        {
+          "sku": "VID-ER-LF-001",
+          "price": 199,
+          "stock": 2,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703534498-whatsapp-image-2026-09-29-at-11-07-35-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703534637-whatsapp-image-2026-09-29-at-11-07-35-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703570298-whatsapp-image-2026-09-29-at-11-08-54-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703534498-whatsapp-image-2026-09-29-at-11-07-35-pm.jpg",
+      "updatedAt": "2026-09-29T17:46:21.900Z"
+    },
+    {
+      "id": "cmumyw23q000ysg3vdl116ja2",
+      "name": "Vidyora Textured Gold Finish Knotted Stud Earrings",
+      "slug": "vidyora-textured-gold-finish-knotted-stud-earrings",
+      "brand": "Vidyora by Vidushi",
+      "category": "Stud Earrings",
+      "categorySlug": "studs",
+      "basePrice": 199,
+      "compareAt": 499,
+      "short": "Stunning geometric knotted stud earrings in a rich textured gold finish, perfect for elevating any evening look.",
+      "desc": "Add a touch of contemporary elegance to your ensemble with these exquisite stud earrings from Vidyora by Vidushi. Featuring an intricate, textured knotted geometric design with a radiant gold finish, these earrings effortlessly blend modern sculptural art with timeless sophistication. Crafted to be lightweight and comfortable for all-day or evening wear, they make a versatile addition to your jewelry box. Designed for the modern Indian woman who appreciates understated luxury, these studs transi",
+      "sellable": 3,
+      "skus": [
+        {
+          "sku": "VDY-ER-KNOT-01",
+          "price": 199,
+          "stock": 3,
+          "weight": null,
+          "attrs": {
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703847014-whatsapp-image-2026-09-29-at-11-13-04-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703847095-whatsapp-image-2026-09-29-at-11-13-04-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703847149-whatsapp-image-2026-09-29-at-11-13-04-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790703847014-whatsapp-image-2026-09-29-at-11-13-04-pm.jpg",
+      "updatedAt": "2026-09-29T17:46:00.810Z"
+    },
+    {
+      "id": "cmumy37eg0001sg898j872qu2",
+      "name": "Vidyora Serene Blue Floral Enamel Stud Earrings",
+      "slug": "vidyora-serene-blue-floral-enamel-stud-earrings",
+      "brand": "Vidyora",
+      "category": "Stud Earrings",
+      "categorySlug": "studs",
+      "basePrice": 199,
+      "compareAt": 499,
+      "short": "Charming blue enamel floral stud earrings with a golden finish, perfect for everyday elegance.",
+      "desc": "Add a touch of botanical grace to your outfit with these exquisite Serene Blue Floral Stud Earrings by Vidyora. Featuring delicate four-petal flowers coated in a lustrous light blue enamel and highlighted by a textured golden stamen centre, these earrings effortlessly blend modern whimsy with classic refinement. Crafted with care to ensure a comfortable fit for all-day wear, their polished gold-finished edges beautifully frame the soothing pastel hue. Whether paired with casual daytime wear or a",
+      "sellable": 4,
+      "skus": [
+        {
+          "sku": "VDY-STU-BLU-001",
+          "price": 199,
+          "stock": 4,
+          "weight": null,
+          "attrs": {
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702396759-whatsapp-image-2026-09-29-at-10-47-03-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702396858-whatsapp-image-2026-09-29-at-10-47-03-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702396980-whatsapp-image-2026-09-29-at-10-47-04-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702396759-whatsapp-image-2026-09-29-at-10-47-03-pm.jpg",
+      "updatedAt": "2026-09-29T17:35:00.456Z"
+    },
+    {
+      "id": "cmumyh1iz0001sg3vpbq7mc5o",
+      "name": "Elegance Gold-Finished Enamelled Leaf Stud Earrings",
+      "slug": "elegance-gold-finished-enamelled-leaf-stud-earrings",
+      "brand": "VIDYORA by Vidushi",
+      "category": "Stud Earrings",
+      "categorySlug": "studs",
+      "basePrice": 199,
+      "compareAt": 499,
+      "short": "Charming gold-finished leaf stud earrings featuring delicate cream enamel detailing for everyday sophistication.",
+      "desc": "Add a touch of nature-inspired grace to your ensemble with these exquisite leaf stud earrings from VIDYORA. Beautifully crafted with a radiant gold finish and soft cream enamel inlay, these earrings capture the organic beauty of foliage in a contemporary design. Lightweight and comfortable for all-day wear, they effortlessly transition from casual daytime outings to elegant evening affairs.",
+      "sellable": 2,
+      "skus": [
+        {
+          "sku": "VDY-ER-LEAF-01",
+          "price": 199,
+          "stock": 2,
+          "weight": null,
+          "attrs": {
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702980975-whatsapp-image-2026-09-29-at-10-57-58-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702981086-whatsapp-image-2026-09-29-at-10-57-58-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702981215-whatsapp-image-2026-09-29-at-10-57-58-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/videos/1790703233625-product-video-clean-1790703231926.webm"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790702980975-whatsapp-image-2026-09-29-at-10-57-58-pm.jpg",
+      "updatedAt": "2026-09-29T17:35:00.456Z"
+    },
+    {
+      "id": "cmubkgsc2001vsg9nagb05u7w",
+      "name": "Elegance Crystal Turtle Pendant Necklace",
+      "slug": "elegance-crystal-turtle-pendant-necklace",
+      "brand": "VIDYORA",
+      "category": "Pendants",
+      "categorySlug": "pendants",
+      "basePrice": 349,
+      "compareAt": 799,
+      "short": "A charming gold-finish turtle pendant necklace featuring a sparkling pink center stone and delicate pavé accents.",
+      "desc": "Add a touch of whimsical elegance to your ensemble with this exquisite turtle pendant necklace. Beautifully crafted with a warm gold finish, the pendant showcases a radiant oval pink crystal centerpiece nestled in a detailed shell design embellished with shimmering cubic zirconia pavé stones. Suspended gracefully from a classic snake chain, this piece effortlessly blends playful symbolism with timeless sophistication. Designed for everyday luxury and special occasions alike, this necklace makes ",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VDY-TURTLE-PENDANT-01",
+          "price": 349,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014508415-whatsapp-image-2026-09-21-at-11-39-40-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014508494-whatsapp-image-2026-09-21-at-11-39-40-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014508548-whatsapp-image-2026-09-21-at-11-39-40-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014508415-whatsapp-image-2026-09-21-at-11-39-40-pm.jpg",
+      "updatedAt": "2026-09-23T04:47:44.174Z"
+    },
+    {
+      "id": "cmubjz7lo0011sg9nyp0ecxdf",
+      "name": "VIDYORA Dual Stone Open Diamond Ring",
+      "slug": "vidyora-dual-stone-open-diamond-ring",
+      "brand": "VIDYORA",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 249,
+      "compareAt": 599,
+      "short": "A stunning open-style gold finish finger ring featuring a radiant emerald-cut halo centrepiece paired with a matching accent stone.",
+      "desc": "Elevate your everyday style or special occasion wear with this exquisite open ring from VIDYORA. Beautifully crafted with a warm gold finish, it features a captivating emerald-cut cubic zirconia centre stone encircled by a delicate halo of shimmering pavé stones, complemented by an elegant companion stone on the open band. Designed for modern elegance and comfortable wear, this contemporary ring adds a touch of timeless sophistication to any outfit. Pair it with your favorite evening attire or l",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VDY-RING-001",
+          "price": 249,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": "Standard",
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013506404-whatsapp-image-2026-09-21-at-11-21-33-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013506503-whatsapp-image-2026-09-21-at-11-21-33-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013506564-whatsapp-image-2026-09-21-at-11-27-22-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013506404-whatsapp-image-2026-09-21-at-11-21-33-pm.jpg",
+      "updatedAt": "2026-09-23T04:42:19.374Z"
+    },
+    {
+      "id": "cmua7bt38000csgjv6mauu24n",
+      "name": "Elegant Dual Layered Gold Finish Pendant Necklace",
+      "slug": "elegant-dual-layered-gold-finish-pendant-necklace",
+      "brand": "VIDYORA",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 349,
+      "compareAt": 699,
+      "short": "Chic dual-layered gold finish necklace featuring a sparkling solitaire droplet and a sleek modern drop bar.",
+      "desc": "Designed for the modern Indian woman, this exquisite dual-layered necklace blends effortless contemporary style with refined elegance. The delicate upper chain features a sparkling teardrop solitaire pendant, while the lower smooth snake chain accentuates a minimalist drop bar. Crafted with a radiant gold finish, this versatile piece transitions seamlessly from chic office wear to festive gatherings. Wear it solo with a blazer or pair it with traditional mangalsutras for a rich layered festive l",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "NECK-DUAL-GLD-01",
+          "price": 349,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": "Standard",
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789932019546-product-clean-1789932019403.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789932038944-product-clean-1789932038856.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789932755055-product-1789932754927.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789932019546-product-clean-1789932019403.jpg",
+      "updatedAt": "2026-09-23T04:41:51.619Z"
+    },
+    {
+      "id": "cmua6bz6q0010sgdznpune7pn",
+      "name": "Gold-Toned Multi-Charm Pendant Necklace with Mint Green Drop & Pearl",
+      "slug": "gold-toned-multi-charm-pendant-necklace-with-mint-green-drop-pearl",
+      "brand": "VIDYORA",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 399,
+      "compareAt": 999,
+      "short": "A graceful gold-finish snake chain necklace adorned with sparkling pavé loops, a delicate pearl, and a mint green teardrop pendant.",
+      "desc": "Exude modern elegance with this beautifully crafted charm pendant necklace. Resting on a sleek, flexible gold-toned snake chain, the piece highlights three interlocking pavé-embellished bail rings that suspend a playful yet sophisticated trio of charms. The centerpiece features an ornate crescent accent crowned with a serene mint green pear-cut stone droplet, flanked on one side by a brilliant solitaire stone charm and on the other by a classic lustrous drop pearl. Together, they create a balanc",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "NK-MCHM-GRN-01",
+          "price": 399,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931067192-product-clean-1789931066985.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931069888-product-clean-1789931069747.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931153613-product-clean-1789931153404.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931153613-product-clean-1789931153404.jpg",
+      "updatedAt": "2026-09-23T04:41:34.037Z"
+    },
+    {
+      "id": "cmua76ng30001sgjvfc3fcyvb",
+      "name": "Radiant Evil Eye Gold-Plated Pendant Necklace with Cubic Zirconia",
+      "slug": "radiant-evil-eye-gold-plated-pendant-necklace-with-cubic-zirconia",
+      "brand": "VIDYORA",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 449,
+      "compareAt": 849,
+      "short": "Ward off negativity in style with this stunning gold-plated evil eye necklace encrusted with sparkling cubic zirconia stones.",
+      "desc": "Embrace protection and timeless elegance with this exquisite evil eye pendant necklace. Crafted with a brilliant gold finish, the centerpiece features a striking blue and white enamel evil eye motif surrounded by multiple concentric rings of shimmering cubic zirconia stones. Suspended gracefully from a durable and sleek snake chain, this piece effortlessly blends traditional protective symbolism with modern chic design, making it a perfect accessory for daily wear or special occasions.",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "V-NECK-EVIL-EYE-01",
+          "price": 449,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931775097-product-1789931774804.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931788660-product-clean-1789931788528.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931801809-product-1789931801584.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789931788660-product-clean-1789931788528.jpg",
+      "updatedAt": "2026-09-23T04:41:21.246Z"
+    },
+    {
+      "id": "cmua5ru2a000csgwf0xo4k8gj",
+      "name": "Geometric Square Mother of Pearl & Solitaire Rose Gold Stud Earrings",
+      "slug": "geometric-square-mother-of-pearl-solitaire-rose-gold-stud-earrings",
+      "brand": "Vidyora",
+      "category": "Stud Earrings",
+      "categorySlug": "studs",
+      "basePrice": 249,
+      "compareAt": 549,
+      "short": "Modern rose gold-finish stud earrings featuring luminous mother-of-pearl square plaques accented with sparkling solitaire accents.",
+      "desc": "Elevate your everyday elegance with these beautifully crafted contemporary stud earrings. Designed with a balanced geometric silhouette, each earring showcases a radiant round bezel-set crystal sitting gracefully atop a softly glowing square mother-of-pearl inlay. Finished in a warm, lustrous rose gold polish, these versatile earrings transition effortlessly from corporate boardrooms to intimate evening dinners. Lightweight and comfortable for all-day wear, they make a sophisticated addition to ",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VY-ER-SQMOP-RG",
+          "price": 249,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": "Rose Gold",
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929261584-whatsapp-image-2026-09-20-at-11-58-41-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929751812-product-clean-1789929751691.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929761974-product-clean-1789929761868.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789929751812-product-clean-1789929751691.jpg",
+      "updatedAt": "2026-09-23T04:39:26.062Z"
+    },
+    {
+      "id": "cmua5ned10001sgwf6j1in9w6",
+      "name": "VIDYORA Dual Clover Black and White Enamel Gold-Finish Bangle",
+      "slug": "vidyora-dual-clover-black-and-white-enamel-gold-finish-bangle",
+      "brand": "VIDYORA",
+      "category": "Bangles",
+      "categorySlug": "bangles",
+      "basePrice": 299,
+      "compareAt": 649,
+      "short": "Elevate your everyday style with this elegant gold-finish bangle featuring charming dual black and white enamel clover motifs.",
+      "desc": "Add a touch of grace and modern sophistication to your wrist with this exquisite VIDYORA bangle. Designed with a radiant gold finish, it features two interconnected clover motifs beautifully highlighted with contrasting black and white enamel inlay work. The hinged clasp mechanism ensures a comfortable and secure fit, making it effortless to wear for daily outings, festive gatherings, or brunch dates. Pair this versatile piece with ethnic wear or contemporary western outfits to make a subtle sta",
+      "sellable": 3,
+      "skus": [
+        {
+          "sku": "VDY-BNG-CLV-001",
+          "price": 299,
+          "stock": 3,
+          "weight": null,
+          "attrs": {
+            "name": "Standard",
+            "size": "Free Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930046858-product-clean-1789930046773.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930053655-product-clean-1789930053457.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930060343-product-clean-1789930060218.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930046858-product-clean-1789930046773.jpg",
+      "updatedAt": "2026-09-23T04:39:13.916Z"
+    },
+    {
+      "id": "cmua4okpw000csg800nkw8ejg",
+      "name": "Geometric Square Pave-Set Gold Ring",
+      "slug": "geometric-square-pave-set-gold-ring",
+      "brand": "VIDYORA",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 249,
+      "compareAt": 649,
+      "short": "Elevate your everyday luxury with this modern geometric square pave-set ring featuring a stylish split-shank band.",
+      "desc": "Make a refined contemporary statement with this exquisitely crafted finger ring. At its focal point lies a raised square motif shimmering with a pave setting of sparkling stones, perfectly balanced by modern structural craftsmanship. The unique double-ribbed split shank is accented with vertical stone-encrusted bands, creating a captivating multidimensional look from every angle. Crafted with a polished warm gold finish, this piece offers seamless elegance suitable for both day and evening wear.",
+      "sellable": 10,
+      "skus": [
+        {
+          "sku": "RING-SQ-PAVE-GLD-01",
+          "price": 249,
+          "stock": 10,
+          "weight": null,
+          "attrs": {
+            "name": ""
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930083035-product-clean-1789930082849.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930086727-product-clean-1789930086542.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930089967-product-clean-1789930089838.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789930089967-product-clean-1789930089838.jpg",
+      "updatedAt": "2026-09-23T04:39:06.538Z"
+    },
+    {
+      "id": "cmua498150001sg80zjk43jhu",
+      "name": "Enchanted Violet Blossom Open Ring",
+      "slug": "enchanted-violet-blossom-open-ring",
+      "brand": "VIDYORA",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 249,
+      "compareAt": 699,
+      "short": "An enchanting open ring featuring hand-enameled violet floral motifs, delicate pearls, and gold-finish vine detailing.",
+      "desc": "Bring a touch of whimsical woodland elegance to your everyday style with this exquisite Enchanted Violet Blossom Ring. Expertly crafted in a radiant gold finish, the open-band design wraps gracefully around the finger like a blooming vine. Adorned with vibrant purple and white enamel petals, lustrous pearls, and subtle gemstone accents, this ring captures the serene beauty of a spring garden in full bloom. Perfect as a thoughtful gift or a charming statement piece for special occasions.",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VDR-RNG-VIO-001",
+          "price": 249,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789926873435-product-clean-1789926872949.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789926883291-product-clean-1789926883153.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789926887714-product-clean-1789926887535.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789926873435-product-clean-1789926872949.jpg",
+      "updatedAt": "2026-09-23T04:38:57.380Z"
+    },
+    {
+      "id": "cmua38rc10001sg5wbejv4g9b",
+      "name": "VIDYORA Golden Butterfly & Leaf Hinged Bangle",
+      "slug": "vidyora-golden-butterfly-leaf-hinged-bangle",
+      "brand": "VIDYORA",
+      "category": "Bracelets",
+      "categorySlug": "bracelets",
+      "basePrice": 299,
+      "compareAt": 799,
+      "short": "An exquisite matte gold finish hinged bangle featuring delicate leaf motifs and a sparkling pavé diamond-accented center butterfly.",
+      "desc": "Elevate your everyday style with this charming hinged bangle from VIDYORA, beautifully crafted in a sophisticated yellow gold finish. The design features graceful leaf branches gracefully curving towards a central butterfly motif, brilliantly embellished with tiny pavé stones for a subtle, elegant shimmer. Designed with a secure hinged closure for ease of wear and comfortable fit, this contemporary piece seamlessly transitions from casual daytime chic to festive evening wear.",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VID-BGL-BUTTERFLY-01-38RBZ1",
+          "price": 299,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": ""
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789924743157-whatsapp-image-2026-09-20-at-10-44-54-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789924743263-whatsapp-image-2026-09-20-at-10-44-55-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789924743157-whatsapp-image-2026-09-20-at-10-44-54-pm.jpg",
+      "updatedAt": "2026-09-23T04:38:44.027Z"
+    },
+    {
+      "id": "cmua2lvv20001sg57hcqln5qt",
+      "name": "Contemporary Rose Gold Geometric Drop Earrings",
+      "slug": "contemporary-rose-gold-geometric-drop-earrings",
+      "brand": "VIDYORA",
+      "category": "Drop Earrings",
+      "categorySlug": "drops",
+      "basePrice": 249,
+      "compareAt": 699,
+      "short": "Elevate your modern style with these chic rose gold drop earrings featuring a circular geometric design and delicate hanging chain accents.",
+      "desc": "Add a touch of minimalist charm to your ensemble with these contemporary drop earrings. Designed in a captivating rose gold finish, each piece showcases an outer circular frame enclosing a dark contrast disc, giving it a stylish dual-tone aesthetic. From the circular base hangs a fine, delicate chain that terminates in a smooth, polished bead, creating a graceful movement as you wear them. These versatile earrings are ideal for daily wear, office attire, or casual evening gatherings. Crafted for",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VID-DRP-RG-CIRC01",
+          "price": 249,
+          "stock": 1,
+          "weight": null,
+          "attrs": {}
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789923947090-whatsapp-image-2026-09-20-at-10-29-52-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/videos/1789924053529-product-video-clean-1789924051704.webm"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789923947090-whatsapp-image-2026-09-20-at-10-29-52-pm.jpg",
+      "updatedAt": "2026-09-23T04:38:36.762Z"
+    },
+    {
+      "id": "cmua26ti4000esgcfg7r8cdwp",
+      "name": "Golden Butterfly Dual-Motif Pave Diamond Cuff Bangle",
+      "slug": "golden-butterfly-dual-motif-pave-diamond-cuff-bangle",
+      "brand": "VIDYORA",
+      "category": "Bangles",
+      "categorySlug": "bangles",
+      "basePrice": 299,
+      "compareAt": 799,
+      "short": "Elevate your ensemble with this elegant gold-finish cuff bangle, beautifully adorned with sparkling pave stones and two delicate interlocking butterfly motifs.",
+      "desc": "Add a touch of whimsy and sophisticated grace to your wrist with this stunning cuff bangle. Crafted with a polished gold finish, the design features a radiant pave-set crystal channel running along the band, culminating in two charming, textured butterfly motifs that gracefully meet at the center. Designed for effortless everyday wear and special occasions alike, this hinged bangle offers both security and style. Pair it with your favorite evening wear or traditional outfits to let nature-inspir",
+      "sellable": 2,
+      "skus": [
+        {
+          "sku": "VID-BGL-BUTTERFLY-01",
+          "price": 299,
+          "stock": 2,
+          "weight": null,
+          "attrs": {
+            "name": "Standard"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789923077865-whatsapp-image-2026-09-20-at-8-12-48-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789923078033-whatsapp-image-2026-09-20-at-8-16-12-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/videos/1789923384358-product-video-clean-1789923383472.webm"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789923077865-whatsapp-image-2026-09-20-at-8-12-48-pm.jpg",
+      "updatedAt": "2026-09-23T04:38:30.061Z"
+    },
+    {
+      "id": "cmu4jd7f40001sg7syysz4kb5",
+      "name": "Golden Caged Heart Crystal Pendant with Snake Chain",
+      "slug": "golden-caged-heart-crystal-pendant-with-snake-chain",
+      "brand": "VIDYORA",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 349,
+      "compareAt": 699,
+      "short": "A radiant heart-cut faceted clear crystal encased in an intricate yellow gold wire cage, paired with an elegant snake chain.",
+      "desc": "Make an unforgettable impression with this captivating Caged Heart Pendant. At its heart lies a sparkling, precision-faceted clear gem, artfully cradled within an architectural lattice of polished yellow gold wire. This romantic yet contemporary openwork design allows light to enter from all directions, creating an extraordinary play of brilliance. Suspended from a fluid, high-shine snake chain, the pendant rests comfortably along the collarbone. Its seamless blend of modern geometry and timeles",
+      "sellable": 6,
+      "skus": [
+        {
+          "sku": "VID-PND-CAGHRT-01",
+          "price": 349,
+          "stock": 6,
+          "weight": null,
+          "attrs": {
+            "name": "Yellow Gold"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789643892022-product-clean-1789643891808.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789643899528-product-clean-1789643899399.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789643892022-product-clean-1789643891808.jpg",
+      "updatedAt": "2026-09-23T04:38:13.200Z"
+    },
+    {
+      "id": "cmu4g4g7f0001sg23ppq88hyj",
+      "name": "Elegant Diamond Chevron Wishbone Finger Ring",
+      "slug": "elegant-diamond-chevron-wishbone-finger-ring",
+      "brand": "VIDYORA",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 249,
+      "compareAt": 659,
+      "short": "A sleek V-shaped chevron ring embellished with sparkling pavé stones, perfect for stacking or understated everyday luxury.",
+      "desc": "Elevate your modern style with this captivating V-shaped wishbone ring. Expertly crafted with a graceful contour, the apex of the band is accented with brilliant pave-set stones that radiate timeless radiance with every motion. Ideal for creating a personalized stack alongside engagement rings or delicate bands, this versatile ring also makes a chic minimalist statement when worn alone. Designed with comfort in mind, it is a delightful piece for daily accentuation or gifting.",
+      "sellable": 14,
+      "skus": [
+        {
+          "sku": "RING-CHEV-SLV-01",
+          "price": 249,
+          "stock": 14,
+          "weight": null,
+          "attrs": {
+            "name": "Ring Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789644053219-product-1789644053016.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789644064139-product-1789644063928.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789644076073-product-1789644075782.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789644053219-product-1789644053016.jpg",
+      "updatedAt": "2026-09-23T04:37:41.450Z"
+    },
+    {
+      "id": "cmubkzwdz000gsg9n92qkliwo",
+      "name": "VIDYORA Diamond Gold Pave Link Ring",
+      "slug": "vidyora-diamond-gold-pave-link-ring",
+      "brand": "VIDYORA",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 269,
+      "compareAt": 699,
+      "short": "Stunning anti-tarnish rose gold finish link ring featuring sparkling pave-set stones for everyday luxury.",
+      "desc": "Elevate your everyday style with this exquisite rose gold finish link ring from VIDYORA. Beautifully crafted with interlocking chain-inspired links adorned with shimmering pave stones, this piece strikes the perfect balance between modern edge and timeless elegance. Designed for the modern woman, this ring is anti-tarnish and crafted for comfortable everyday wear. Whether worn solo as a statement piece or stacked with your favorite rings, it adds a touch of sophisticated glamour to any look, fro",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VDY-RG-LINK-01",
+          "price": 269,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "size": "Adjustable"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790015290482-whatsapp-image-2026-09-21-at-11-57-14-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790015290602-whatsapp-image-2026-09-21-at-11-57-14-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790015290755-whatsapp-image-2026-09-21-at-11-57-15-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790015510289-product-clean-1790015510106.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790015290482-whatsapp-image-2026-09-21-at-11-57-14-pm.jpg",
+      "updatedAt": "2026-09-23T04:20:29.815Z"
+    },
+    {
+      "id": "cmubk4qvh0018sg9nbhmoysoa",
+      "name": "VIDYORA Minimalist Rose Gold Mother of Pearl Drop Earrings",
+      "slug": "vidyora-minimalist-rose-gold-mother-of-pearl-drop-earrings",
+      "brand": "VIDYORA",
+      "category": "Drop Earrings",
+      "categorySlug": "drops",
+      "basePrice": 229,
+      "compareAt": 499,
+      "short": "Sophisticated geometric drop earrings featuring a luminous mother-of-pearl inlay set in a polished rose gold finish.",
+      "desc": "Elevate your everyday and evening ensembles with these stunning drop earrings from VIDYORA. Designed with a sleek rectangular bar leading down to a delicate, diamond-shaped mother-of-pearl pendant, these earrings exude modern elegance. Crafted with a premium rose gold finish, they offer a radiant shine while remaining lightweight and comfortable for all-day wear. Perfect for office wear, brunch dates, or intimate gatherings.",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VD-EER-001",
+          "price": 229,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": "Rose Gold",
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013908162-whatsapp-image-2026-09-21-at-11-33-16-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013908276-whatsapp-image-2026-09-21-at-11-33-16-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013908416-whatsapp-image-2026-09-21-at-11-33-17-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013908492-whatsapp-image-2026-09-21-at-11-33-17-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790013908276-whatsapp-image-2026-09-21-at-11-33-16-pm.jpg",
+      "updatedAt": "2026-09-22T19:39:39.182Z"
+    },
+    {
+      "id": "cmua8ixlv000ssgbl9feqgf4n",
+      "name": "VIDYORA Elegant Rose Gold Finish Pink & Green Stone Floral Necklace",
+      "slug": "vidyora-elegant-rose-gold-finish-pink-green-stone-floral-necklace",
+      "brand": "VIDYORA",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 349,
+      "compareAt": 659,
+      "short": "A charming gold-finished snake chain necklace featuring a delicate floral pendant with sparkling pink and green gemstone accents.",
+      "desc": "Add a touch of botanical elegance to your everyday ensemble with this exquisite floral necklace from VIDYORA. Beautifully crafted with a warm gold finish, the flexible snake chain gracefully rests along the collarbone, holding a captivating tulip-inspired pendant set with a radiant pink stone and vibrant green leaf accents. Designed to capture the beauty of nature, this piece transitions effortlessly from daytime chic to evening sophistication. Expertly finished for long-lasting brilliance and s",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VD-NECK-FL01",
+          "price": 349,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935209428-product-clean-1789935209344.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935217082-product-clean-1789935216984.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935222546-product-clean-1789935222496.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935209428-product-clean-1789935209344.jpg",
+      "updatedAt": "2026-09-22T19:39:39.182Z"
+    },
+    {
+      "id": "cmubkplfk0001sg9nakcw7b4y",
+      "name": "VIDYORA Layered Pearl & Pink Stone Pendant Necklace",
+      "slug": "vidyora-layered-pearl-pink-stone-pendant-necklace",
+      "brand": "VIDYORA",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 299,
+      "compareAt": 799,
+      "short": "Elegant anti-tarnish layered necklace featuring lustrous pearls and a charming pink gemstone pendant in gold finish.",
+      "desc": "Elevate your everyday style with this exquisite multi-layered necklace from VIDYORA. Beautifully crafted with a radiant gold finish, the upper strand showcases a classic arrangement of luminous pearls accented with polished gold beads. The lower layer suspends a captivating rectangular pink gemstone pendant framed in a delicate rope-textured bezel. Designed for modern elegance, this anti-tarnish piece transitions effortlessly from daytime office wear to evening gatherings. It brings a sophistica",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VDY-LNK-001",
+          "price": 299,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014765160-whatsapp-image-2026-09-21-at-11-46-16-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014765319-whatsapp-image-2026-09-21-at-11-46-16-pm.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014765519-whatsapp-image-2026-09-21-at-11-46-16-pm.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790014765319-whatsapp-image-2026-09-21-at-11-46-16-pm.jpg",
+      "updatedAt": "2026-09-22T19:39:39.182Z"
+    },
+    {
+      "id": "cmubjb1po0001sg221ikvuf17",
+      "name": "VIDYORA Rose Gold Finish Floral Stud Earrings",
+      "slug": "vidyora-rose-gold-finish-floral-stud-earrings",
+      "brand": "VIDYORA",
+      "category": "Stud Earrings",
+      "categorySlug": "studs",
+      "basePrice": 349,
+      "compareAt": 899,
+      "short": "Delicate rose gold finish floral stud earrings adorned with sparkling pavé stones for everyday elegance.",
+      "desc": "Add a touch of timeless charm to your ensemble with these exquisite floral stud earrings from VIDYORA. Beautifully crafted with a warm rose gold finish, each piece features intricate clover-inspired petal motifs embedded with shimmering cubic zirconia stones that catch the light with every movement. Designed for modern versatility, these lightweight studs transition effortlessly from casual daytime wear to elegant evening gatherings. The secure push-back closure ensures comfortable all-day wear,",
+      "sellable": 1,
+      "skus": [
+        {
+          "sku": "VDY-ER-CLV-001",
+          "price": 349,
+          "stock": 1,
+          "weight": null,
+          "attrs": {
+            "name": "Rose Gold Finish",
+            "size": "One Size"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012616968-product-clean-1790012616836.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012622593-product-clean-1790012622472.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012627616-product-clean-1790012627532.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012631597-product-clean-1790012631536.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1790012616968-product-clean-1790012616836.jpg",
+      "updatedAt": "2026-09-22T19:39:39.182Z"
+    },
+    {
+      "id": "cmua81f0g0009sgblvbtpl9ys",
+      "name": "Vidyora Gold Finish Hamsa & Pearl Charm Pendant Necklace",
+      "slug": "vidyora-gold-finish-hamsa-pearl-charm-pendant-necklace",
+      "brand": "Vidyora",
+      "category": "Necklaces",
+      "categorySlug": "necklaces",
+      "basePrice": 299,
+      "compareAt": 399,
+      "short": "Elevate your everyday look with this elegant gold-toned multi-charm necklace featuring a cubic zirconia Hamsa hand, pearl drop, and sparkling accents.",
+      "desc": "Add a touch of meaningful elegance to your jewellery collection with this stunning charm necklace by Vidyora. Suspended from a sleek gold-tone snake chain, this piece features an array of delicately crafted charms including a pavé-set Hamsa hand with a striking blue center stone for protection and charm, a luminous faux pearl drop, a sparkling solitaire stone, and a crystal-adorned hoop. Designed for modern versatility, this piece transitions seamlessly from casual coffee dates to sophisticated ",
+      "sellable": 0,
+      "skus": [
+        {
+          "sku": "VID-NCK-HMS-01",
+          "price": 299,
+          "stock": 0,
+          "weight": null,
+          "attrs": {
+            "name": "",
+            "size": "18 inches"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935251484-product-clean-1789935251425.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935255298-product-clean-1789935255061.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935258574-product-clean-1789935258515.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789935251484-product-clean-1789935251425.jpg",
+      "updatedAt": "2026-09-20T20:14:31.199Z"
+    },
+    {
+      "id": "cmu4kb6cw0001sgxq7gaklqag",
+      "name": "Marquise Cut Solitaire & Pavé Dual Band Gold Ring",
+      "slug": "marquise-cut-solitaire-pav-dual-band-gold-ring",
+      "brand": "VIDYORA",
+      "category": "Finger Rings",
+      "categorySlug": "rings",
+      "basePrice": 359,
+      "compareAt": 649,
+      "short": "An exquisite yellow gold-finished dual band ring featuring a brilliant marquise-cut solitaire paired with a delicate pavé chevron accent.",
+      "desc": "Make a captivating statement with this elegant dual-band finger ring, designed to combine timeless glamour with modern sophistication. Crafted in a rich yellow gold finish, the ring features a stunning marquise-cut central solitaire elevated on a polished plain band, seamlessly framed by a contoured secondary band encrusted with glittering pavé stones. Designed with an open, adjustable fit for seamless daily comfort, this versatile ring adds effortless elegance to both contemporary Western attir",
+      "sellable": 7,
+      "skus": [
+        {
+          "sku": "FR-MQ-GLD-001",
+          "price": 359,
+          "stock": 7,
+          "weight": null,
+          "attrs": {
+            "name": "Yellow Gold"
+          }
+        }
+      ],
+      "images": [
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789590779925-whatsapp-image-2026-09-17-at-12-25-56-am.jpg",
+        "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789590780072-whatsapp-image-2026-09-17-at-12-42-48-am.jpg"
+      ],
+      "thumb": "https://vidyora.co.in/uploads/products/cmtn4sbbd0000sgxpsaesvrvr/1789590779925-whatsapp-image-2026-09-17-at-12-25-56-am.jpg",
+      "updatedAt": "2026-09-20T19:58:29.311Z"
+    }
+  ]
+}

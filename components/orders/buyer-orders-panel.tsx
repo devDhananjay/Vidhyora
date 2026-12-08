@@ -6,9 +6,13 @@ import type { OrderWithDetails } from "@/types/order";
 
 type BuyerOrdersPanelProps = {
   orders: OrderWithDetails[];
+  razorpayEnabled?: boolean;
 };
 
-export function BuyerOrdersPanel({ orders }: BuyerOrdersPanelProps) {
+export function BuyerOrdersPanel({
+  orders,
+  razorpayEnabled = true,
+}: BuyerOrdersPanelProps) {
   const searchable = orders.map((order) => ({
     ...order,
     searchText: [
@@ -25,7 +29,11 @@ export function BuyerOrdersPanel({ orders }: BuyerOrdersPanelProps) {
       {(filtered) => (
         <div className="space-y-4">
           {filtered.map((order) => (
-            <OrderCard key={order.id} order={order} />
+            <OrderCard
+              key={order.id}
+              order={order}
+              razorpayEnabled={razorpayEnabled}
+            />
           ))}
         </div>
       )}

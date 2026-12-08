@@ -1,0 +1,75 @@
+CATEGORY: Rings
+Meesho path: Women Fashion > Accessories > Jewellery > Rings
+Products: 9 (max 9)
+
+01_VD-RING-TULIP-01.jpg
+  Name: VIDYORA Golden Tulip Floral Finger Ring
+  SKU: VD-RING-TULIP-01
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA BY VIDUSHI
+  Desc: An exquisite gold-finished finger ring featuring an artistic tulip flower design, perfect for daily elegance and special occasions.
+
+02_V-RNG-001.jpg
+  Name: VIDYORA by Vidushi Interwoven Gold Finish Band Ring
+  SKU: V-RNG-001
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA by Vidushi
+  Desc: An exquisite interwoven multi-band ring in a radiant gold finish, crafted to make a bold yet elegant statement.
+
+03_VDY-RING-BRAID-01.jpg
+  Name: VIDYORA Golden Intertwined Braided Band Ring
+  SKU: VDY-RING-BRAID-01
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA By Vidushi
+  Desc: An exquisite golden braided band ring featuring an intricate interwoven design for timeless elegance.
+
+04_VID-RNG-HRT-001.jpg
+  Name: Minimalist Open Heart Gold Finish Finger Ring
+  SKU: VID-RNG-HRT-001
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA BY VIDUSHI
+  Desc: Celebrate love and subtle elegance with this minimalist open-heart ring featuring a lustrous gold finish.
+
+05_VID-RNG-001.jpg
+  Name: VIDYORA Minimalist Geometric Gold Finish Finger Ring
+  SKU: VID-RNG-001
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA BY VIDUSHI
+  Desc: A sleek, contemporary architectural ring featuring a bold vertical oval design with a sophisticated matte gold finish.
+
+06_VDY-RN-LEAF-01.jpg
+  Name: Vidyora Graceful Leaf Adjustable Finger Ring
+  SKU: VDY-RN-LEAF-01
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: Vidyora by Vidushi
+  Desc: Embrace nature's elegance with this radiant gold-finish adjustable ring featuring delicate pavé-set leaf motifs.
+
+07_VDY-RING-MOON-001.jpg
+  Name: Celestial Crescent Moon & Solitaire Adjustable Finger Ring
+  SKU: VDY-RING-MOON-001
+  Price: ₹104 (site ₹149)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: Vidyora by Vidushi
+  Desc: A charming gold-finish open ring featuring a sparkling pavé-set crescent moon and a solitary glowing stone.
+
+08_VDY-RNG-001.jpg
+  Name: Vidyora Floral Solitaire Gold Finish Ring
+  SKU: VDY-RNG-001
+  Price: ₹108 (site ₹155)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: Vidyora by Vidushi
+  Desc: Exquisite gold-finish finger ring featuring a delicate floral solitaire cluster with sparkling American diamonds.
+
+09_VDY-RING-001-ZQDYG1.jpg
+  Name: Vidyora Elegance Multi-Stone Gold Finish Finger Ring
+  SKU: VDY-RING-001-ZQDYG1
+  Price: ₹111 (site ₹159)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: Vidyora by Vidushi
+  Desc: A stunning contemporary double-band gold finish ring adorned with sparkling bezel-set stones, crafted to elevate your everyday elegance.

@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
 import { getSitemapEntries } from "@/lib/seo/sitemap-data";
 
-/** Refresh catalog URLs hourly so new products appear without a full rebuild. */
-export const revalidate = 3600;
+/** Always read live catalog — never bake local/seed product URLs into the deploy artifact. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = await getSitemapEntries();

@@ -1,0 +1,67 @@
+CATEGORY: Pendants & Lockets
+Meesho path: Women Fashion > Accessories > Jewellery > Pendants & Lockets
+Products: 8 (max 9)
+
+01_VDY-NEC-BUT-01.jpg
+  Name: VIDYORA Gold Finish Butterfly Pendant Necklace
+  SKU: VDY-NEC-BUT-01
+  Price: ₹139 (site ₹199)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA by Vidushi
+  Desc: An exquisite gold-finish butterfly pendant necklace featuring delicate textured craftsmanship, perfect for everyday elegance.
+
+02_VDY-TURTLE-PENDANT-01.jpg
+  Name: Elegance Crystal Turtle Pendant Necklace
+  SKU: VDY-TURTLE-PENDANT-01
+  Price: ₹244 (site ₹349)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: A charming gold-finish turtle pendant necklace featuring a sparkling pink center stone and delicate pavé accents.
+
+03_NECK-DUAL-GLD-01.jpg
+  Name: Elegant Dual Layered Gold Finish Pendant Necklace
+  SKU: NECK-DUAL-GLD-01
+  Price: ₹244 (site ₹349)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Chic dual-layered gold finish necklace featuring a sparkling solitaire droplet and a sleek modern drop bar.
+
+04_NK-MCHM-GRN-01.jpg
+  Name: Gold-Toned Multi-Charm Pendant Necklace with Mint Green Drop & Pearl
+  SKU: NK-MCHM-GRN-01
+  Price: ₹279 (site ₹399)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: A graceful gold-finish snake chain necklace adorned with sparkling pavé loops, a delicate pearl, and a mint green teardrop pendant.
+
+05_V-NECK-EVIL-EYE-01.jpg
+  Name: Radiant Evil Eye Gold-Plated Pendant Necklace with Cubic Zirconia
+  SKU: V-NECK-EVIL-EYE-01
+  Price: ₹314 (site ₹449)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Ward off negativity in style with this stunning gold-plated evil eye necklace encrusted with sparkling cubic zirconia stones.
+
+06_VID-PND-CAGHRT-01.jpg
+  Name: Golden Caged Heart Crystal Pendant with Snake Chain
+  SKU: VID-PND-CAGHRT-01
+  Price: ₹244 (site ₹349)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: A radiant heart-cut faceted clear crystal encased in an intricate yellow gold wire cage, paired with an elegant snake chain.
+
+07_VD-NECK-FL01.jpg
+  Name: VIDYORA Elegant Rose Gold Finish Pink & Green Stone Floral Necklace
+  SKU: VD-NECK-FL01
+  Price: ₹244 (site ₹349)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: A charming gold-finished snake chain necklace featuring a delicate floral pendant with sparkling pink and green gemstone accents.
+
+08_VDY-LNK-001.jpg
+  Name: VIDYORA Layered Pearl & Pink Stone Pendant Necklace
+  SKU: VDY-LNK-001
+  Price: ₹209 (site ₹299)
+  Stock: 15 | GST: 3% | HSN: 7117
+  Brand: VIDYORA
+  Desc: Elegant anti-tarnish layered necklace featuring lustrous pearls and a charming pink gemstone pendant in gold finish.

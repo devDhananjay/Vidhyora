@@ -98,9 +98,21 @@ export async function generateMetadata({
   const title = seoPageTitle(seo.title);
   const description = seo.description;
 
+  const category = product.category?.name || "Jewellery";
   return {
     title,
     description,
+    keywords: [
+      product.name,
+      `anti tarnish ${category}`,
+      "anti tarnish jewellery",
+      "anti-tarnish jewellery",
+      "316L stainless steel jewellery",
+      "waterproof jewellery",
+      "gold finish jewellery",
+      "Vidyora by Vidushi",
+      category,
+    ],
     alternates: {
       canonical: `/products/${slug}`,
     },

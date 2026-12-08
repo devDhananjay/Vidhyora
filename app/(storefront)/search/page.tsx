@@ -12,7 +12,8 @@ import { getProductFacets } from "@/lib/products/product-facets";
 
 export const metadata: Metadata = {
   title: "Search Jewellery",
-  description: "Search stainless steel fashion jewellery on VIDYORA — necklaces, rings, earrings and more.",
+  description:
+    "Search anti tarnish stainless steel jewellery on VIDYORA — necklaces, rings, earrings, bracelets and more.",
   alternates: { canonical: "/search" },
   robots: { index: false, follow: true },
 };

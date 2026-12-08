@@ -62,7 +62,22 @@ const METAL_TERMS: Record<string, string[]> = {
   Gold: ["yellow gold"],
   "White Gold": ["white gold"],
   "Rose Gold": ["rose gold"],
-  "Stainless Steel": ["stainless steel", "steel", "316l", "304l"],
+  "Stainless Steel": [
+    "stainless steel",
+    "steel",
+    "316l",
+    "304l",
+    "anti tarnish",
+    "anti-tarnish",
+    "antitarnish",
+    "anti tunish",
+    "anti tunished",
+    "anti tarnished",
+    "non tarnish",
+    "waterproof jewellery",
+    "waterproof jewelry",
+    "fashion jewellery",
+  ],
 };
 
 const OCCASION_TERMS: Record<string, string[]> = {
@@ -299,6 +314,22 @@ function parsePriceRanges(params: ProductListParams) {
   return [];
 }
 
+/** Common buyer typos / alternate spellings → tokens that match our catalog copy. */
+const SEARCH_PHRASE_ALIASES: Array<{ match: RegExp; expandTo: string[] }> = [
+  {
+    match: /anti[\s-]?tunish(?:ed)?|anti[\s-]?tarni(?:sh|shed)|antitarnish|non[\s-]?tarnish/i,
+    expandTo: ["anti tarnish", "316L", "stainless"],
+  },
+  {
+    match: /\bjewell?ery\b|\bjewelary\b|\bjewlery\b/i,
+    expandTo: ["jewellery", "jewelry", "stainless"],
+  },
+  {
+    match: /\bstainless\s*steel\b|\b316\s*l\b|\bwaterproof\b/i,
+    expandTo: ["stainless", "316L", "anti tarnish"],
+  },
+];
+
 /** Split a free-text query into searchable tokens (2+ chars). */
 export function searchTokens(q?: string | null): string[] {
   if (!q?.trim()) return [];
@@ -307,6 +338,23 @@ export function searchTokens(q?: string | null): string[] {
     .split(/[\s,]+/)
     .map((token) => token.trim())
     .filter((token) => token.length >= 2);
+}
+
+function expandSearchQuery(q?: string | null): string[] {
+  const raw = (q || "").trim();
+  if (!raw) return [];
+
+  const expansions: string[] = [];
+  for (const alias of SEARCH_PHRASE_ALIASES) {
+    if (alias.match.test(raw)) expansions.push(...alias.expandTo);
+  }
+
+  // Prefer phrase expansions when the whole query is a known jewellery intent.
+  if (expansions.length > 0) {
+    return Array.from(new Set(expansions.map((t) => t.trim()).filter((t) => t.length >= 2)));
+  }
+
+  return searchTokens(raw);
 }
 
 function tokenMatchClause(token: string): Prisma.ProductWhereInput {
@@ -318,6 +366,8 @@ function tokenMatchClause(token: string): Prisma.ProductWhereInput {
       { slug: { contains: token, mode } },
       { shortDescription: { contains: token, mode } },
       { description: { contains: token, mode } },
+      { metaTitle: { contains: token, mode } },
+      { metaDescription: { contains: token, mode } },
       {
         variants: {
           some: { sku: { contains: token, mode } },
@@ -328,9 +378,13 @@ function tokenMatchClause(token: string): Prisma.ProductWhereInput {
 }
 
 function querySearchClause(q?: string | null): Prisma.ProductWhereInput | null {
-  const tokens = searchTokens(q);
+  const tokens = expandSearchQuery(q);
   if (tokens.length === 0) return null;
-  if (tokens.length === 1) return tokenMatchClause(tokens[0]);
+  // Phrase aliases: any expanded token is enough (OR). Typed multi-word queries stay AND.
+  const usedAlias = SEARCH_PHRASE_ALIASES.some((a) => a.match.test((q || "").trim()));
+  if (usedAlias || tokens.length === 1) {
+    return { OR: tokens.map((token) => tokenMatchClause(token)) };
+  }
   return { AND: tokens.map((token) => tokenMatchClause(token)) };
 }
 

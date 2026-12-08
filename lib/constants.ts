@@ -3,7 +3,7 @@ export const APP_NAME = "VIDYORA";
 export const BRAND_DISPLAY_NAME = "Vidyora by Vidushi";
 export const APP_TAGLINE = "Beyond Ornaments";
 export const APP_DESCRIPTION =
-  "Vidyora by Vidushi — affordable stainless steel fashion jewellery for everyday wear. Shop gold-finish necklaces, rings, earrings & bracelets online across India.";
+  "Vidyora by Vidushi — anti tarnish 316L stainless steel fashion jewellery for everyday wear. Shop gold-finish necklaces, rings, earrings & bracelets online across India.";
 /**
  * Google / search-engine display name only.
  * UI, logos, and on-site copy keep APP_NAME ("VIDYORA").

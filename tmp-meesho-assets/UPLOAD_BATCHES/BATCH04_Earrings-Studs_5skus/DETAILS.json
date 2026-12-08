@@ -1,0 +1,66 @@
+{
+  "category": "Earrings & Studs",
+  "meeshoPath": "Women Fashion / Accessories / Jewellery / Earrings & Studs",
+  "products": [
+    {
+      "file": "01_VID-EAR-HRT-001.jpg",
+      "name": "VIDYORA Golden Heart Charm Hoop Earrings",
+      "sku": "VID-EAR-HRT-001",
+      "meeshoPrice": 118,
+      "sitePrice": 169,
+      "stock": 15,
+      "brand": "VIDYORA by Vidushi",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Charming gold-finish hoop earrings featuring a dainty dangling puffy heart pendant."
+    },
+    {
+      "file": "02_VY-ER-SQMOP-RG.jpg",
+      "name": "Geometric Square Mother of Pearl & Solitaire Rose Gold Stud Earrings",
+      "sku": "VY-ER-SQMOP-RG",
+      "meeshoPrice": 174,
+      "sitePrice": 249,
+      "stock": 15,
+      "brand": "Vidyora",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Modern rose gold-finish stud earrings featuring luminous mother-of-pearl square plaques accented with sparkling solitaire accents."
+    },
+    {
+      "file": "03_VID-DRP-RG-CIRC01.jpg",
+      "name": "Contemporary Rose Gold Geometric Drop Earrings",
+      "sku": "VID-DRP-RG-CIRC01",
+      "meeshoPrice": 174,
+      "sitePrice": 249,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Elevate your modern style with these chic rose gold drop earrings featuring a circular geometric design and delicate hanging chain accents."
+    },
+    {
+      "file": "04_VD-EER-001.jpg",
+      "name": "VIDYORA Minimalist Rose Gold Mother of Pearl Drop Earrings",
+      "sku": "VD-EER-001",
+      "meeshoPrice": 160,
+      "sitePrice": 229,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Sophisticated geometric drop earrings featuring a luminous mother-of-pearl inlay set in a polished rose gold finish."
+    },
+    {
+      "file": "05_VDY-ER-CLV-001.jpg",
+      "name": "VIDYORA Rose Gold Finish Floral Stud Earrings",
+      "sku": "VDY-ER-CLV-001",
+      "meeshoPrice": 244,
+      "sitePrice": 349,
+      "stock": 15,
+      "brand": "VIDYORA",
+      "gst": 3,
+      "hsn": "7117",
+      "desc": "Delicate rose gold finish floral stud earrings adorned with sparkling pav\u00e9 stones for everyday elegance."
+    }
+  ]
+}

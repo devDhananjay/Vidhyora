@@ -20,7 +20,7 @@ import { getSiteUrl } from "@/lib/site-url";
 export const metadata: Metadata = {
   title: "All Jewellery",
   description:
-    "Browse stainless steel fashion jewellery online at VIDYORA — gold-finish rings, earrings, necklaces & bracelets for everyday wear with secure checkout.",
+    "Browse anti tarnish 316L stainless steel jewellery online at VIDYORA — gold-finish rings, earrings, necklaces & bracelets for everyday wear with secure checkout.",
   alternates: {
     canonical: "/products",
   },

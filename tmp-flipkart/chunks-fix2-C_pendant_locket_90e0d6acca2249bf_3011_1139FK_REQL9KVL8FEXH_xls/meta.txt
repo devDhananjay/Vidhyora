@@ -1,0 +1,2 @@
+chunks=9
+file=C_pendant-locket_90e0d6acca2249bf_3011-1139FK_REQL9KVL8FEXH.xls

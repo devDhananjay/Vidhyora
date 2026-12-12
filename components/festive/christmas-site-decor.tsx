@@ -1,0 +1,358 @@
+"use client";
+
+import * as React from "react";
+import { usePathname } from "next/navigation";
+import { isChristmasSeason } from "@/lib/season/festive";
+import { cn } from "@/lib/utils";
+
+type Flake = {
+  x: number;
+  y: number;
+  r: number;
+  speed: number;
+  drift: number;
+  opacity: number;
+  sway: number;
+  swaySpeed: number;
+  rot: number;
+  rotSpeed: number;
+};
+
+/** Vidyora palette — maroon, gold, rose, cream */
+const BAUBLES: { color: string; gloss: string; left: string; delay: string; size: string }[] = [
+  { color: "#8b2e2e", gloss: "#f6ebe8", left: "4%", delay: "0s", size: "1.85rem" },
+  { color: "#c5a46e", gloss: "#fff4d6", left: "14%", delay: "0.35s", size: "1.45rem" },
+  { color: "#3b0f14", gloss: "#e8c4c4", left: "24%", delay: "0.7s", size: "1.7rem" },
+  { color: "#a34444", gloss: "#f6ebe8", left: "34%", delay: "0.15s", size: "1.4rem" },
+  { color: "#d4af37", gloss: "#fff8e1", left: "44%", delay: "0.9s", size: "1.75rem" },
+  { color: "#8b2e2e", gloss: "#f6ebe8", left: "56%", delay: "0.45s", size: "1.5rem" },
+  { color: "#c5a46e", gloss: "#fff4d6", left: "68%", delay: "1.1s", size: "1.9rem" },
+  { color: "#702222", gloss: "#ead9c4", left: "80%", delay: "0.25s", size: "1.45rem" },
+  { color: "#b8956a", gloss: "#faf6f0", left: "90%", delay: "0.6s", size: "1.65rem" },
+];
+
+const LIGHT_COLORS = ["#c5a46e", "#8b2e2e", "#d4af37", "#a34444", "#ead9c4", "#f6ebe8"];
+
+function onMqChange(mq: MediaQueryList, handler: () => void) {
+  if (typeof mq.addEventListener === "function") {
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }
+  mq.addListener(handler);
+  return () => mq.removeListener(handler);
+}
+
+function drawSnowflake(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rot: number,
+  opacity: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  // Warm cream snow for jewellery brand (not cold blue-white)
+  ctx.strokeStyle = `rgba(255,248,240,${opacity})`;
+  ctx.fillStyle = `rgba(255,250,245,${Math.min(1, opacity + 0.12)})`;
+  ctx.lineWidth = Math.max(0.75, r * 0.13);
+  ctx.lineCap = "round";
+  for (let a = 0; a < 6; a++) {
+    ctx.save();
+    ctx.rotate((a * Math.PI) / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -r);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.55);
+    ctx.lineTo(-r * 0.3, -r * 0.76);
+    ctx.moveTo(0, -r * 0.55);
+    ctx.lineTo(r * 0.3, -r * 0.76);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.12);
+  ctx.lineTo(r * 0.12, 0);
+  ctx.lineTo(0, r * 0.12);
+  ctx.lineTo(-r * 0.12, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Storefront-wide Christmas jhalar + snow — Vidyora maroon/gold theme.
+ */
+export function ChristmasSiteDecor() {
+  const pathname = usePathname();
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const [show, setShow] = React.useState(false);
+  const [animate, setAnimate] = React.useState(false);
+  const [isDesktop, setIsDesktop] = React.useState(true);
+  const showHomeExtras = pathname === "/";
+
+  React.useEffect(() => {
+    if (!isChristmasSeason()) return;
+    setShow(true);
+    const reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const deskMq = window.matchMedia("(min-width: 768px)");
+    const sync = () => {
+      setAnimate(!reduceMq.matches);
+      setIsDesktop(deskMq.matches);
+    };
+    sync();
+    const offR = onMqChange(reduceMq, sync);
+    const offD = onMqChange(deskMq, sync);
+    return () => {
+      offR();
+      offD();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!show || !animate) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+
+    let raf = 0;
+    let flakes: Flake[] = [];
+    let w = 0;
+    let h = 0;
+    let alive = true;
+
+    const countFor = () => (window.innerWidth < 768 ? 16 : window.innerWidth < 1024 ? 28 : 42);
+
+    const spawn = (partial = false): Flake => {
+      const r = 2.4 + Math.random() * 4.8;
+      return {
+        x: Math.random() * Math.max(w, 1),
+        y: partial ? Math.random() * Math.max(h, 1) : -12 - Math.random() * 40,
+        r,
+        speed: 0.25 + Math.random() * 0.65 + r * 0.02,
+        drift: (Math.random() - 0.5) * 0.3,
+        opacity: 0.35 + Math.random() * 0.45,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.008 + Math.random() * 0.014,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.03,
+      };
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      flakes = Array.from({ length: countFor() }, () => spawn(true));
+    };
+
+    const draw = () => {
+      if (!alive) return;
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.sway += f.swaySpeed;
+        f.rot += f.rotSpeed;
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(f.sway) * (0.3 + f.r * 0.05);
+        if (f.y > h + 12) Object.assign(f, spawn(false));
+        if (f.x < -12) f.x = w + 6;
+        if (f.x > w + 12) f.x = -6;
+        drawSnowflake(ctx, f.x, f.y, f.r, f.rot, f.opacity);
+      }
+      raf = window.requestAnimationFrame(draw);
+    };
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize, { passive: true });
+    return () => {
+      alive = false;
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, [show, animate]);
+
+  if (!show) return null;
+
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 z-[45] overflow-hidden print:hidden [-webkit-transform:translate3d(0,0,0)] [transform:translate3d(0,0,0)]"
+      aria-hidden
+      data-vy-festive="christmas-site"
+    >
+      {animate ? (
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      ) : null}
+
+      {/* Under sticky header: top bar (~2.25rem) + header (~4–5rem) */}
+      <div
+        className="absolute left-0 right-0 top-[3.75rem] md:top-[6.75rem]"
+        data-vy-festive="christmas-jhalar"
+      >
+        <svg
+          className="h-12 w-full opacity-95 md:h-14"
+          viewBox="0 0 1200 70"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0 14 Q 100 40 200 14 T 400 14 T 600 14 T 800 14 T 1000 14 T 1200 14"
+            fill="none"
+            stroke="rgba(139,46,46,0.35)"
+            strokeWidth="2"
+          />
+          {[70, 160, 260, 350, 450, 540, 640, 730, 830, 920, 1020, 1110].map((x, i) => (
+            <g key={x}>
+              <line
+                x1={x}
+                y1={i % 2 === 0 ? 18 : 26}
+                x2={x}
+                y2={i % 2 === 0 ? 30 : 38}
+                stroke="rgba(139,46,46,0.4)"
+                strokeWidth="1.5"
+              />
+              <circle
+                className={animate ? "vy-xmas-glow" : undefined}
+                style={{ animationDelay: `${(i % 6) * 0.28}s` }}
+                cx={x}
+                cy={i % 2 === 0 ? 36 : 44}
+                r="4.5"
+                fill={LIGHT_COLORS[i % LIGHT_COLORS.length]}
+              />
+            </g>
+          ))}
+        </svg>
+
+        {BAUBLES.map((b, i) => (
+          <div
+            key={i}
+            className={cn(
+              "absolute top-8 md:top-9",
+              animate && "vy-xmas-swing",
+              !isDesktop && i > 4 && "hidden",
+            )}
+            style={{
+              left: b.left,
+              animationDelay: b.delay,
+              width: b.size,
+              height: `calc(${b.size} + 1rem)`,
+            }}
+          >
+            <span className="mx-auto block h-2.5 w-px bg-[#8b2e2e]/40" />
+            <SiteBauble color={b.color} gloss={b.gloss} />
+          </div>
+        ))}
+      </div>
+
+      {showHomeExtras ? (
+        <>
+          <div
+            className={cn(
+              "absolute bottom-[12%] right-[2%] sm:bottom-[14%] sm:right-[3%] md:right-[4%]",
+              animate && "vy-xmas-santa-bob",
+            )}
+          >
+            <div
+              className={cn(
+                "rounded-full bg-[#8b2e2e]/10 p-1 ring-2 ring-[#c5a46e]/50",
+                animate && "vy-xmas-santa-turn",
+              )}
+            >
+              <PremiumSanta className="h-28 w-28 drop-shadow-[0_8px_20px_rgba(59,15,20,0.35)] sm:h-36 sm:w-36 md:h-44 md:w-44" />
+            </div>
+          </div>
+          <div
+            className={cn(
+              "absolute bottom-[18%] left-[2%] hidden md:block",
+              animate && "vy-xmas-float-slow",
+            )}
+          >
+            <GiftOrnament className="h-14 w-14 drop-shadow-lg lg:h-16 lg:w-16" />
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function SiteBauble({ color, gloss }: { color: string; gloss: string }) {
+  const uid = React.useId().replace(/:/g, "");
+  const gradId = `vy-bauble-${uid}`;
+  return (
+    <svg viewBox="0 0 64 72" className="mx-auto block drop-shadow-md">
+      <rect x="26" y="2" width="12" height="10" rx="2" fill="#c5a46e" />
+      <path d="M20 12h24v6H20z" fill="#a88b52" />
+      <defs>
+        <radialGradient id={gradId} cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stopColor={gloss} />
+          <stop offset="45%" stopColor={color} />
+          <stop offset="100%" stopColor="#1a0a0a" stopOpacity="0.55" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="42" r="22" fill={`url(#${gradId})`} />
+      <ellipse cx="24" cy="32" rx="7" ry="10" fill="white" opacity="0.35" />
+    </svg>
+  );
+}
+
+function PremiumSanta({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 160 180" className={className} xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="80" cy="168" rx="40" ry="8" fill="rgba(59,15,20,0.2)" />
+      <path d="M42 96c0-28 16-46 38-46s38 18 38 46v36H42V96Z" fill="#8b2e2e" />
+      <path d="M42 128h76v22c0 10-10 16-18 16H60c-8 0-18-6-18-16v-22Z" fill="#702222" />
+      <path d="M42 96h76v10H42z" fill="#FAFAFA" />
+      <path d="M42 128h76v8H42z" fill="#FAFAFA" />
+      <rect x="42" y="118" width="76" height="12" fill="#2b1a16" />
+      <rect x="72" y="115" width="16" height="18" rx="2" fill="#c5a46e" />
+      <rect x="76" y="119" width="8" height="10" rx="1" fill="#d4af37" />
+      <path d="M42 100c-14 8-18 22-14 34l14-6V100Z" fill="#8b2e2e" />
+      <path d="M118 100c14 8 18 22 14 34l-14-6V100Z" fill="#8b2e2e" />
+      <circle cx="30" cy="132" r="10" fill="#FAFAFA" />
+      <circle cx="130" cy="132" r="10" fill="#FAFAFA" />
+      <circle cx="80" cy="70" r="28" fill="#FFE0B2" />
+      <path
+        d="M54 74c4 28 16 40 26 40s22-12 26-40c-6 10-14 15-26 15s-20-5-26-15Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M62 86c6 8 12 10 18 10s12-2 18-10c-8 2-14 3-18 3s-10-1-18-3Z"
+        fill="#FAFAFA"
+      />
+      <path d="M52 58c4-28 22-40 44-30 10 4 16 14 18 24H52Z" fill="#8b2e2e" />
+      <path d="M50 56h64c0 6-6 10-12 10H62c-6 0-12-4-12-10Z" fill="#FAFAFA" />
+      <circle cx="114" cy="36" r="11" fill="#FAFAFA" />
+      <circle cx="71" cy="72" r="3.2" fill="#212121" />
+      <circle cx="89" cy="72" r="3.2" fill="#212121" />
+      <ellipse cx="80" cy="80" rx="5" ry="3.5" fill="#E57373" />
+      <circle cx="62" cy="80" r="5" fill="#FFAB91" opacity="0.55" />
+      <circle cx="98" cy="80" r="5" fill="#FFAB91" opacity="0.55" />
+    </svg>
+  );
+}
+
+function GiftOrnament({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="26" width="44" height="30" rx="4" fill="#8b2e2e" />
+      <rect x="8" y="18" width="48" height="12" rx="3" fill="#a34444" />
+      <rect x="28" y="18" width="8" height="38" fill="#c5a46e" />
+      <rect x="8" y="28" width="48" height="6" fill="#c5a46e" />
+      <path
+        d="M24 18c-4-8 4-12 8-6 4-6 12-2 8 6"
+        fill="none"
+        stroke="#d4af37"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

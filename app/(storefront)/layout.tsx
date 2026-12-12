@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/storefront/site-footer";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
 import { SupportChatWidget } from "@/components/storefront/support-chat-widget";
 import { VisitorCountBadge } from "@/components/storefront/visitor-count-badge";
+import { ChristmasSiteDecor } from "@/components/festive/christmas-site-decor";
 import { auth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import { getMegaMenuItems } from "@/lib/nav/get-mega-menu";
@@ -38,6 +39,7 @@ export default async function StorefrontLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <ChristmasSiteDecor />
       <div className="hidden border-b border-border bg-surface print:hidden md:block">
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-[12px] text-muted-foreground">
           <div className="flex items-center">

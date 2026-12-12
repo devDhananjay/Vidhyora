@@ -366,6 +366,19 @@
   animation: vidyora-twinkle 2.4s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @media print {
   @page {
     margin: 12mm 14mm;
@@ -406,5 +419,86 @@
 
   .print-packing-slip + .print-packing-slip {
     break-before: page;
+  }
+}
+
+/* Vidyora Christmas festive decor (maroon / gold) */
+@keyframes vy-xmas-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(3deg);
+  }
+  50% {
+    transform: translate3d(4px, -8px, 0) rotate(-3deg);
+  }
+}
+@keyframes vy-xmas-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes vy-xmas-swing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes vy-xmas-santa-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+@keyframes vy-xmas-santa-turn {
+  0%,
+  100% {
+    transform: perspective(600px) rotateY(-12deg) rotateZ(-2deg);
+  }
+  50% {
+    transform: perspective(600px) rotateY(12deg) rotateZ(2deg);
+  }
+}
+.vy-xmas-float-slow {
+  animation: vy-xmas-float-slow 6s ease-in-out infinite;
+  will-change: transform;
+}
+.vy-xmas-glow {
+  animation: vy-xmas-glow 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+.vy-xmas-swing {
+  animation: vy-xmas-swing 3.2s ease-in-out infinite;
+  transform-origin: top center;
+  -webkit-transform-origin: top center;
+  will-change: transform;
+}
+.vy-xmas-santa-bob {
+  animation: vy-xmas-santa-bob 4s ease-in-out infinite;
+  will-change: transform;
+}
+.vy-xmas-santa-turn {
+  animation: vy-xmas-santa-turn 5.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vy-xmas-float-slow,
+  .vy-xmas-glow,
+  .vy-xmas-swing,
+  .vy-xmas-santa-bob,
+  .vy-xmas-santa-turn {
+    animation: none !important;
+    will-change: auto;
   }
 }

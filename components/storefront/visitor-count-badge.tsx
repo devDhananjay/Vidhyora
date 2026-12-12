@@ -66,19 +66,19 @@ export function VisitorCountBadge() {
   if (!formatted) return null;
 
   return (
-    <div className="flex justify-center bg-[#faf8f6] px-4 py-8 print:hidden">
+    <div className="flex justify-center border-t border-white/10 bg-[#2a0a0e] px-4 py-3 print:hidden">
       <div
-        className="inline-flex items-center gap-2 rounded-full border border-[#d4e4f0] bg-[#eef5fb] px-4 py-2 text-[13px] leading-none tracking-wide text-[#2a2a3a]"
+        className="inline-flex items-center gap-2 text-[12px] leading-none tracking-wide text-[#f4ece6]/80"
         aria-live="polite"
       >
         <Users
-          className="size-4 shrink-0 text-[#6b9ec4]"
+          className="size-3.5 shrink-0 text-[#c5a46e]"
           strokeWidth={1.75}
           aria-hidden
         />
         <span>
-          <span className="font-semibold text-[#1c1c28]">{formatted}</span>
-          <span className="text-[#5a5a6e]"> visitors so far</span>
+          <span className="font-semibold text-[#faf6f0]">{formatted}</span>
+          <span> visitors so far</span>
         </span>
       </div>
     </div>

@@ -84,8 +84,8 @@ export default async function StorefrontLayout({
 
       <main className="storefront-main flex-1">{children}</main>
 
-      <VisitorCountBadge />
       <SiteFooter settings={siteSettings} />
+      <VisitorCountBadge />
       <SupportChatWidget />
     </div>
   );

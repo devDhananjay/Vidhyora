@@ -1064,3 +1064,11 @@ model EmailCampaign {
   @@index([createdAt])
   @@index([sentById])
 }
+
+model SiteVisitorDevice {
+  id        String   @id @default(cuid())
+  deviceKey String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

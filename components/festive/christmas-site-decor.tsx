@@ -36,13 +36,16 @@ const LIGHT_COLORS = ["#c5a46e", "#8b2e2e", "#d4af37", "#a34444", "#ead9c4", "#f
 /** Even spacing along the continuous scalloped cord (viewBox 0–1200). */
 const LIGHT_XS = [40, 115, 190, 265, 340, 415, 490, 565, 640, 715, 790, 865, 940, 1015, 1090, 1165];
 
-/** Cord y at x — matches the SVG scallop: period 150, peak +22 at mid-scallop. */
+/** Cord baseline / dip — keep peaks below sticky header so the wire never looks broken. */
+const CORD_Y = 22;
+const CORD_DIP = 26;
+
+/** Cord y at x — matches the SVG scallop: period 150. */
 function cordYAt(x: number) {
   const period = 150;
   const local = ((x % period) + period) % period;
-  // Quadratic scallop from y=10 down to y=32 and back (same as path control depth)
   const t = local / period;
-  return 10 + 22 * 4 * t * (1 - t);
+  return CORD_Y + CORD_DIP * 4 * t * (1 - t);
 }
 
 function onMqChange(mq: MediaQueryList, handler: () => void) {
@@ -132,8 +135,8 @@ export function ChristmasSiteDecor() {
     const measure = () => {
       const header = document.querySelector<HTMLElement>("[data-storefront-header]");
       if (!header) return;
-      // Hang from the sticky header's bottom edge in the viewport.
-      setJhalarTop(Math.round(header.getBoundingClientRect().bottom - 2));
+      // Sit just under the sticky header so cord peaks stay visible (not tucked under chrome).
+      setJhalarTop(Math.round(header.getBoundingClientRect().bottom + 1));
     };
 
     const onScrollOrResize = () => {
@@ -248,28 +251,26 @@ export function ChristmasSiteDecor() {
         data-vy-festive="christmas-jhalar"
       >
         <svg
-          className="h-[4.5rem] w-full drop-shadow-sm md:h-20"
-          viewBox="0 0 1200 100"
+          className="h-[5rem] w-full drop-shadow-sm md:h-[5.5rem]"
+          viewBox="0 0 1200 110"
           preserveAspectRatio="none"
         >
-          {/* Continuous downward scallops only — T-curves were flipping upward and clipping */}
+          {/* Continuous downward scallops; baseline kept low so peaks clear the header */}
           <path
-            d="M0 10 Q75 32 150 10 Q225 32 300 10 Q375 32 450 10 Q525 32 600 10 Q675 32 750 10 Q825 32 900 10 Q975 32 1050 10 Q1125 32 1200 10"
+            d="M0 22 Q75 48 150 22 Q225 48 300 22 Q375 48 450 22 Q525 48 600 22 Q675 48 750 22 Q825 48 900 22 Q975 48 1050 22 Q1125 48 1200 22"
             fill="none"
-            stroke="rgba(139,46,46,0.7)"
-            strokeWidth="2.75"
+            stroke="rgba(139,46,46,0.75)"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
           />
           <path
-            d="M0 10 Q75 32 150 10 Q225 32 300 10 Q375 32 450 10 Q525 32 600 10 Q675 32 750 10 Q825 32 900 10 Q975 32 1050 10 Q1125 32 1200 10"
+            d="M0 22 Q75 48 150 22 Q225 48 300 22 Q375 48 450 22 Q525 48 600 22 Q675 48 750 22 Q825 48 900 22 Q975 48 1050 22 Q1125 48 1200 22"
             fill="none"
-            stroke="rgba(197,164,110,0.55)"
-            strokeWidth="1.15"
+            stroke="rgba(197,164,110,0.5)"
+            strokeWidth="1.1"
             strokeLinecap="round"
             strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
           />
           {LIGHT_XS.map((x, i) => {
             const yWave = cordYAt(x);

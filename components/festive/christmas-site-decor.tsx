@@ -46,7 +46,7 @@ function onMqChange(mq: MediaQueryList, handler: () => void) {
 
 function drawSnowflake(
   ctx: CanvasRenderingContext2D,
-  x: number;
+  x: number,
   y: number,
   r: number,
   rot: number,

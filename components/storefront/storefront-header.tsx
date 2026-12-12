@@ -13,7 +13,6 @@ import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/types/user";
 import { UserMenu } from "@/components/auth/user-menu";
-import { NotificationBell } from "@/components/notifications/notification-bell";
 import type { MegaMenuItem } from "@/lib/nav/mega-menu-data";
 
 type StorefrontHeaderProps = {
@@ -140,7 +139,6 @@ export function StorefrontHeader({
                   <Heart className="size-5" strokeWidth={1.5} />
                 </Link>
               )}
-              <NotificationBell />
               <UserMenu user={user} />
               {cartSlot}
             </>

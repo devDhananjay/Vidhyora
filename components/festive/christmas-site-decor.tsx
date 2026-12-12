@@ -20,18 +20,20 @@ type Flake = {
 
 /** Vidyora palette — maroon, gold, rose, cream */
 const BAUBLES: { color: string; gloss: string; left: string; delay: string; size: string }[] = [
-  { color: "#8b2e2e", gloss: "#f6ebe8", left: "4%", delay: "0s", size: "1.85rem" },
-  { color: "#c5a46e", gloss: "#fff4d6", left: "14%", delay: "0.35s", size: "1.45rem" },
-  { color: "#3b0f14", gloss: "#e8c4c4", left: "24%", delay: "0.7s", size: "1.7rem" },
-  { color: "#a34444", gloss: "#f6ebe8", left: "34%", delay: "0.15s", size: "1.4rem" },
-  { color: "#d4af37", gloss: "#fff8e1", left: "44%", delay: "0.9s", size: "1.75rem" },
-  { color: "#8b2e2e", gloss: "#f6ebe8", left: "56%", delay: "0.45s", size: "1.5rem" },
-  { color: "#c5a46e", gloss: "#fff4d6", left: "68%", delay: "1.1s", size: "1.9rem" },
-  { color: "#702222", gloss: "#ead9c4", left: "80%", delay: "0.25s", size: "1.45rem" },
-  { color: "#b8956a", gloss: "#faf6f0", left: "90%", delay: "0.6s", size: "1.65rem" },
+  { color: "#8b2e2e", gloss: "#f6ebe8", left: "3%", delay: "0s", size: "2.1rem" },
+  { color: "#c5a46e", gloss: "#fff4d6", left: "13%", delay: "0.35s", size: "1.7rem" },
+  { color: "#3b0f14", gloss: "#e8c4c4", left: "23%", delay: "0.7s", size: "1.95rem" },
+  { color: "#a34444", gloss: "#f6ebe8", left: "34%", delay: "0.15s", size: "1.65rem" },
+  { color: "#d4af37", gloss: "#fff8e1", left: "45%", delay: "0.9s", size: "2rem" },
+  { color: "#8b2e2e", gloss: "#f6ebe8", left: "56%", delay: "0.45s", size: "1.75rem" },
+  { color: "#c5a46e", gloss: "#fff4d6", left: "67%", delay: "1.1s", size: "2.15rem" },
+  { color: "#702222", gloss: "#ead9c4", left: "78%", delay: "0.25s", size: "1.7rem" },
+  { color: "#b8956a", gloss: "#faf6f0", left: "90%", delay: "0.6s", size: "1.9rem" },
 ];
 
 const LIGHT_COLORS = ["#c5a46e", "#8b2e2e", "#d4af37", "#a34444", "#ead9c4", "#f6ebe8"];
+
+const LIGHT_XS = [48, 120, 192, 268, 340, 416, 488, 564, 640, 712, 788, 860, 936, 1008, 1084, 1152];
 
 function onMqChange(mq: MediaQueryList, handler: () => void) {
   if (typeof mq.addEventListener === "function") {
@@ -44,7 +46,7 @@ function onMqChange(mq: MediaQueryList, handler: () => void) {
 
 function drawSnowflake(
   ctx: CanvasRenderingContext2D,
-  x: number,
+  x: number;
   y: number,
   r: number,
   rot: number,
@@ -53,7 +55,6 @@ function drawSnowflake(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  // Warm cream snow for jewellery brand (not cold blue-white)
   ctx.strokeStyle = `rgba(255,248,240,${opacity})`;
   ctx.fillStyle = `rgba(255,250,245,${Math.min(1, opacity + 0.12)})`;
   ctx.lineWidth = Math.max(0.75, r * 0.13);
@@ -85,6 +86,7 @@ function drawSnowflake(
 
 /**
  * Storefront-wide Christmas jhalar + snow — Vidyora maroon/gold theme.
+ * Jhalar hangs from the sticky header bottom so it stays visible (not under z-50 chrome).
  */
 export function ChristmasSiteDecor() {
   const pathname = usePathname();
@@ -92,6 +94,7 @@ export function ChristmasSiteDecor() {
   const [show, setShow] = React.useState(false);
   const [animate, setAnimate] = React.useState(false);
   const [isDesktop, setIsDesktop] = React.useState(true);
+  const [jhalarTop, setJhalarTop] = React.useState<number | null>(null);
   const showHomeExtras = pathname === "/";
 
   React.useEffect(() => {
@@ -111,6 +114,38 @@ export function ChristmasSiteDecor() {
       offD();
     };
   }, []);
+
+  React.useEffect(() => {
+    if (!show) return;
+
+    let raf = 0;
+    const measure = () => {
+      const header = document.querySelector<HTMLElement>("[data-storefront-header]");
+      if (!header) return;
+      // Hang from the sticky header's bottom edge in the viewport.
+      setJhalarTop(Math.round(header.getBoundingClientRect().bottom - 2));
+    };
+
+    const onScrollOrResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+    const header = document.querySelector("[data-storefront-header]");
+    const ro = header ? new ResizeObserver(onScrollOrResize) : null;
+    if (header && ro) ro.observe(header);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      ro?.disconnect();
+    };
+  }, [show]);
 
   React.useEffect(() => {
     if (!show || !animate) return;
@@ -193,49 +228,72 @@ export function ChristmasSiteDecor() {
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       ) : null}
 
-      {/* Under sticky header: top bar (~2.25rem) + header (~4–5rem) */}
+      {/* Cord + baubles hang just under sticky header (measured), not buried under z-50 chrome */}
       <div
-        className="absolute left-0 right-0 top-[3.75rem] md:top-[6.75rem]"
+        className={cn(
+          "absolute left-0 right-0 transition-[opacity] duration-300",
+          jhalarTop == null && "opacity-0",
+        )}
+        style={{ top: jhalarTop ?? 0 }}
         data-vy-festive="christmas-jhalar"
       >
         <svg
-          className="h-12 w-full opacity-95 md:h-14"
-          viewBox="0 0 1200 70"
-          preserveAspectRatio="none"
+          className="h-[4.25rem] w-full drop-shadow-sm md:h-[4.75rem]"
+          viewBox="0 0 1200 96"
+          preserveAspectRatio="xMidYMin meet"
         >
           <path
-            d="M0 14 Q 100 40 200 14 T 400 14 T 600 14 T 800 14 T 1000 14 T 1200 14"
+            d="M0 10 Q 100 36 200 10 T 400 10 T 600 10 T 800 10 T 1000 10 T 1200 10"
             fill="none"
-            stroke="rgba(139,46,46,0.35)"
-            strokeWidth="2"
+            stroke="rgba(139,46,46,0.55)"
+            strokeWidth="3"
+            strokeLinecap="round"
           />
-          {[70, 160, 260, 350, 450, 540, 640, 730, 830, 920, 1020, 1110].map((x, i) => (
-            <g key={x}>
-              <line
-                x1={x}
-                y1={i % 2 === 0 ? 18 : 26}
-                x2={x}
-                y2={i % 2 === 0 ? 30 : 38}
-                stroke="rgba(139,46,46,0.4)"
-                strokeWidth="1.5"
-              />
-              <circle
-                className={animate ? "vy-xmas-glow" : undefined}
-                style={{ animationDelay: `${(i % 6) * 0.28}s` }}
-                cx={x}
-                cy={i % 2 === 0 ? 36 : 44}
-                r="4.5"
-                fill={LIGHT_COLORS[i % LIGHT_COLORS.length]}
-              />
-            </g>
-          ))}
+          <path
+            d="M0 10 Q 100 36 200 10 T 400 10 T 600 10 T 800 10 T 1000 10 T 1200 10"
+            fill="none"
+            stroke="rgba(197,164,110,0.45)"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          {LIGHT_XS.map((x, i) => {
+            const yWave = 10 + Math.sin((x / 1200) * Math.PI * 6) * 12;
+            const hang = i % 2 === 0 ? 22 : 30;
+            return (
+              <g key={x}>
+                <line
+                  x1={x}
+                  y1={yWave}
+                  x2={x}
+                  y2={yWave + hang}
+                  stroke="rgba(139,46,46,0.55)"
+                  strokeWidth="1.75"
+                />
+                <circle
+                  className={animate ? "vy-xmas-glow" : undefined}
+                  style={{ animationDelay: `${(i % 6) * 0.28}s` }}
+                  cx={x}
+                  cy={yWave + hang + 7}
+                  r="6.5"
+                  fill={LIGHT_COLORS[i % LIGHT_COLORS.length]}
+                />
+                <circle
+                  cx={x - 2}
+                  cy={yWave + hang + 4.5}
+                  r="2"
+                  fill="white"
+                  opacity="0.45"
+                />
+              </g>
+            );
+          })}
         </svg>
 
         {BAUBLES.map((b, i) => (
           <div
             key={i}
             className={cn(
-              "absolute top-8 md:top-9",
+              "absolute top-7 md:top-8",
               animate && "vy-xmas-swing",
               !isDesktop && i > 4 && "hidden",
             )}
@@ -243,10 +301,10 @@ export function ChristmasSiteDecor() {
               left: b.left,
               animationDelay: b.delay,
               width: b.size,
-              height: `calc(${b.size} + 1rem)`,
+              height: `calc(${b.size} + 1.1rem)`,
             }}
           >
-            <span className="mx-auto block h-2.5 w-px bg-[#8b2e2e]/40" />
+            <span className="mx-auto block h-3 w-px bg-[#8b2e2e]/55" />
             <SiteBauble color={b.color} gloss={b.gloss} />
           </div>
         ))}

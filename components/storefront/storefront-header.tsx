@@ -13,6 +13,7 @@ import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/types/user";
 import { UserMenu } from "@/components/auth/user-menu";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import type { MegaMenuItem } from "@/lib/nav/mega-menu-data";
 
 type StorefrontHeaderProps = {
@@ -64,6 +65,7 @@ export function StorefrontHeader({
 
   return (
     <header
+      data-storefront-header
       className={cn(
         "sticky top-0 z-50 overflow-visible border-b border-border bg-background/95 backdrop-blur-sm transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden",
         compact &&
@@ -138,6 +140,7 @@ export function StorefrontHeader({
                   <Heart className="size-5" strokeWidth={1.5} />
                 </Link>
               )}
+              <NotificationBell />
               <UserMenu user={user} />
               {cartSlot}
             </>

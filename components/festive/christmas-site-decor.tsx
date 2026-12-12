@@ -33,7 +33,17 @@ const BAUBLES: { color: string; gloss: string; left: string; delay: string; size
 
 const LIGHT_COLORS = ["#c5a46e", "#8b2e2e", "#d4af37", "#a34444", "#ead9c4", "#f6ebe8"];
 
-const LIGHT_XS = [48, 120, 192, 268, 340, 416, 488, 564, 640, 712, 788, 860, 936, 1008, 1084, 1152];
+/** Even spacing along the continuous scalloped cord (viewBox 0–1200). */
+const LIGHT_XS = [40, 115, 190, 265, 340, 415, 490, 565, 640, 715, 790, 865, 940, 1015, 1090, 1165];
+
+/** Cord y at x — matches the SVG scallop: period 150, peak +22 at mid-scallop. */
+function cordYAt(x: number) {
+  const period = 150;
+  const local = ((x % period) + period) % period;
+  // Quadratic scallop from y=10 down to y=32 and back (same as path control depth)
+  const t = local / period;
+  return 10 + 22 * 4 * t * (1 - t);
+}
 
 function onMqChange(mq: MediaQueryList, handler: () => void) {
   if (typeof mq.addEventListener === "function") {
@@ -238,27 +248,32 @@ export function ChristmasSiteDecor() {
         data-vy-festive="christmas-jhalar"
       >
         <svg
-          className="h-[4.25rem] w-full drop-shadow-sm md:h-[4.75rem]"
-          viewBox="0 0 1200 96"
-          preserveAspectRatio="xMidYMin meet"
+          className="h-[4.5rem] w-full drop-shadow-sm md:h-20"
+          viewBox="0 0 1200 100"
+          preserveAspectRatio="none"
         >
+          {/* Continuous downward scallops only — T-curves were flipping upward and clipping */}
           <path
-            d="M0 10 Q 100 36 200 10 T 400 10 T 600 10 T 800 10 T 1000 10 T 1200 10"
+            d="M0 10 Q75 32 150 10 Q225 32 300 10 Q375 32 450 10 Q525 32 600 10 Q675 32 750 10 Q825 32 900 10 Q975 32 1050 10 Q1125 32 1200 10"
             fill="none"
-            stroke="rgba(139,46,46,0.55)"
-            strokeWidth="3"
+            stroke="rgba(139,46,46,0.7)"
+            strokeWidth="2.75"
             strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            d="M0 10 Q 100 36 200 10 T 400 10 T 600 10 T 800 10 T 1000 10 T 1200 10"
+            d="M0 10 Q75 32 150 10 Q225 32 300 10 Q375 32 450 10 Q525 32 600 10 Q675 32 750 10 Q825 32 900 10 Q975 32 1050 10 Q1125 32 1200 10"
             fill="none"
-            stroke="rgba(197,164,110,0.45)"
-            strokeWidth="1.25"
+            stroke="rgba(197,164,110,0.55)"
+            strokeWidth="1.15"
             strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
           />
           {LIGHT_XS.map((x, i) => {
-            const yWave = 10 + Math.sin((x / 1200) * Math.PI * 6) * 12;
-            const hang = i % 2 === 0 ? 22 : 30;
+            const yWave = cordYAt(x);
+            const hang = i % 2 === 0 ? 20 : 28;
             return (
               <g key={x}>
                 <line
@@ -266,8 +281,9 @@ export function ChristmasSiteDecor() {
                   y1={yWave}
                   x2={x}
                   y2={yWave + hang}
-                  stroke="rgba(139,46,46,0.55)"
-                  strokeWidth="1.75"
+                  stroke="rgba(139,46,46,0.65)"
+                  strokeWidth="1.6"
+                  vectorEffect="non-scaling-stroke"
                 />
                 <circle
                   className={animate ? "vy-xmas-glow" : undefined}

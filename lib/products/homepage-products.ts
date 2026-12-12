@@ -187,6 +187,7 @@ export async function getInStockHomepageCatalog(
     where: {
       status: "ACTIVE",
       approvalStatus: "APPROVED",
+      seller: { verificationStatus: "APPROVED" },
       variants: {
         some: {
           isActive: true,

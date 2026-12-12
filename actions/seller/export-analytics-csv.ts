@@ -5,7 +5,10 @@ import { getActingSeller } from "@/lib/seller-context";
 import type { ActionResult } from "@/lib/utils";
 
 function csvEscape(value: string | number) {
-  const text = String(value ?? "");
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
   if (/[",\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }
@@ -32,13 +35,13 @@ export async function exportSellerAnalyticsCsv(): Promise<
       select: {
         orderId: true,
         quantity: true,
+        total: true,
         order: {
           select: {
             orderNumber: true,
             createdAt: true,
             orderStatus: true,
             paymentStatus: true,
-            total: true,
           },
         },
       },
@@ -58,9 +61,11 @@ export async function exportSellerAnalyticsCsv(): Promise<
     >();
 
     for (const item of items) {
+      const itemTotal = Number(item.total);
       const existing = byOrder.get(item.orderId);
       if (existing) {
         existing.itemCount += item.quantity;
+        existing.total += itemTotal;
         continue;
       }
       byOrder.set(item.orderId, {
@@ -68,7 +73,7 @@ export async function exportSellerAnalyticsCsv(): Promise<
         date: item.order.createdAt.toISOString(),
         status: item.order.orderStatus,
         payment: item.order.paymentStatus,
-        total: Number(item.order.total),
+        total: itemTotal,
         itemCount: item.quantity,
       });
     }

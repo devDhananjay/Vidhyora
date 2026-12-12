@@ -64,15 +64,17 @@ export class ProductSearchService {
     };
     const where = buildProductWhere(listParams);
     const useRelevance = isRelevanceSort(filters.sort, q);
+    const rankWindowLimit = 500;
+    const rankInWindow = useRelevance && skip < rankWindowLimit;
     const orderBy = getProductOrderBy(
       useRelevance ? "relevance" : filters.sort,
     );
 
-    // Over-fetch a page window so we can re-rank by name prefix relevance.
-    const fetchTake = useRelevance
-      ? Math.min(pageSize * 3, PAGINATION.MAX_PAGE_SIZE)
+    // Over-fetch a window so we can re-rank by name prefix relevance across pages.
+    const fetchTake = rankInWindow
+      ? Math.min(Math.max(pageSize * 3, skip + pageSize), rankWindowLimit)
       : pageSize;
-    const fetchSkip = useRelevance ? 0 : skip;
+    const fetchSkip = rankInWindow ? 0 : skip;
 
     const [rawItems, total] = await Promise.all([
       prisma.product.findMany({
@@ -108,7 +110,7 @@ export class ProductSearchService {
       prisma.product.count({ where }),
     ]);
 
-    const ranked = useRelevance
+    const ranked = rankInWindow
       ? rankBySearchRelevance(rawItems, q).slice(skip, skip + pageSize)
       : rawItems;
 

@@ -19,7 +19,7 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(self), payment=(self)",
+    value: "camera=(self), microphone=(self), geolocation=(self), payment=(self)",
   },
   {
     key: "Cross-Origin-Opener-Policy",
@@ -33,11 +33,11 @@ const securityHeaders = [
       "form-action 'self'",
       "object-src 'none'",
       "frame-ancestors 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com https://apis.google.com https://*.googleapis.com https://*.gstatic.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://checkout.razorpay.com https://*.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com https://apis.google.com https://*.googleapis.com https://*.gstatic.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "img-src 'self' data: blob: https: http:",
       "font-src 'self' data: https://fonts.gstatic.com",
-      "connect-src 'self' https://*.razorpay.com https://api.razorpay.com https://*.googleapis.com https://*.google-analytics.com https://*.googletagmanager.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss: https://storage.googleapis.com",
+      "connect-src 'self' https://cdn.jsdelivr.net https://*.razorpay.com https://api.razorpay.com https://*.googleapis.com https://*.google-analytics.com https://*.googletagmanager.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss: https://storage.googleapis.com",
       "frame-src 'self' https://api.razorpay.com https://*.razorpay.com https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://maps.google.com https://www.google.co.in https://*.google.com https://www.openstreetmap.org",
       "media-src 'self' blob: https: data:",
       "worker-src 'self' blob:",
@@ -62,25 +62,11 @@ const nextConfig: NextConfig = {
     "192.168.29.7",
     "192.168.29.0/24",
   ],
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "placehold.co",
-      },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
+        hostname: "**",
       },
     ],
   },

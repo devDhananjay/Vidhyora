@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { parseNaturalLanguageQuery } from "@/lib/search/nl-parser";
 
 export type ProductListParams = {
   q?: string;
@@ -18,6 +19,9 @@ export type ProductListParams = {
   stone?: string;
   collection?: string;
   size?: string;
+  inStock?: string;
+  discount?: string;
+  seller?: string;
 };
 
 export function splitCsv(value?: string | null): string[] {
@@ -420,6 +424,7 @@ export function rankBySearchRelevance<T extends { name: string; brand?: string |
 export function buildProductWhere(
   params: ProductListParams,
 ): Prisma.ProductWhereInput {
+  const nlIntent = parseNaturalLanguageQuery(params.q);
   const brands = splitCsv(params.brand);
   const extra: Prisma.ProductWhereInput[] = [];
 
@@ -435,19 +440,32 @@ export function buildProductWhere(
   const sizeFilter = anyGroup(splitCsv(params.size), SIZE_TERMS);
   if (sizeFilter) extra.push(sizeFilter);
 
-  const metalFilter = anyGroup(splitCsv(params.metal), METAL_TERMS);
+  const effectiveMetal = params.metal || nlIntent.metal;
+  const metalFilter = anyGroup(splitCsv(effectiveMetal), METAL_TERMS);
   if (metalFilter) extra.push(metalFilter);
 
-  const occasionFilter = anyGroup(splitCsv(params.occasion), OCCASION_TERMS);
+  const effectiveOccasion = params.occasion || nlIntent.occasion;
+  const occasionFilter = anyGroup(splitCsv(effectiveOccasion), OCCASION_TERMS);
   if (occasionFilter) extra.push(occasionFilter);
 
-  const itemFilters = splitCsv(params.item).map((key) => itemClause(key));
+  const effectiveItem = params.item || nlIntent.item;
+  const itemFilters = splitCsv(effectiveItem).map((key) => itemClause(key));
   if (itemFilters.length === 1) extra.push(itemFilters[0]);
   else if (itemFilters.length > 1) extra.push({ OR: itemFilters });
 
   if (params.stone) extra.push(itemClause(params.stone));
 
-  const priceRanges = parsePriceRanges(params);
+  const effectiveParams: ProductListParams = {
+    ...params,
+    minPrice:
+      params.minPrice ||
+      (nlIntent.minPrice != null ? String(nlIntent.minPrice) : undefined),
+    maxPrice:
+      params.maxPrice ||
+      (nlIntent.maxPrice != null ? String(nlIntent.maxPrice) : undefined),
+  };
+
+  const priceRanges = parsePriceRanges(effectiveParams);
   if (priceRanges.length === 1) {
     extra.push({ basePrice: priceRanges[0] });
   } else if (priceRanges.length > 1) {
@@ -456,12 +474,39 @@ export function buildProductWhere(
     });
   }
 
-  const qClause = querySearchClause(params.q);
+  if (params.inStock === "1" || params.inStock === "true") {
+    extra.push({
+      variants: {
+        some: { isActive: true, stock: { gt: 0 } },
+      },
+    });
+  }
+
+  if (params.discount === "1" || params.discount === "true") {
+    extra.push({
+      compareAtPrice: { not: null },
+    });
+  }
+
+  // Only enforce remaining free-text tokens when NL parser didn't already convert the whole query into structured intents
+  const remainingQuery =
+    nlIntent.cleanQuery ||
+    (!nlIntent.item &&
+    !nlIntent.occasion &&
+    !nlIntent.metal &&
+    nlIntent.maxPrice == null &&
+    nlIntent.minPrice == null
+      ? params.q
+      : undefined);
+
+  const qClause = querySearchClause(remainingQuery);
   if (qClause) extra.push(qClause);
 
   return {
     status: "ACTIVE",
     approvalStatus: "APPROVED",
+    seller: { verificationStatus: "APPROVED" },
+    ...(params.seller && { sellerId: params.seller }),
     ...(params.category && {
       category: { slug: params.category },
     }),

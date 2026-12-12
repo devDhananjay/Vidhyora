@@ -68,8 +68,14 @@ export function PayCodOnlineButton({
     setOpening(true);
     try {
       const result = await createCodOnlinePayment(orderId);
-      if (!result.success || !result.data?.razorpayOrderId) {
+      if (!result.success) {
         await appAlert(result.error || "Could not start payment", {
+          variant: "error",
+        });
+        return;
+      }
+      if (!result.data?.razorpayOrderId) {
+        await appAlert("Could not start payment", {
           variant: "error",
         });
         return;

@@ -382,7 +382,15 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
       </div>
 
       {open ? (
-        <div className="fixed inset-0 z-[70]">
+        <div
+          className="fixed inset-0 z-[70]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product filters"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
+        >
           <button
             type="button"
             className="absolute inset-0 bg-black/30 backdrop-blur-[3px]"

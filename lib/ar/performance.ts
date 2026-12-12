@@ -13,7 +13,7 @@ export function getDevicePerformanceTier(): "low" | "medium" | "high" {
 
   // Check for low-end signals
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const memory = (navigator as any).deviceMemory; // GB
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4; // GB
   const cores = navigator.hardwareConcurrency || 4;
 
   // Low-end: mobile with <4GB RAM or <4 cores
@@ -201,11 +201,10 @@ export function disposeObject(object: THREE.Object3D): void {
 }
 
 function disposeMaterial(material: THREE.Material): void {
-  Object.keys(material).forEach((key) => {
-    const value = (material as any)[key];
-    if (value && typeof value === "object" && "minFilter" in value) {
-      // It's a texture
-      value.dispose();
+  Object.values(material as unknown as Record<string, unknown>).forEach((value) => {
+    if (value && typeof value === "object" && "minFilter" in value && "dispose" in value) {
+      const tex = value as THREE.Texture;
+      tex.dispose();
     }
   });
   material.dispose();
@@ -270,7 +269,7 @@ export function checkWebGLSupport(): {
 /**
  * Debounce resize events for performance
  */
-export function debounce<T extends (...args: any[]) => any>(
+export function debounce<T extends (...args: never[]) => unknown>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {

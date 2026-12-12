@@ -171,7 +171,58 @@ export type ProductVariantInput = z.infer<typeof productVariantSchema>;
 export type ProductPolicyInput = z.infer<typeof productPolicySchema>;
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 
-export function normalizeProductFormValues(product: any): CreateProductInput {
+type DecimalLike = number | string | { toString(): string };
+
+type NormalizableProduct = {
+  name?: string;
+  slug?: string;
+  brand?: string;
+  categoryId?: string;
+  shortDescription?: string | null;
+  description?: string;
+  thumbnail?: string | null;
+  videoUrl?: string | null;
+  basePrice?: DecimalLike | null;
+  compareAtPrice?: DecimalLike | null;
+  tax?: DecimalLike | null;
+  hsn?: string | null;
+  certificateNumber?: string | null;
+  certificateUrl?: string | null;
+  attributes?: unknown;
+  images?: Array<{
+    url: string;
+    sourceUrl?: string | null;
+    altText?: string | null;
+    kind?: string | null;
+    role?: string | null;
+    sortOrder?: number | null;
+  }>;
+  variants?: Array<{
+    sku: string;
+    price: DecimalLike;
+    compareAtPrice?: DecimalLike | null;
+    stock?: number;
+    weight?: DecimalLike | null;
+    length?: DecimalLike | null;
+    width?: DecimalLike | null;
+    height?: DecimalLike | null;
+    attributes?: unknown;
+    isActive?: boolean;
+  }>;
+  policy?: {
+    returnAllowed?: boolean;
+    returnWindowDays?: number;
+    replacementAllowed?: boolean;
+    replacementWindowDays?: number;
+    warrantyAvailable?: boolean;
+    warrantyMonths?: number;
+    policyDescription?: string | null;
+  } | null;
+};
+
+export function normalizeProductFormValues(
+  product: NormalizableProduct,
+): CreateProductInput {
   type MediaRow = {
     url: string;
     sourceUrl?: string;
@@ -182,17 +233,7 @@ export function normalizeProductFormValues(product: any): CreateProductInput {
   };
 
   const rawImages: MediaRow[] = (product.images ?? []).map(
-    (
-      image: {
-        url: string;
-        sourceUrl?: string | null;
-        altText?: string | null;
-        kind?: string | null;
-        role?: string | null;
-        sortOrder?: number;
-      },
-      index: number,
-    ) => ({
+    (image, index: number) => ({
       url: image.url,
       sourceUrl: image.sourceUrl || image.url,
       altText: image.altText || undefined,
@@ -230,16 +271,7 @@ export function normalizeProductFormValues(product: any): CreateProductInput {
   const firstPhoto = images.find((i) => i.kind === "IMAGE");
   const videoItem = images.find((i) => i.kind === "VIDEO");
 
-  const variants = (product.variants ?? []).map(
-    (variant: {
-      sku: string;
-      attributes?: unknown;
-      price: unknown;
-      compareAtPrice?: unknown;
-      stock: unknown;
-      weight?: unknown;
-      isActive?: boolean;
-    }) => ({
+  const variants = (product.variants ?? []).map((variant) => ({
       sku: variant.sku,
       attributes:
         variant.attributes &&

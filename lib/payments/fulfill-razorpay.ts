@@ -1,14 +1,20 @@
 import prisma from "@/lib/prisma";
 import { recordEarningsForOrder } from "@/lib/payouts/record-earnings";
+import { creditPurchaseRewards } from "@/lib/loyalty/loyalty-engine";
 import {
   cartTotals,
   createShopOrder,
   stockError,
+  type PlaceOrderLine,
 } from "@/lib/orders/place-order";
 import { resolveCartCouponDiscount } from "@/lib/coupons/coupon-utils";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { razorpayService } from "@/lib/payments/razorpay-service";
-import { consumeCheckoutStockHold } from "@/lib/orders/checkout-stock-hold";
+import {
+  consumeCheckoutStockHold,
+  type CheckoutSnapshot,
+} from "@/lib/orders/checkout-stock-hold";
+import { refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
 
 type FulfillInput = {
   userId: string;
@@ -30,6 +36,38 @@ function isUniqueConstraintError(error: unknown) {
     "code" in error &&
     (error as { code?: string }).code === "P2002"
   );
+}
+
+function buildSnapshotOrderLines(snapshot: CheckoutSnapshot): PlaceOrderLine[] {
+  return snapshot.items.map((item) => ({
+    id: item.cartItemId,
+    productId: item.productId,
+    variantId: item.variantId,
+    quantity: item.quantity,
+    giftPackaging: item.giftPackaging,
+    product: {
+      name: item.productName,
+      sellerId: item.sellerId,
+      tax: item.taxPercent,
+      hsn: item.hsn,
+      certificateNumber: item.certificateNumber,
+      attributes: item.attributes,
+    },
+    variant: {
+      price: item.price,
+      sku: item.sku,
+      stock: item.quantity,
+      reservedStock: 0,
+      attributes: item.variantLabel
+        ? Object.fromEntries(
+            item.variantLabel
+              .split(",")
+              .map((part) => part.split(":").map((s) => s.trim()))
+              .filter(([k, v]) => k && v),
+          )
+        : null,
+    },
+  }));
 }
 
 /**
@@ -106,34 +144,6 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
     input.occasionNote?.trim() || rpOrder.notes?.occasionNote || null;
   const noteCoupon = rpOrder.notes?.couponCode?.trim() || null;
 
-  const commerce = await getCommerceSettings();
-  const commerceShipping = {
-    freeShippingThreshold: commerce.freeShippingThreshold,
-    shippingFee: commerce.shippingFee,
-    fastDeliveryFee:
-      commerce.fastDeliveryEnabled && noteFast ? commerce.fastDeliveryFee : 0,
-  };
-
-  let distanceKm: number | undefined;
-  try {
-    const addressForDistance = await prisma.address.findUnique({
-      where: { id: input.addressId },
-      select: { postalCode: true },
-    });
-    if (addressForDistance?.postalCode) {
-      const { distanceKmBetweenPins, deliveryOriginPin } = await import(
-        "@/lib/google/maps"
-      );
-      const km = await distanceKmBetweenPins(
-        deliveryOriginPin(),
-        addressForDistance.postalCode,
-      );
-      if (km != null) distanceKm = km;
-    }
-  } catch {
-    // flat fee fallback
-  }
-
   type TxResult = {
     orderId: string;
     orderNumber: string;
@@ -164,7 +174,95 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
           };
         }
 
-        await consumeCheckoutStockHold(tx, input.razorpayOrderId);
+        const { snapshot } = await consumeCheckoutStockHold(
+          tx,
+          input.razorpayOrderId,
+        );
+
+        const address = await tx.address.findUnique({
+          where: { id: input.addressId },
+        });
+        if (!address || address.userId !== input.userId) {
+          throw new Error("Invalid address for payment fulfillment");
+        }
+
+        if (snapshot) {
+          if (snapshot.expectedTotalPaise !== paidPaise) {
+            throw new Error(
+              "Payment total mismatch against checkout snapshot.",
+            );
+          }
+
+          const snapshotLines = buildSnapshotOrderLines(snapshot);
+          const placed = await createShopOrder(tx, {
+            userId: input.userId,
+            address,
+            items: snapshotLines,
+            cartId: snapshot.cartId,
+            paymentStatus: "PAID",
+            orderStatus: "CONFIRMED",
+            deductStock: true,
+            hidePriceOnInvoice: snapshot.hidePriceOnInvoice,
+            giftMessage: snapshot.giftMessage,
+            occasionNote: snapshot.occasionNote,
+            commerce: snapshot.commerce,
+            distanceKm: snapshot.distanceKm,
+            discount: snapshot.discount,
+            couponCode: snapshot.couponCode,
+            couponId: snapshot.couponId,
+          });
+
+          await tx.payment.create({
+            data: {
+              orderId: placed.order.id,
+              provider: "RAZORPAY",
+              providerPaymentId: input.razorpayPaymentId,
+              transactionId: input.razorpayOrderId,
+              amount: paidPaise / 100,
+              currency: "INR",
+              status: "CAPTURED",
+              metadata: {
+                payment_id: input.razorpayPaymentId,
+                signature: input.signature ?? null,
+                source: "fulfill_snapshot",
+                razorpay_amount_paise: paidPaise,
+              },
+            },
+          });
+
+          return {
+            orderId: placed.order.id,
+            orderNumber: placed.order.orderNumber,
+            created: true,
+          };
+        }
+
+        // Legacy fallback when no CheckoutStockHold snapshot exists
+        const commerce = await getCommerceSettings();
+        const commerceShipping = {
+          freeShippingThreshold: commerce.freeShippingThreshold,
+          shippingFee: commerce.shippingFee,
+          fastDeliveryFee:
+            commerce.fastDeliveryEnabled && noteFast
+              ? commerce.fastDeliveryFee
+              : 0,
+        };
+
+        let distanceKm: number | undefined;
+        try {
+          if (address.postalCode) {
+            const { distanceKmBetweenPins, deliveryOriginPin } = await import(
+              "@/lib/google/maps"
+            );
+            const km = await distanceKmBetweenPins(
+              deliveryOriginPin(),
+              address.postalCode,
+            );
+            if (km != null) distanceKm = km;
+          }
+        } catch {
+          // flat fee fallback
+        }
 
         const cart = await tx.cart.findUnique({
           where: { userId: input.userId },
@@ -189,13 +287,6 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
               ? "Buy now item is no longer in cart — cannot fulfill payment"
               : "Cart is empty — cannot fulfill payment",
           );
-        }
-
-        const address = await tx.address.findUnique({
-          where: { id: input.addressId },
-        });
-        if (!address || address.userId !== input.userId) {
-          throw new Error("Invalid address for payment fulfillment");
         }
 
         const availability = stockError(checkoutItems);
@@ -294,6 +385,27 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
         };
       }
     }
+
+    if (
+      error instanceof Error &&
+      error.message.includes("enough available stock")
+    ) {
+      try {
+        await refundRazorpayIfNeeded(input.razorpayPaymentId, paidPaise / 100);
+        throw new Error(
+          "An item sold out after your payment session expired. An automatic refund has been initiated.",
+        );
+      } catch (refundError) {
+        if (
+          refundError instanceof Error &&
+          refundError.message.includes("automatic refund has been initiated")
+        ) {
+          throw refundError;
+        }
+        console.error("Auto-refund after stock exhaustion failed:", refundError);
+      }
+    }
+
     throw error;
   }
 
@@ -302,6 +414,16 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
       await recordEarningsForOrder(result.orderId);
     } catch (error) {
       console.error("Record seller earnings error:", error);
+    }
+    try {
+      await creditPurchaseRewards({
+        userId: input.userId,
+        orderId: result.orderId,
+        orderNumber: result.orderNumber,
+        orderTotalInr: paidPaise / 100,
+      });
+    } catch (error) {
+      console.error("Credit purchase rewards error:", error);
     }
   }
 

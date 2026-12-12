@@ -1,4 +1,11 @@
 import type { ChangeEvent } from "react";
+import type {
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
+import type { CreateProductInput } from "@/lib/validations/product";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -15,11 +22,16 @@ import { MATERIAL_COLOUR_OPTIONS } from "@/lib/products/material-colour-options"
 import { PRODUCT_SIZE_OPTIONS, suggestProductSize } from "@/lib/products/size-options";
 
 type BasicInfoStepProps = {
-  register: any;
-  errors: any;
-  watch: any;
-  setValue: any;
-  categories: any[];
+  register: UseFormRegister<CreateProductInput>;
+  errors: FieldErrors<CreateProductInput>;
+  watch: UseFormWatch<CreateProductInput>;
+  setValue: UseFormSetValue<CreateProductInput>;
+  categories: Array<{
+    id: string;
+    name: string;
+    slug?: string;
+    attributes?: unknown[];
+  }>;
 };
 
 export function BasicInfoStep({

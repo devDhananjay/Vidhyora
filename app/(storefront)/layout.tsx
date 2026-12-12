@@ -7,6 +7,8 @@ import { StorefrontHeader } from "@/components/storefront/storefront-header";
 import { SupportChatWidget } from "@/components/storefront/support-chat-widget";
 import { VisitorCountBadge } from "@/components/storefront/visitor-count-badge";
 import { ChristmasSiteDecor } from "@/components/festive/christmas-site-decor";
+import { CompareProvider } from "@/components/products/compare-context";
+import { CompareTray } from "@/components/products/compare-tray";
 import { auth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import { getMegaMenuItems } from "@/lib/nav/get-mega-menu";
@@ -75,18 +77,21 @@ export default async function StorefrontLayout({
         </div>
       </div>
 
-      <StorefrontHeader
-        user={user}
-        cartSlot={<CartIndicator />}
-        wishlistSlot={<WishlistIndicator />}
-        megaMenu={megaMenu}
-      />
+      <CompareProvider>
+        <StorefrontHeader
+          user={user}
+          cartSlot={<CartIndicator />}
+          wishlistSlot={<WishlistIndicator />}
+          megaMenu={megaMenu}
+        />
 
-      <main className="storefront-main flex-1">{children}</main>
+        <main className="storefront-main flex-1">{children}</main>
 
-      <SiteFooter settings={siteSettings} />
-      <VisitorCountBadge />
-      <SupportChatWidget />
+        <VisitorCountBadge />
+        <SiteFooter settings={siteSettings} />
+        <SupportChatWidget />
+        <CompareTray />
+      </CompareProvider>
     </div>
   );
 }

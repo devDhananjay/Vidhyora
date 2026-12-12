@@ -1,5 +1,6 @@
 "use server";
 
+import type { KycStatus, Prisma, SellerVerificationStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { revalidatePath } from "next/cache";
@@ -13,14 +14,14 @@ export async function getAllSellers(filters?: {
   try {
     await requireAdmin();
 
-    const where: any = {};
+    const where: Prisma.SellerProfileWhereInput = {};
 
     if (filters?.status && filters.status !== "ALL") {
-      where.verificationStatus = filters.status;
+      where.verificationStatus = filters.status as SellerVerificationStatus;
     }
 
     if (filters?.kycStatus && filters.kycStatus !== "ALL") {
-      where.kycStatus = filters.kycStatus;
+      where.kycStatus = filters.kycStatus as KycStatus;
     }
 
     if (filters?.search) {
@@ -122,16 +123,23 @@ export async function rejectSeller(
   try {
     await requireAdmin();
 
-    await prisma.sellerProfile.update({
-      where: { sellerId },
-      data: {
-        verificationStatus: "REJECTED",
-        rejectionReason: reason,
-      },
-    });
+    await prisma.$transaction([
+      prisma.sellerProfile.update({
+        where: { sellerId },
+        data: {
+          verificationStatus: "REJECTED",
+          rejectionReason: reason,
+        },
+      }),
+      prisma.product.updateMany({
+        where: { sellerId, status: "ACTIVE" },
+        data: { status: "INACTIVE" },
+      }),
+    ]);
 
     revalidatePath("/admin/sellers");
     revalidatePath(`/admin/sellers/${sellerId}`);
+    revalidatePath("/products");
 
     return {
       success: true,

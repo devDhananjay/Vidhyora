@@ -1,10 +1,15 @@
-import type { Review, User } from "@prisma/client";
+import type { Review } from "@prisma/client";
 
 export type ReviewWithUser = Review & {
   user: {
     name: string | null;
     image: string | null;
   };
+  sellerReply?: {
+    id: string;
+    body: string;
+    createdAt: Date | string;
+  } | null;
 };
 
 export type ReviewStats = {

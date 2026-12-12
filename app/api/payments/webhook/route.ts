@@ -103,9 +103,14 @@ export async function POST(request: Request) {
             order: { include: { items: true } },
           },
         });
-        if (existing && existing.status !== "CAPTURED") {
+        if (
+          existing &&
+          existing.status !== "CAPTURED" &&
+          existing.order.orderStatus !== "CANCELLED" &&
+          existing.order.orderStatus !== "RETURNED" &&
+          existing.order.orderStatus !== "REFUNDED"
+        ) {
           const order = existing.order;
-          const shouldConfirm = order.orderStatus === "ORDERED";
 
           // Amount check for COD→online captures (existing order total is fixed)
           try {
@@ -134,14 +139,31 @@ export async function POST(request: Request) {
           }
 
           await prisma.$transaction(async (tx) => {
-            await tx.payment.update({
-              where: { id: existing.id },
+            await tx.$executeRaw`
+              SELECT id FROM "Order" WHERE id = ${order.id} FOR UPDATE
+            `;
+
+            const freshOrder = await tx.order.findUnique({
+              where: { id: order.id },
+              include: { items: true },
+            });
+            if (
+              !freshOrder ||
+              freshOrder.paymentStatus === "PAID" ||
+              freshOrder.orderStatus === "CANCELLED"
+            ) {
+              return;
+            }
+
+            const claimed = await tx.payment.updateMany({
+              where: { id: existing.id, status: { not: "CAPTURED" } },
               data: {
                 status: "CAPTURED",
                 provider: "RAZORPAY",
                 providerPaymentId: payment.id,
               },
             });
+            if (claimed.count !== 1) return;
 
             await tx.payment.updateMany({
               where: {
@@ -151,6 +173,8 @@ export async function POST(request: Request) {
               },
               data: { status: "FAILED" },
             });
+
+            const shouldConfirm = freshOrder.orderStatus === "ORDERED";
 
             await tx.order.update({
               where: { id: order.id },
@@ -163,14 +187,13 @@ export async function POST(request: Request) {
             });
 
             if (shouldConfirm) {
-              for (const item of order.items) {
-                await tx.productVariant.update({
-                  where: { id: item.variantId },
-                  data: {
-                    stock: { decrement: item.quantity },
-                    reservedStock: { decrement: item.quantity },
-                  },
-                });
+              for (const item of freshOrder.items) {
+                await tx.$executeRaw`
+                  UPDATE "ProductVariant"
+                  SET "stock" = GREATEST(0, "stock" - ${item.quantity}),
+                      "reservedStock" = GREATEST(0, "reservedStock" - ${item.quantity})
+                  WHERE "id" = ${item.variantId}
+                `;
               }
               await tx.orderStatusHistory.create({
                 data: {

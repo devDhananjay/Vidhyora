@@ -1,5 +1,6 @@
 "use server";
 
+import type { Prisma, ProductApprovalStatus, ProductStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getActingSeller } from "@/lib/seller-context";
 
@@ -14,24 +15,24 @@ export async function getSellerProducts(filters?: {
       return [];
     }
 
-    const where: any = {
+    const where: Prisma.ProductWhereInput = {
       sellerId: acting.sellerUserId,
       // Soft-deleted / archived products stay out of the main list
       status: { not: "ARCHIVED" },
     };
 
     if (filters?.status) {
-      where.status = filters.status;
+      where.status = filters.status as ProductStatus;
     }
 
     if (filters?.approvalStatus) {
-      where.approvalStatus = filters.approvalStatus;
+      where.approvalStatus = filters.approvalStatus as ProductApprovalStatus;
     }
 
     if (filters?.search) {
       where.OR = [
         { name: { contains: filters.search, mode: "insensitive" } },
-        { sku: { contains: filters.search, mode: "insensitive" } },
+        { variants: { some: { sku: { contains: filters.search, mode: "insensitive" } } } },
       ];
     }
 

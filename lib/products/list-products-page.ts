@@ -66,7 +66,7 @@ const productListSelect = {
 export async function fetchProductListPage(
   params: ProductListParams,
   page = 1,
-  pageSize = PAGINATION.DEFAULT_PAGE_SIZE,
+  pageSize: number = PAGINATION.DEFAULT_PAGE_SIZE,
 ): Promise<ProductListPageResult> {
   const safePage = Math.max(1, page);
   const safeSize = Math.min(
@@ -76,6 +76,8 @@ export async function fetchProductListPage(
   const skip = (safePage - 1) * safeSize;
   const where = buildProductWhere(params);
   const useRelevance = isRelevanceSort(params.sort, params.q);
+  const rankWindowLimit = 500;
+  const rankInWindow = useRelevance && skip < rankWindowLimit;
   const orderBy = getProductOrderBy(useRelevance ? "relevance" : params.sort);
 
   const [rawProducts, total, badgeSets] = await Promise.all([
@@ -83,16 +85,16 @@ export async function fetchProductListPage(
       where,
       select: productListSelect,
       orderBy,
-      skip: useRelevance ? 0 : skip,
-      take: useRelevance
-        ? Math.min(safeSize * 3, PAGINATION.MAX_PAGE_SIZE)
+      skip: rankInWindow ? 0 : skip,
+      take: rankInWindow
+        ? Math.min(Math.max(safeSize * 3, skip + safeSize), rankWindowLimit)
         : safeSize,
     }),
     prisma.product.count({ where }),
     getProductBadgeSets(),
   ]);
 
-  const pageRows = useRelevance
+  const pageRows = rankInWindow
     ? rankBySearchRelevance(rawProducts, params.q).slice(skip, skip + safeSize)
     : rawProducts;
 

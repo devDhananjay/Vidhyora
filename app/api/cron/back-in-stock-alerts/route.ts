@@ -1,23 +1,10 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { notifyBackInStockIfNeeded } from "@/lib/email/product-alerts";
+import { authorizeCronRequest } from "@/lib/security/cron-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function authorize(request: Request) {
-  const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) {
-    return { ok: false as const, status: 503, error: "CRON_SECRET is not configured" };
-  }
-  const header = request.headers.get("authorization") || "";
-  const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  const querySecret = new URL(request.url).searchParams.get("secret") || "";
-  if (bearer !== secret && querySecret !== secret) {
-    return { ok: false as const, status: 401, error: "Unauthorized" };
-  }
-  return { ok: true as const };
-}
 
 /**
  * Back-in-stock catch-up job — finds active BIS alerts for products that are
@@ -27,7 +14,7 @@ function authorize(request: Request) {
  * Schedule: GET/POST /api/cron/back-in-stock-alerts with Authorization: Bearer $CRON_SECRET
  */
 async function run(request: Request) {
-  const auth = authorize(request);
+  const auth = authorizeCronRequest(request);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }

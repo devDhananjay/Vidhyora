@@ -1,8 +1,17 @@
 import prisma from "@/lib/prisma";
 
+export class GuestAccountConflictError extends Error {
+  constructor(
+    message = "An account with this email or phone already exists. Please sign in to continue checkout.",
+  ) {
+    super(message);
+    this.name = "GuestAccountConflictError";
+  }
+}
+
 /**
  * Find or create a lightweight customer account for guest checkout.
- * Passwordless — they can set a password later via forgot-password / OTP.
+ * Never attaches a guest checkout to an existing registered account.
  */
 export async function ensureGuestCheckoutUser(input: {
   email: string;
@@ -16,9 +25,25 @@ export async function ensureGuestCheckoutUser(input: {
     where: {
       OR: [{ email }, ...(phone ? [{ phone }] : [])],
     },
+    select: {
+      id: true,
+      name: true,
+      phone: true,
+      role: true,
+      passwordHash: true,
+      emailVerified: true,
+    },
   });
 
   if (existing) {
+    if (
+      existing.passwordHash !== null ||
+      existing.role !== "CUSTOMER" ||
+      existing.emailVerified !== null
+    ) {
+      throw new GuestAccountConflictError();
+    }
+
     return prisma.user.update({
       where: { id: existing.id },
       data: {

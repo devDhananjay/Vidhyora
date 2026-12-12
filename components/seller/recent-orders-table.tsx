@@ -6,11 +6,13 @@ import { formatCurrency } from "@/lib/utils";
 import { format } from "date-fns";
 import { getOrderStatusLabel } from "@/lib/orders/order-utils";
 
+type DecimalLike = number | string | { toString(): string };
+
 type RecentOrder = {
   id: string;
   quantity: number;
-  price: any;
-  total: any;
+  price: DecimalLike;
+  total: DecimalLike;
   order: {
     id: string;
     orderNumber: string;

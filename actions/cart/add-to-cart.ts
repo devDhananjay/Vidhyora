@@ -32,7 +32,7 @@ export async function addToCart(
       },
     });
 
-    if (!variant) {
+    if (!variant || !variant.isActive || variant.productId !== validatedData.productId) {
       return { success: false, error: "Product variant not found" };
     }
 

@@ -5,7 +5,10 @@ import { requireAdmin } from "@/lib/auth-helpers";
 import type { ActionResult } from "@/lib/utils";
 
 function csvEscape(value: string | number) {
-  const text = String(value ?? "");
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
   if (/[",\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }

@@ -1,12 +1,14 @@
 import Image from "next/image";
+import type { UseFormWatch } from "react-hook-form";
+import type { CreateProductInput } from "@/lib/validations/product";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { Check, Film, X } from "lucide-react";
 
 type PreviewStepProps = {
-  watch: any;
-  categories: any[];
+  watch: UseFormWatch<CreateProductInput>;
+  categories: Array<{ id: string; name: string; slug?: string }>;
 };
 
 export function PreviewStep({ watch, categories }: PreviewStepProps) {
@@ -79,7 +81,7 @@ export function PreviewStep({ watch, categories }: PreviewStepProps) {
                 </div>
               </div>
             ) : null}
-            {formData.images?.map((img: any, index: number) => (
+            {formData.images?.map((img, index) => (
               <div
                 key={index}
                 className="relative aspect-square overflow-hidden rounded-xl border"
@@ -128,11 +130,11 @@ export function PreviewStep({ watch, categories }: PreviewStepProps) {
           </div>
 
           <div className="space-y-2">
-            {formData.variants?.map((variant: any, index: number) => (
+            {formData.variants?.map((variant, index) => (
               <div key={index} className="flex items-center justify-between rounded-xl border p-3">
                 <div>
                   <div className="font-medium">
-                    {variant.attributes?.name || variant.sku || `Variant ${index + 1}`}
+                    {String(variant.attributes?.name || variant.sku || `Variant ${index + 1}`)}
                   </div>
                   <div className="text-sm text-muted-foreground">SKU: {variant.sku}</div>
                 </div>
@@ -208,7 +210,7 @@ export function PreviewStep({ watch, categories }: PreviewStepProps) {
         </h4>
         <ul className="mt-2 space-y-1 text-sm text-yellow-800 dark:text-yellow-200">
           <li>• Your product will be submitted for admin approval</li>
-          <li>• You'll be notified once approved or if changes are needed</li>
+          <li>• You&apos;ll be notified once approved or if changes are needed</li>
           <li>• Make sure all information is accurate and complete</li>
           <li>• Images should be high quality and represent the product accurately</li>
         </ul>

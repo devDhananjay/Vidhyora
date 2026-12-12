@@ -31,6 +31,10 @@ import {
   BookOpen,
   Clock,
   Share2,
+  Award,
+  Sliders,
+  FileSpreadsheet,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -60,6 +64,8 @@ const ADMIN_NAV = [
   { label: "Returns", href: "/admin/returns", icon: RotateCcw },
   { label: "Reviews", href: "/admin/reviews", icon: Star },
   { label: "Coupons", href: "/admin/coupons", icon: Tag },
+  { label: "Loyalty & Rewards", href: "/admin/loyalty", icon: Award },
+  { label: "Operations & Flags", href: "/admin/operations", icon: Sliders },
   { label: "Payments", href: "/admin/payments", icon: DollarSign },
   { label: "Payouts", href: "/admin/payouts", icon: Wallet },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
@@ -68,11 +74,14 @@ const ADMIN_NAV = [
 const SELLER_NAV = [
   { label: "Dashboard", href: "/seller", icon: LayoutDashboard },
   { label: "Products", href: "/seller/products", icon: Package },
+  { label: "Bulk Import", href: "/seller/products/import", icon: FileSpreadsheet },
+  { label: "Merchandising Studio", href: "/seller/studio", icon: Sparkles },
   { label: "Orders", href: "/seller/orders", icon: ShoppingCart },
   { label: "Inventory", href: "/seller/inventory", icon: TrendingUp },
   { label: "Returns", href: "/seller/returns", icon: RotateCcw },
   { label: "Payments", href: "/seller/payments", icon: Wallet },
   { label: "Analytics", href: "/seller/analytics", icon: BarChart3 },
+  { label: "Team & Staff", href: "/seller/staff", icon: Users },
   { label: "Profile & KYC", href: "/seller/profile", icon: Store },
   { label: "Settings", href: "/seller/settings", icon: Settings },
 ];

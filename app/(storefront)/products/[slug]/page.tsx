@@ -22,6 +22,9 @@ import {
 } from "@/components/products/recently-viewed";
 import { ReviewStatsCard } from "@/components/reviews/review-stats-card";
 import { ReviewsList } from "@/components/reviews/reviews-list";
+import { ProductQA } from "@/components/products/product-qa";
+import { CustomJewelleryBuilder } from "@/components/products/custom-jewellery-builder";
+import { getProductCustomizationSpec } from "@/actions/products/customization";
 import { Sparkles } from "lucide-react";
 import {
   generateProductStructuredData,
@@ -30,10 +33,14 @@ import {
 } from "@/lib/structured-data";
 import { buildProductSeoMeta } from "@/lib/seo/product-meta";
 import { getSiteUrl } from "@/lib/site-url";
+import { auth } from "@/lib/auth";
+import { isPlatformAdmin } from "@/lib/roles";
 import { getProductReviews } from "@/actions/reviews/get-reviews";
+import { getProductQuestions } from "@/actions/products/product-questions";
 import { getWishlistProductIds } from "@/actions/wishlist/manage-wishlist";
 import {
   getProductBadgeSets,
+  jewelleryCardMeta,
   productBadgeLabel,
   resolveProductBadge,
 } from "@/lib/products/product-card-data";
@@ -67,7 +74,8 @@ async function getProduct(slug: string) {
   if (
     !product ||
     product.status !== "ACTIVE" ||
-    product.approvalStatus !== "APPROVED"
+    product.approvalStatus !== "APPROVED" ||
+    product.seller.verificationStatus !== "APPROVED"
   ) {
     return null;
   }
@@ -187,17 +195,32 @@ export default async function ProductDetailPage({
     product.thumbnail ||
     product.images[0]?.url ||
     null;
-  const [wishlistIds, reviews, commerce, siteSettings, badgeSets] =
+  const [wishlistIds, reviews, questions, customSpec, session, commerce, siteSettings, badgeSets] =
     await Promise.all([
       getWishlistProductIds(),
       getProductReviews(product.id),
+      getProductQuestions(product.id),
+      getProductCustomizationSpec(product.id),
+      auth(),
       getCommerceSettings(),
       getSiteSettings(),
       getProductBadgeSets(),
     ]);
+  const isSignedIn = Boolean(session?.user?.id);
+  const canManageProductFeedback = Boolean(
+    session?.user?.id &&
+      (session.user.id === product.sellerId ||
+        isPlatformAdmin(session.user.role)),
+  );
   const isInWishlist = wishlistIds.includes(product.id);
   const whatsappNumber = siteSettings.contact.whatsappNumber || undefined;
   const cardBadge = resolveProductBadge(product, badgeSets);
+
+  const isCertified = Boolean(
+    product.certificateNumber?.trim() || product.certificateUrl?.trim(),
+  );
+  const materialPillLabel =
+    jewelleryCardMeta(product.attributes).label || product.category.name;
 
   const siteUrl = getSiteUrl();
   const productStructuredData = generateProductStructuredData(product, {
@@ -265,6 +288,7 @@ export default async function ProductDetailPage({
               images={product.images}
               videoUrl={product.videoUrl}
               discount={discount}
+              isCertified={isCertified}
               jewelleryKind={jewelleryKind}
             />
 
@@ -276,7 +300,7 @@ export default async function ProductDetailPage({
                   </p>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#f6ebe8] px-2 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#8b2e2e] uppercase">
                     <Sparkles className="size-2.5" strokeWidth={2} />
-                    Fine jewellery
+                    {materialPillLabel}
                   </span>
                 </div>
                 <h1 className="mt-2 font-serif text-3xl leading-tight text-neutral-900 md:text-[2.5rem]">
@@ -345,6 +369,8 @@ export default async function ProductDetailPage({
                 productText={product.shortDescription || undefined}
                 isInWishlist={isInWishlist}
                 whatsappNumber={whatsappNumber}
+                tryOnImageUrl={tryOnImageUrl}
+                jewelleryKind={jewelleryKind}
                 weightFallback={
                   typeof (product.attributes as Record<string, unknown> | null)
                     ?.weight === "string"
@@ -373,6 +399,14 @@ export default async function ProductDetailPage({
                 processingDays={product.seller?.processingDays}
                 freeShippingThreshold={commerce.freeShippingThreshold}
               />
+
+              {customSpec && defaultVariant ? (
+                <CustomJewelleryBuilder
+                  spec={customSpec}
+                  variantId={defaultVariant.id}
+                  productName={product.name}
+                />
+              ) : null}
 
               <ProductTrustPanel
                 productId={product.id}
@@ -424,10 +458,20 @@ export default async function ProductDetailPage({
                 <ReviewsList
                   initialReviews={reviews.reviews}
                   productId={product.id}
+                  canReply={canManageProductFeedback}
+                  isSignedIn={isSignedIn}
                 />
               </div>
             </div>
           </div>
+
+          <ProductQA
+            productId={product.id}
+            productSlug={product.slug}
+            initialQuestions={questions}
+            isSignedIn={isSignedIn}
+            canAnswer={canManageProductFeedback}
+          />
 
           <div className="mt-14 pb-8 md:pb-10">
             <RelatedProducts

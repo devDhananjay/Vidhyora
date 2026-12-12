@@ -7,6 +7,29 @@ import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { returnRequestSchema, type ReturnRequestInput } from "@/lib/validations/return";
 import type { ActionResult } from "@/lib/utils";
 
+function resolveDeliveryDate(order: {
+  updatedAt: Date;
+  shipments: Array<{ sellerId: string; deliveredAt: Date | null }>;
+  statusHistory: Array<{ status: string; createdAt: Date }>;
+}, sellerId: string): Date {
+  const sellerDelivered = order.shipments.find(
+    (s) => s.sellerId === sellerId && s.deliveredAt != null,
+  )?.deliveredAt;
+  if (sellerDelivered) return sellerDelivered;
+
+  const anyDelivered = order.shipments.find(
+    (s) => s.deliveredAt != null,
+  )?.deliveredAt;
+  if (anyDelivered) return anyDelivered;
+
+  const historyDelivered = order.statusHistory.find(
+    (h) => h.status === "DELIVERED",
+  )?.createdAt;
+  if (historyDelivered) return historyDelivered;
+
+  return order.updatedAt;
+}
+
 export async function createReturnRequest(
   data: ReturnRequestInput,
 ): Promise<ActionResult<{ id: string }>> {
@@ -15,13 +38,12 @@ export async function createReturnRequest(
 
     const validated = returnRequestSchema.parse(data);
 
-    // Get order item with product policy
     const orderItem = await prisma.orderItem.findFirst({
       where: {
         id: validated.orderItemId,
         order: {
           userId: session.user.id,
-          orderStatus: "DELIVERED", // Only delivered orders can be returned
+          orderStatus: { in: ["DELIVERED", "RETURNED"] },
         },
       },
       include: {
@@ -30,7 +52,17 @@ export async function createReturnRequest(
             policy: true,
           },
         },
-        order: true,
+        order: {
+          include: {
+            shipments: { select: { sellerId: true, deliveredAt: true } },
+            statusHistory: {
+              where: { status: "DELIVERED" },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              select: { status: true, createdAt: true },
+            },
+          },
+        },
       },
     });
 
@@ -41,7 +73,6 @@ export async function createReturnRequest(
       };
     }
 
-    // Check if product allows returns/replacements
     const policy = orderItem.product.policy;
     if (!policy) {
       return {
@@ -64,9 +95,11 @@ export async function createReturnRequest(
       };
     }
 
-    // Check if within return/replacement window
-    const deliveredDate = orderItem.order.updatedAt; // Simplified - use actual delivery date in production
-    const windowDays = validated.type === "RETURN" ? policy.returnWindowDays : policy.replacementWindowDays;
+    const deliveredDate = resolveDeliveryDate(orderItem.order, orderItem.sellerId);
+    const windowDays =
+      validated.type === "RETURN"
+        ? policy.returnWindowDays
+        : policy.replacementWindowDays;
     const daysSinceDelivery = Math.floor(
       (Date.now() - deliveredDate.getTime()) / (1000 * 60 * 60 * 24),
     );
@@ -78,12 +111,11 @@ export async function createReturnRequest(
       };
     }
 
-    // Check if already requested
     const existingRequest = await prisma.returnRequest.findFirst({
       where: {
         orderItemId: validated.orderItemId,
         status: {
-          in: ["PENDING", "APPROVED"],
+          in: ["PENDING", "APPROVED", "PICKED_UP", "COMPLETED"],
         },
       },
     });
@@ -114,7 +146,6 @@ export async function createReturnRequest(
       }
     }
 
-    // Create return request
     const returnRequest = await prisma.returnRequest.create({
       data: {
         orderItemId: validated.orderItemId,
@@ -138,7 +169,8 @@ export async function createReturnRequest(
     console.error("Create return request error:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Failed to create return request",
+      error:
+        error instanceof Error ? error.message : "Failed to create return request",
     };
   }
 }
@@ -192,7 +224,17 @@ export async function canRequestReturn(orderItemId: string): Promise<{
             policy: true,
           },
         },
-        order: true,
+        order: {
+          include: {
+            shipments: { select: { sellerId: true, deliveredAt: true } },
+            statusHistory: {
+              where: { status: "DELIVERED" },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              select: { status: true, createdAt: true },
+            },
+          },
+        },
       },
     });
 
@@ -204,7 +246,10 @@ export async function canRequestReturn(orderItemId: string): Promise<{
       };
     }
 
-    if (orderItem.order.orderStatus !== "DELIVERED") {
+    if (
+      orderItem.order.orderStatus !== "DELIVERED" &&
+      orderItem.order.orderStatus !== "RETURNED"
+    ) {
       return {
         canReturn: false,
         canReplace: false,
@@ -221,18 +266,24 @@ export async function canRequestReturn(orderItemId: string): Promise<{
       };
     }
 
-    const deliveredDate = orderItem.order.updatedAt;
+    const deliveredDate = resolveDeliveryDate(orderItem.order, orderItem.sellerId);
     const daysSinceDelivery = Math.floor(
       (Date.now() - deliveredDate.getTime()) / (1000 * 60 * 60 * 24),
     );
 
-    const canReturn = policy.returnAllowed && daysSinceDelivery <= policy.returnWindowDays;
-    const canReplace = policy.replacementAllowed && daysSinceDelivery <= policy.replacementWindowDays;
+    const canReturn =
+      policy.returnAllowed && daysSinceDelivery <= policy.returnWindowDays;
+    const canReplace =
+      policy.replacementAllowed &&
+      daysSinceDelivery <= policy.replacementWindowDays;
 
     return {
       canReturn,
       canReplace,
-      reason: !canReturn && !canReplace ? "Return/replacement window has expired" : undefined,
+      reason:
+        !canReturn && !canReplace
+          ? "Return/replacement window has expired"
+          : undefined,
     };
   } catch (error) {
     console.error("Can request return error:", error);

@@ -87,6 +87,12 @@ export async function updateAdminVariantStock(
     if (!variant) {
       return { success: false, error: "Variant not found" };
     }
+    if (validated.stock < variant.reservedStock) {
+      return {
+        success: false,
+        error: `Stock cannot be less than ${variant.reservedStock} reserved unit(s).`,
+      };
+    }
 
     const previousAvailable = variant.stock - variant.reservedStock;
 

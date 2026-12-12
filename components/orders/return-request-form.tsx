@@ -19,9 +19,22 @@ import { formatCurrency } from "@/lib/utils";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { appAlert } from "@/components/shared/app-dialog";
 
+type DecimalLike = number | string | { toString(): string };
+
 type ReturnRequestFormProps = {
-  orderItem: any;
-  order: any;
+  orderItem: {
+    id: string;
+    productName: string;
+    quantity: number;
+    price: DecimalLike;
+    total: DecimalLike;
+    variantLabel?: string | null;
+    product?: { thumbnail?: string | null } | null;
+  };
+  order: {
+    id: string;
+    orderNumber: string;
+  };
   eligibility: {
     canReturn: boolean;
     canReplace: boolean;
@@ -95,7 +108,7 @@ export function ReturnRequestForm({ orderItem, order, eligibility }: ReturnReque
         </CardHeader>
         <CardContent>
           <div className="flex gap-4">
-            {orderItem.product.thumbnail && (
+            {orderItem.product?.thumbnail && (
               <div className="relative size-20 shrink-0 overflow-hidden rounded">
                 <Image
                   src={orderItem.product.thumbnail}
@@ -222,7 +235,7 @@ export function ReturnRequestForm({ orderItem, order, eligibility }: ReturnReque
         </h4>
         <ul className="space-y-1 text-sm text-neutral-700">
           <li>• Your request will be reviewed within 24-48 hours</li>
-          <li>• You'll receive an email notification once reviewed</li>
+          <li>• You&apos;ll receive an email notification once reviewed</li>
           <li>• Please keep the item in its original condition and packaging</li>
           <li>• Refunds will be processed within 5-7 business days after approval</li>
         </ul>

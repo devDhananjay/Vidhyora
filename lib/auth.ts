@@ -13,6 +13,7 @@ import {
   phoneLocalDigits,
 } from "@/lib/sms/send-sms";
 import { verifyImpersonationToken } from "@/lib/auth/impersonation-token";
+import { PHONE_OTP_TEMPORARILY_DISABLED } from "@/lib/auth/otp-config";
 import { isPlatformAdmin, isSuperAdmin } from "@/lib/roles";
 
 const loginSchema = z.object({
@@ -48,14 +49,11 @@ async function loadUserForToken(user: {
     if (dbUser) return dbUser;
   }
 
-  if (user.id && user.role) {
-    return { id: user.id, role: user.role, isActive: true };
-  }
-
   return null;
 }
 
 async function authorizePhoneOtp(credentials: unknown) {
+  if (PHONE_OTP_TEMPORARILY_DISABLED) return null;
   const parsed = phoneOtpSchema.safeParse(credentials);
   if (!parsed.success) return null;
 
@@ -80,7 +78,8 @@ async function authorizePhoneOtp(credentials: unknown) {
     .then((m) => m.getIntegrationsSettings())
     .catch(() => null);
   const allowDevBypass =
-    process.env.OTP_DEV_BYPASS === "1" || Boolean(integrations?.otpDevBypass);
+    process.env.NODE_ENV !== "production" &&
+    (process.env.OTP_DEV_BYPASS === "1" || Boolean(integrations?.otpDevBypass));
 
   const ok = challenge.codeHash === hashOtp(code) || (allowDevBypass && code === "000000");
 
@@ -266,8 +265,16 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ],
   callbacks: {
     ...authConfig.callbacks,
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (!user.email) return false;
+
+      if (account?.provider === "google") {
+        const verified = (profile as { email_verified?: boolean } | undefined)
+          ?.email_verified;
+        if (verified !== true) {
+          return "/login?error=unverified_google_email";
+        }
+      }
 
       const email = user.email.toLowerCase();
       const dbUser = await prisma.user.findUnique({
@@ -291,10 +298,14 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         const dbUser = await loadUserForToken(user);
-        if (dbUser) {
-          token.id = dbUser.id;
-          token.role = dbUser.role;
+        if (!dbUser || dbUser.isActive === false) {
+          token.inactive = true;
+          token.id = "";
+          return token;
         }
+        token.inactive = false;
+        token.id = dbUser.id;
+        token.role = dbUser.role;
         if (user.name !== undefined) token.name = user.name;
         if (user.email) token.email = user.email;
         if (user.image !== undefined) token.picture = user.image;
@@ -310,11 +321,32 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           delete token.impersonatorName;
           delete token.impersonatorEmail;
         }
+      } else if (token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: { role: true, isActive: true },
+        });
+        if (!dbUser || dbUser.isActive === false) {
+          token.inactive = true;
+          token.id = "";
+          delete token.impersonatorId;
+          delete token.impersonatorRole;
+          delete token.impersonatorName;
+          delete token.impersonatorEmail;
+          return token;
+        }
+        token.inactive = false;
+        token.role = dbUser.role;
       }
 
       return token;
     },
     async session({ session, token }) {
+      if (token.inactive || !token.id) {
+        delete (session as { user?: unknown }).user;
+        delete session.impersonator;
+        return session;
+      }
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as UserRole;

@@ -1,3 +1,4 @@
+import type { KycStatus, SellerVerificationStatus } from "@prisma/client";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import { requireSeller } from "@/lib/auth-helpers";
@@ -14,6 +15,8 @@ export type ActingSeller = {
     businessName: string;
     businessEmail: string;
     businessPhone: string;
+    verificationStatus: SellerVerificationStatus;
+    kycStatus: KycStatus;
   };
   businessName: string;
   isAdminView: boolean;
@@ -44,6 +47,8 @@ export async function getActingSeller(): Promise<ActingSeller | null> {
         businessName: true,
         businessEmail: true,
         businessPhone: true,
+        verificationStatus: true,
+        kycStatus: true,
       },
     });
     if (!profile) return null;
@@ -68,6 +73,8 @@ export async function getActingSeller(): Promise<ActingSeller | null> {
         businessName: true,
         businessEmail: true,
         businessPhone: true,
+        verificationStatus: true,
+        kycStatus: true,
       },
     });
     if (preferred) {
@@ -89,6 +96,8 @@ export async function getActingSeller(): Promise<ActingSeller | null> {
       businessName: true,
       businessEmail: true,
       businessPhone: true,
+      verificationStatus: true,
+      kycStatus: true,
     },
   });
   if (ownProfile) {
@@ -109,6 +118,8 @@ export async function getActingSeller(): Promise<ActingSeller | null> {
       businessName: true,
       businessEmail: true,
       businessPhone: true,
+      verificationStatus: true,
+      kycStatus: true,
     },
   });
 

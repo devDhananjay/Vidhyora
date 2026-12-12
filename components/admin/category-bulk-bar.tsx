@@ -285,7 +285,7 @@ export function CategoryTreeBulk({ categories }: CategoryTreeBulkProps) {
             <CategoryCard
               key={category.id}
               category={category}
-              children={getChildren(category.id)}
+              childCategories={getChildren(category.id)}
               childrenByParent={childrenByParent}
               visibleIds={visibleIds}
               filter={filter}
@@ -301,7 +301,7 @@ export function CategoryTreeBulk({ categories }: CategoryTreeBulkProps) {
 
 function CategoryCard({
   category,
-  children,
+  childCategories,
   childrenByParent,
   visibleIds,
   filter,
@@ -310,7 +310,7 @@ function CategoryCard({
   level = 0,
 }: {
   category: CategoryRow;
-  children: CategoryRow[];
+  childCategories: CategoryRow[];
   childrenByParent: Map<string, CategoryRow[]>;
   visibleIds: Set<string>;
   filter: FilterId;
@@ -318,7 +318,7 @@ function CategoryCard({
   onToggle: (id: string) => void;
   level?: number;
 }) {
-  const hasChildren = children.length > 0;
+  const hasChildren = childCategories.length > 0;
   const dimmed = !visibleIds.has(category.id) && hasChildren;
 
   return (
@@ -411,8 +411,8 @@ function CategoryCard({
                       <>
                         <span aria-hidden>·</span>
                         <span>
-                          {children.length} subcategor
-                          {children.length === 1 ? "y" : "ies"}
+                          {childCategories.length} subcategor
+                          {childCategories.length === 1 ? "y" : "ies"}
                         </span>
                       </>
                     ) : null}
@@ -446,11 +446,11 @@ function CategoryCard({
 
       {hasChildren ? (
         <div className="mt-3 space-y-3">
-          {children.map((child) => (
+          {childCategories.map((child) => (
             <CategoryCard
               key={child.id}
               category={child}
-              children={(childrenByParent.get(child.id) ?? []).filter((c) => {
+              childCategories={(childrenByParent.get(child.id) ?? []).filter((c) => {
                 if (filter === "roots") return false;
                 if (!visibleIds.has(c.id)) {
                   const deeper = (childrenByParent.get(c.id) ?? []).some((d) =>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -62,9 +62,19 @@ export function HeroBannerSlider({
   slides = DEFAULT_HOMEPAGE_CONFIG.hero.slides,
 }: HeroBannerSliderProps) {
   const [active, setActive] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const touchStartX = useRef<number | null>(null);
   const slideCount = slides.length;
   const activeSlide = slides[active];
   const activeIsVideo = activeSlide ? isVideoUrl(activeSlide.image) : false;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const goNext = useCallback(() => {
     if (slideCount === 0) return;
@@ -81,7 +91,7 @@ export function HeroBannerSlider({
 
   // Image slides: timed advance. Video slides: wait for `ended` (+ fallback).
   useEffect(() => {
-    if (slideCount <= 1) return;
+    if (slideCount <= 1 || reduceMotion) return;
 
     if (activeIsVideo) {
       const fallback = window.setTimeout(goNext, VIDEO_FALLBACK_MS);
@@ -90,12 +100,26 @@ export function HeroBannerSlider({
 
     const timer = window.setTimeout(goNext, IMAGE_SLIDE_MS);
     return () => window.clearTimeout(timer);
-  }, [active, activeIsVideo, slideCount, goNext]);
+  }, [active, activeIsVideo, slideCount, reduceMotion, goNext]);
 
   if (slideCount === 0) return null;
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#5c7a6a]">
+    <section
+      className="relative w-full overflow-hidden bg-[#5c7a6a]"
+      onTouchStart={(event) => {
+        touchStartX.current = event.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(event) => {
+        if (touchStartX.current == null) return;
+        const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+        const delta = endX - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(delta) > 40) {
+          go(delta < 0 ? 1 : -1);
+        }
+      }}
+    >
       {/* Desktop frame = 10:3 — upload media at 1920×576 for a perfect fit */}
       <div className="relative aspect-[8/7] w-full min-h-[196px] sm:aspect-[5/2] sm:min-h-[210px] md:aspect-[10/3] md:min-h-[238px] lg:min-h-[280px]">
         <div
@@ -175,6 +199,7 @@ export function HeroBannerSlider({
                         </p>
                         <Link
                           href={slide.ctaHref}
+                          tabIndex={index === active ? undefined : -1}
                           className={cn(
                             "mt-2.5 inline-flex shrink-0 px-5 py-2 text-[10px] tracking-[0.22em] uppercase transition sm:mt-4 sm:px-7 sm:py-2.5 sm:text-xs md:mt-5",
                             slide.ctaClassName,

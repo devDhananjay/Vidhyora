@@ -227,11 +227,24 @@ export async function confirmCodOnlinePayment(input: {
       return { success: false, error: "Could not verify payment with Razorpay" };
     }
 
-    const shouldConfirmOrder = order.orderStatus === "ORDERED";
-
     await prisma.$transaction(async (tx) => {
-      await tx.payment.update({
-        where: { id: linkedPayment.id },
+      await tx.$executeRaw`
+        SELECT id FROM "Order" WHERE id = ${order.id} FOR UPDATE
+      `;
+
+      const freshOrder = await tx.order.findUnique({
+        where: { id: order.id },
+        include: { items: true },
+      });
+      if (!freshOrder || freshOrder.paymentStatus === "PAID") {
+        return;
+      }
+      if (BLOCKED_ORDER_STATUSES.has(freshOrder.orderStatus)) {
+        throw new Error("This order can no longer be paid online");
+      }
+
+      const claimed = await tx.payment.updateMany({
+        where: { id: linkedPayment.id, status: { not: "CAPTURED" } },
         data: {
           status: "CAPTURED",
           provider: "RAZORPAY",
@@ -243,6 +256,9 @@ export async function confirmCodOnlinePayment(input: {
           },
         },
       });
+      if (claimed.count !== 1) {
+        return;
+      }
 
       await tx.payment.updateMany({
         where: {
@@ -253,23 +269,24 @@ export async function confirmCodOnlinePayment(input: {
         data: { status: "FAILED" },
       });
 
+      const confirmInTx = freshOrder.orderStatus === "ORDERED";
+
       await tx.order.update({
         where: { id: order.id },
         data: {
           paymentStatus: "PAID",
-          ...(shouldConfirmOrder ? { orderStatus: "CONFIRMED" as const } : {}),
+          ...(confirmInTx ? { orderStatus: "CONFIRMED" as const } : {}),
         },
       });
 
-      if (shouldConfirmOrder) {
-        for (const item of order.items) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: {
-              stock: { decrement: item.quantity },
-              reservedStock: { decrement: item.quantity },
-            },
-          });
+      if (confirmInTx) {
+        for (const item of freshOrder.items) {
+          await tx.$executeRaw`
+            UPDATE "ProductVariant"
+            SET "stock" = GREATEST(0, "stock" - ${item.quantity}),
+                "reservedStock" = GREATEST(0, "reservedStock" - ${item.quantity})
+            WHERE "id" = ${item.variantId}
+          `;
         }
 
         await tx.orderStatusHistory.create({
@@ -284,7 +301,7 @@ export async function confirmCodOnlinePayment(input: {
         await tx.orderStatusHistory.create({
           data: {
             orderId: order.id,
-            status: order.orderStatus,
+            status: freshOrder.orderStatus,
             actorId: session.user.id,
             note: "COD order paid online via Razorpay",
           },

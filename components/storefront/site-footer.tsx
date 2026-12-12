@@ -12,17 +12,23 @@ import {
 import type { SiteSettingsData } from "@/lib/validations/site-settings";
 
 const USEFUL_LINKS = [
-  { href: ROUTES.shipping, label: "Delivery Information" },
-  { href: ROUTES.paymentOptions, label: "Payment Options" },
+  { href: "/ai-stylist", label: "Vidyora AI Stylist" },
+  { href: "/virtual-try-on", label: "Vidyora Mirror (Try-On)" },
+  { href: "/bridal-studio", label: "Bridal Studio" },
+  { href: "/reels", label: "Vidyora Reels" },
+  { href: "/looks", label: "Shop the Look" },
+  { href: "/gift-finder", label: "Smart Gift Finder" },
+  { href: "/tools", label: "Jewellery Studio Tools" },
   { href: ROUTES.orders, label: "Track your Order" },
+  { href: ROUTES.shipping, label: "Delivery Information" },
   { href: ROUTES.returns, label: "Returns" },
-  { href: ROUTES.storeLocator, label: "Find a Store" },
-  { href: ROUTES.contact, label: "International Shipping Enquire" },
 ];
 
 const INFO_LINKS = [
   { href: ROUTES.blog, label: "Blog" },
   { href: ROUTES.offers, label: "Offers & Contest Details" },
+  { href: ROUTES.paymentOptions, label: "Payment Options" },
+  { href: ROUTES.storeLocator, label: "Find a Store" },
   { href: ROUTES.help, label: "Help & FAQs" },
   { href: ROUTES.contact, label: "About & Contact" },
   { href: ROUTES.privacyPolicy, label: "Privacy Policy" },

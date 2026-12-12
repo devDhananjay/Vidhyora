@@ -17,7 +17,7 @@ export async function refundRazorpayIfNeeded(
   paymentId: string | null | undefined,
   amountRupees: number,
 ) {
-  if (!isLiveRazorpayPaymentId(paymentId)) {
+  if (!paymentId || !isLiveRazorpayPaymentId(paymentId)) {
     return { skipped: true as const };
   }
 

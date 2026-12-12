@@ -46,6 +46,13 @@ export async function updateVariantStock(
       };
     }
 
+    if (validated.stock < variant.reservedStock) {
+      return {
+        success: false,
+        error: `Stock cannot be less than ${variant.reservedStock} reserved unit(s) in active orders/checkouts.`,
+      };
+    }
+
     const previousAvailable = variant.stock - variant.reservedStock;
 
     // Update stock
@@ -206,6 +213,17 @@ export async function bulkUpdateStock(
         success: false,
         error: "Some variants not found or you don't have permission to update them",
       };
+    }
+
+    const reservedById = new Map(variants.map((v) => [v.id, v.reservedStock]));
+    for (const update of validated) {
+      const reserved = reservedById.get(update.variantId) ?? 0;
+      if (update.stock < reserved) {
+        return {
+          success: false,
+          error: `Stock cannot be reduced below ${reserved} reserved unit(s).`,
+        };
+      }
     }
 
     const previousById = new Map(

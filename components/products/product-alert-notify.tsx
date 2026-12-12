@@ -137,6 +137,7 @@ export function ProductAlertNotify({
         productId,
         type,
         phone: mobile || undefined,
+        name: name.trim() || undefined,
       });
       writeLocal(
         readLocal().filter(

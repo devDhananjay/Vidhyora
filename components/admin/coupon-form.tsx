@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { couponSchema, type CouponInput } from "@/lib/validations/coupon";
 import { createCoupon, updateCoupon } from "@/actions/admin/manage-coupons";
@@ -14,8 +14,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { appAlert } from "@/components/shared/app-dialog";
 
+type DecimalLike = number | string | { toString(): string };
+
 type CouponFormProps = {
-  coupon?: any;
+  coupon?: {
+    id: string;
+    code: string;
+    discountType: "PERCENTAGE" | "FIXED";
+    discountValue: DecimalLike;
+    minimumOrderValue: DecimalLike | null;
+    maximumDiscount: DecimalLike | null;
+    startDate: string | Date;
+    expiryDate: string | Date;
+    usageLimit: number | null;
+    perUserLimit: number | null;
+    isActive: boolean;
+  };
 };
 
 export function CouponForm({ coupon }: CouponFormProps) {
@@ -29,7 +43,7 @@ export function CouponForm({ coupon }: CouponFormProps) {
     setValue,
     watch,
   } = useForm<CouponInput>({
-    resolver: zodResolver(couponSchema),
+    resolver: zodResolver(couponSchema) as unknown as Resolver<CouponInput>,
     defaultValues: coupon
       ? {
           code: coupon.code,

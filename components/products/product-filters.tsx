@@ -84,7 +84,7 @@ export async function ProductFilters({
 
             const href =
               newBrands.length > 0
-                ? `/products?brand=${newBrands.join(',')}}${params.category ? `&category=${params.category}` : ""}`
+                ? `/products?brand=${newBrands.join(",")}${params.category ? `&category=${params.category}` : ""}`
                 : "/products";
 
             return (

@@ -94,7 +94,7 @@ const METAL_ORDER = [
 function blobOf(product: {
   name: string;
   brand: string;
-  description: string | null;
+  description?: string | null;
   shortDescription: string | null;
   categoryName?: string;
   attributes: unknown;
@@ -166,11 +166,14 @@ export function labelForPriceValue(value: string) {
 
 export async function getProductFacets(): Promise<ProductFacets> {
   const products = await prisma.product.findMany({
-    where: { status: "ACTIVE", approvalStatus: "APPROVED" },
+    where: {
+      status: "ACTIVE",
+      approvalStatus: "APPROVED",
+      seller: { verificationStatus: "APPROVED" },
+    },
     select: {
       name: true,
       brand: true,
-      description: true,
       shortDescription: true,
       basePrice: true,
       attributes: true,
@@ -212,7 +215,6 @@ export async function getProductFacets(): Promise<ProductFacets> {
     const blob = blobOf({
       name: product.name,
       brand: product.brand,
-      description: product.description,
       shortDescription: product.shortDescription,
       categoryName: product.category?.name,
       attributes: product.attributes,

@@ -46,6 +46,7 @@ type ProductGalleryProps = {
   images: GalleryImage[];
   videoUrl?: string | null;
   discount?: number;
+  isCertified?: boolean;
   jewelleryKind?:
     | "ring"
     | "bangle"
@@ -133,6 +134,7 @@ export function ProductGallery({
   images,
   videoUrl,
   discount = 0,
+  isCertified = false,
 }: ProductGalleryProps) {
   const gallery = buildGallery({ name, thumbnail, images, videoUrl });
   const [active, setActive] = useState(0);
@@ -598,7 +600,7 @@ export function ProductGallery({
           </span>
         ) : null}
 
-        {!isVideo && current && !filterEmpty ? (
+        {!isVideo && current && !filterEmpty && isCertified ? (
           <span className="absolute bottom-4 left-4 z-[2] inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] text-[#8b2e2e] uppercase shadow-sm backdrop-blur-sm">
             <Sparkles className="size-3" strokeWidth={1.7} />
             Certified piece

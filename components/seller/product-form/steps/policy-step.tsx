@@ -1,3 +1,10 @@
+import type {
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
+import type { CreateProductInput } from "@/lib/validations/product";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -8,10 +15,10 @@ import {
 } from "@/lib/products/policy-window-options";
 
 type PolicyStepProps = {
-  register: any;
-  watch: any;
-  setValue: any;
-  errors: any;
+  register: UseFormRegister<CreateProductInput>;
+  watch: UseFormWatch<CreateProductInput>;
+  setValue: UseFormSetValue<CreateProductInput>;
+  errors: FieldErrors<CreateProductInput>;
 };
 
 export function PolicyStep({ watch, setValue }: PolicyStepProps) {

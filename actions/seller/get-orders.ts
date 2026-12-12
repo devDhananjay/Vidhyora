@@ -1,5 +1,6 @@
 "use server";
 
+import type { OrderStatus, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getActingSeller } from "@/lib/seller-context";
 
@@ -13,25 +14,21 @@ export async function getSellerOrders(filters?: {
       return [];
     }
 
-    const where: any = {
-      sellerId: acting.sellerUserId,
-    };
-
+    const orderWhere: Prisma.OrderWhereInput = {};
     if (filters?.status) {
-      where.order = {
-        orderStatus: filters.status,
+      orderWhere.orderStatus = filters.status as OrderStatus;
+    }
+    if (filters?.search) {
+      orderWhere.orderNumber = {
+        contains: filters.search,
+        mode: "insensitive",
       };
     }
 
-    if (filters?.search) {
-      where.order = {
-        ...where.order,
-        orderNumber: {
-          contains: filters.search,
-          mode: "insensitive",
-        },
-      };
-    }
+    const where: Prisma.OrderItemWhereInput = {
+      sellerId: acting.sellerUserId,
+      ...(Object.keys(orderWhere).length > 0 ? { order: orderWhere } : {}),
+    };
 
     const orderItems = await prisma.orderItem.findMany({
       where,

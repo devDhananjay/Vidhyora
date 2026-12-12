@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { BLOG_POSTS } from "@/lib/content/blog-posts";
 import { COLLECTION_SLUGS } from "@/lib/catalog/collections";
+import { JEWELLERY_TOOLS } from "@/lib/tools/jewellery-tools";
 import { getSiteUrl } from "@/lib/site-url";
 
 export type SitemapEntry = {
@@ -99,6 +100,66 @@ export async function getSitemapEntries(): Promise<SitemapEntry[]> {
       changeFrequency: "monthly",
       priority: 0.4,
     },
+    {
+      url: `${baseUrl}/ai-stylist`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/virtual-try-on`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/visual-search`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/looks`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/gift-finder`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/bridal-studio`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/reels`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/community`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/tools`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    ...JEWELLERY_TOOLS.map((tool) => ({
+      url: `${baseUrl}/tools/${tool.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 
   const blogPages: SitemapEntry[] = BLOG_POSTS.map((post) => ({
@@ -112,6 +173,7 @@ export async function getSitemapEntries(): Promise<SitemapEntry[]> {
     where: {
       status: "ACTIVE",
       approvalStatus: "APPROVED",
+      seller: { verificationStatus: "APPROVED" },
     },
     select: {
       slug: true,

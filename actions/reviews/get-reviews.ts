@@ -1,6 +1,10 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { safeSchemaQuery } from "@/lib/prisma-safe";
+import { requireAuth } from "@/lib/auth-helpers";
+import { isPlatformAdmin } from "@/lib/roles";
 import { calculateReviewStats } from "@/lib/reviews/review-utils";
 import type { ReviewWithUser, ReviewStats, ReviewFilters } from "@/types/review";
 
@@ -9,8 +13,7 @@ export async function getProductReviews(
   filters: ReviewFilters = {},
 ): Promise<{ reviews: ReviewWithUser[]; stats: ReviewStats }> {
   try {
-    // Build where clause
-    const where: any = {
+    const where: Prisma.ReviewWhereInput = {
       productId,
       status: "APPROVED",
     };
@@ -19,18 +22,15 @@ export async function getProductReviews(
       where.rating = filters.rating;
     }
 
-    if (filters.verified !== undefined) {
-      if (filters.verified) {
-        where.orderItemId = { not: null };
-      }
+    if (filters.verified) {
+      where.orderItemId = { not: "" };
     }
 
     if (filters.withImages) {
-      where.images = { isEmpty: false };
+      where.images = { not: [] };
     }
 
-    // Build orderBy clause
-    let orderBy: any = { createdAt: "desc" }; // Default: recent
+    let orderBy: Prisma.ReviewOrderByWithRelationInput = { createdAt: "desc" };
 
     if (filters.sortBy === "helpful") {
       orderBy = { helpfulCount: "desc" };
@@ -56,18 +56,41 @@ export async function getProductReviews(
     });
 
     // Get all reviews for stats (not filtered)
-    const allReviews = await prisma.review.findMany({
-      where: {
-        productId,
-        status: "APPROVED",
-      },
-      select: { rating: true },
+    const [allReviews, replies] = await Promise.all([
+      prisma.review.findMany({
+        where: {
+          productId,
+          status: "APPROVED",
+        },
+        select: { rating: true },
+      }),
+      reviews.length > 0
+        ? safeSchemaQuery(
+            () =>
+              prisma.reviewReply.findMany({
+                where: { reviewId: { in: reviews.map((r) => r.id) } },
+                select: { id: true, reviewId: true, body: true, createdAt: true },
+              }),
+            [],
+          )
+        : Promise.resolve([]),
+    ]);
+
+    const replyMap = new Map(replies.map((r) => [r.reviewId, r]));
+    const enrichedReviews: ReviewWithUser[] = reviews.map((review) => {
+      const reply = replyMap.get(review.id);
+      return {
+        ...review,
+        sellerReply: reply
+          ? { id: reply.id, body: reply.body, createdAt: reply.createdAt }
+          : null,
+      };
     });
 
     const stats = calculateReviewStats(allReviews);
 
     return {
-      reviews: reviews as ReviewWithUser[],
+      reviews: enrichedReviews,
       stats,
     };
   } catch (error) {
@@ -85,6 +108,11 @@ export async function getProductReviews(
 
 export async function getUserReviews(userId: string): Promise<ReviewWithUser[]> {
   try {
+    const session = await requireAuth();
+    if (session.user.id !== userId && !isPlatformAdmin(session.user.role)) {
+      return [];
+    }
+
     const reviews = await prisma.review.findMany({
       where: { userId },
       include: {

@@ -12,8 +12,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 
+type InventoryVariantRow = {
+  id: string;
+  sku: string;
+  stock: number;
+  reservedStock: number;
+  isActive: boolean;
+  attributes?: unknown;
+};
+
+type InventoryProductRow = {
+  id: string;
+  name: string;
+  brand?: string | null;
+  thumbnail: string | null;
+  availableStock: number;
+  totalStock: number;
+  totalReserved: number;
+  isLowStock: boolean;
+  category?: { name: string } | null;
+  variants: InventoryVariantRow[];
+};
+
 type InventoryTableProps = {
-  inventory: any[];
+  inventory: InventoryProductRow[];
 };
 
 export function InventoryTable({ inventory }: InventoryTableProps) {
@@ -26,7 +48,7 @@ export function InventoryTable({ inventory }: InventoryTableProps) {
   const allVariants = useMemo(
     () =>
       inventory.flatMap((product) =>
-        product.variants.map((variant: any) => ({
+        product.variants.map((variant) => ({
           ...variant,
           productName: product.name,
         })),
@@ -149,7 +171,7 @@ export function InventoryTable({ inventory }: InventoryTableProps) {
                 <div className="min-w-0">
                   <h3 className="font-semibold">{product.name}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {product.category.name} • {product.brand}
+                    {product.category?.name ?? "Category"} • {product.brand ?? ""}
                   </p>
                 </div>
 
@@ -201,7 +223,7 @@ export function InventoryTable({ inventory }: InventoryTableProps) {
           </div>
 
           <div className="divide-y">
-            {product.variants.map((variant: any) => {
+            {product.variants.map((variant) => {
               const isEditing = editingVariant === variant.id;
               const available = variant.stock - variant.reservedStock;
 
@@ -223,7 +245,7 @@ export function InventoryTable({ inventory }: InventoryTableProps) {
                     />
                     <div className="min-w-0">
                       <div className="font-medium">
-                        {variant.attributes?.name || variant.sku}
+                        {(variant.attributes as { name?: string } | null)?.name || variant.sku}
                       </div>
                       <div className="text-sm text-muted-foreground">
                         SKU: {variant.sku}

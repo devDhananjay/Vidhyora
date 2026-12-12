@@ -17,7 +17,7 @@ type Review = {
   rating: number;
   title: string | null;
   comment: string | null;
-  images: any;
+  images: unknown;
   status?: string;
   createdAt: Date;
   user: {

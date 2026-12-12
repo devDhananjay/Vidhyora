@@ -169,6 +169,7 @@ export function CheckoutSummary({
         return;
       }
 
+      const rpOrderId = result.data.razorpayOrderId;
       const payAddressId = result.data.addressId || selectedAddressId;
       if (!payAddressId) {
         await appAlert("Delivery address missing for payment", {
@@ -192,7 +193,7 @@ export function CheckoutSummary({
           process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
           "",
         amountPaise: Math.round(result.data.amount * 100),
-        orderId: result.data.razorpayOrderId,
+        orderId: rpOrderId,
         description: "Jewellery order",
         prefill: guestAddress
           ? {
@@ -227,14 +228,14 @@ export function CheckoutSummary({
           }
         },
         onDismiss: () => {
-          void releaseCheckoutHold(result.data.razorpayOrderId);
+          void releaseCheckoutHold(rpOrderId);
           void appAlert("Payment cancelled. Your cart is still saved.");
         },
       });
 
       const razorpay = new window.Razorpay(options);
       razorpay.on("payment.failed", () => {
-        void releaseCheckoutHold(result.data.razorpayOrderId);
+        void releaseCheckoutHold(rpOrderId);
         void appAlert(
           "Payment failed. Your cart is still saved — please try again.",
           { variant: "error" },

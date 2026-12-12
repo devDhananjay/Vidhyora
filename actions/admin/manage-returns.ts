@@ -11,6 +11,7 @@ import {
   remainingPaidItemCount,
 } from "@/lib/payouts/refund-return";
 import { notifyReturnStatus } from "@/lib/email/transactional";
+import { reverseOrderRewards } from "@/lib/loyalty/loyalty-engine";
 
 const RETURN_INCLUDE = {
   user: {
@@ -208,91 +209,150 @@ export async function completeReturnRequest(
   id: string,
 ): Promise<ActionResult<void>> {
   try {
-    const request = await prisma.returnRequest.findUnique({
+    const initial = await prisma.returnRequest.findUnique({
       where: { id },
       include: {
         orderItem: {
-          include: {
-            earning: true,
-            order: {
-              include: { payments: true },
-            },
-          },
+          select: { sellerId: true },
         },
       },
     });
-    if (!request) {
+    if (!initial) {
       return { success: false, error: "Return request not found" };
     }
 
-    const access = await canModerate(request.orderItem.sellerId);
+    const access = await canModerate(initial.orderItem.sellerId);
     if (!access.ok) {
       return { success: false, error: "You cannot moderate this request" };
     }
 
-    if (request.status !== "APPROVED" && request.status !== "PICKED_UP") {
-      return {
-        success: false,
-        error: "Approve (and optionally pick up) before completing",
-      };
-    }
+    const outcome = await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`
+          SELECT id FROM "ReturnRequest" WHERE id = ${id} FOR UPDATE
+        `;
 
-    const item = request.orderItem;
-    const isReturn = request.type === "RETURN";
-    const refundAmount = Number(item.total);
-
-    if (isReturn) {
-      const razorpayPayment = item.order.payments.find(
-        (payment) => payment.provider === "RAZORPAY",
-      );
-      await refundRazorpayIfNeeded(
-        razorpayPayment?.providerPaymentId,
-        refundAmount,
-      );
-    }
-
-    const remaining = isReturn
-      ? await remainingPaidItemCount(item.orderId, item.id)
-      : 1;
-
-    await prisma.$transaction(async (tx) => {
-      await tx.returnRequest.update({
-        where: { id },
-        data: {
-          status: "COMPLETED",
-          completedAt: new Date(),
-        },
-      });
-
-      if (isReturn) {
-        await reverseEarningForOrderItem(item.id, tx);
-        await tx.productVariant.update({
-          where: { id: item.variantId },
-          data: { stock: { increment: item.quantity } },
-        });
-
-        const paymentStatus = remaining > 0 ? "PARTIALLY_REFUNDED" : "REFUNDED";
-        await tx.order.update({
-          where: { id: item.orderId },
-          data: {
-            orderStatus: remaining > 0 ? "RETURNED" : "REFUNDED",
-            paymentStatus,
+        const request = await tx.returnRequest.findUnique({
+          where: { id },
+          include: {
+            orderItem: {
+              include: {
+                earning: true,
+                order: {
+                  include: { payments: true },
+                },
+              },
+            },
           },
         });
+        if (!request) {
+          return { ok: false as const, error: "Return request not found" };
+        }
+        if (request.status === "COMPLETED") {
+          return { ok: true as const };
+        }
+        if (request.status !== "APPROVED" && request.status !== "PICKED_UP") {
+          return {
+            ok: false as const,
+            error: "Approve (and optionally pick up) before completing",
+          };
+        }
 
-        if (remaining === 0) {
-          await tx.payment.updateMany({
-            where: { orderId: item.orderId },
-            data: { status: "REFUNDED" },
+        const claimed = await tx.returnRequest.updateMany({
+          where: { id, status: { in: ["APPROVED", "PICKED_UP"] } },
+          data: {
+            status: "COMPLETED",
+            completedAt: new Date(),
+          },
+        });
+        if (claimed.count !== 1) {
+          return {
+            ok: false as const,
+            error: "Return request was already processed",
+          };
+        }
+
+        const item = request.orderItem;
+        const isReturn = request.type === "RETURN";
+
+        if (isReturn) {
+          const itemTotal = Number(item.total);
+          const orderSubtotal = Number(item.order.subtotal);
+          const orderDiscount = Number(item.order.discount);
+          const proratedDiscount =
+            orderSubtotal > 0 ? orderDiscount * (itemTotal / orderSubtotal) : 0;
+          const refundAmount = Math.max(
+            0,
+            Math.round((itemTotal - proratedDiscount + Number.EPSILON) * 100) /
+              100,
+          );
+
+          const razorpayPayment = item.order.payments.find(
+            (payment) =>
+              payment.provider === "RAZORPAY" && payment.status === "CAPTURED",
+          );
+          if (razorpayPayment && refundAmount > 0) {
+            await refundRazorpayIfNeeded(
+              razorpayPayment.providerPaymentId,
+              refundAmount,
+            );
+          }
+
+          await reverseEarningForOrderItem(item.id, tx);
+          await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stock: { increment: item.quantity } },
+          });
+
+          const remaining = await remainingPaidItemCount(item.orderId, item.id);
+          const paymentStatus =
+            remaining > 0 ? "PARTIALLY_REFUNDED" : "REFUNDED";
+          await tx.order.update({
+            where: { id: item.orderId },
+            data: {
+              orderStatus: remaining > 0 ? "RETURNED" : "REFUNDED",
+              paymentStatus,
+            },
+          });
+
+          if (remaining === 0) {
+            await tx.payment.updateMany({
+              where: { orderId: item.orderId, status: "CAPTURED" },
+              data: { status: "REFUNDED" },
+            });
+          }
+          return {
+            ok: true as const,
+            fullRefundUser:
+              remaining === 0
+                ? {
+                    userId: item.order.userId,
+                    orderId: item.orderId,
+                    orderNumber: item.order.orderNumber,
+                  }
+                : null,
+          };
+        } else {
+          await tx.order.update({
+            where: { id: item.orderId },
+            data: { orderStatus: "DELIVERED" },
           });
         }
-      } else {
-        await tx.order.update({
-          where: { id: item.orderId },
-          data: { orderStatus: "DELIVERED" },
-        });
-      }
-    });
+
+        return { ok: true as const, fullRefundUser: null };
+      },
+      { timeout: 20000 },
+    );
+
+    if (!outcome.ok) {
+      return { success: false, error: outcome.error };
+    }
+
+    if (outcome.fullRefundUser) {
+      void reverseOrderRewards(outcome.fullRefundUser).catch((err) =>
+        console.error("Return reward reversal failed:", err),
+      );
+    }
 
     revalidatePath("/admin/returns");
     revalidatePath("/seller/returns");

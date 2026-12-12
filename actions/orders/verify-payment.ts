@@ -91,11 +91,25 @@ export async function verifyPayment(
       };
     }
 
-    const alreadyConfirmed = order.orderStatus !== "ORDERED";
-
     await prisma.$transaction(async (tx) => {
-      await tx.payment.update({
-        where: { id: linkedPayment.id },
+      await tx.$executeRaw`
+        SELECT id FROM "Order" WHERE id = ${order.id} FOR UPDATE
+      `;
+
+      const freshOrder = await tx.order.findUnique({
+        where: { id: order.id },
+        include: { items: true },
+      });
+      if (
+        !freshOrder ||
+        freshOrder.paymentStatus === "PAID" ||
+        freshOrder.orderStatus === "CANCELLED"
+      ) {
+        return;
+      }
+
+      const claimed = await tx.payment.updateMany({
+        where: { id: linkedPayment.id, status: { not: "CAPTURED" } },
         data: {
           status: "CAPTURED",
           providerPaymentId: data.razorpay_payment_id,
@@ -106,26 +120,26 @@ export async function verifyPayment(
           },
         },
       });
+      if (claimed.count !== 1) return;
+
+      const confirmInTx = freshOrder.orderStatus === "ORDERED";
 
       await tx.order.update({
         where: { id: order.id },
         data: {
           paymentStatus: "PAID",
-          ...(!alreadyConfirmed
-            ? { orderStatus: "CONFIRMED" as const }
-            : {}),
+          ...(confirmInTx ? { orderStatus: "CONFIRMED" as const } : {}),
         },
       });
 
-      if (!alreadyConfirmed) {
-        for (const item of order.items) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: {
-              stock: { decrement: item.quantity },
-              reservedStock: { decrement: item.quantity },
-            },
-          });
+      if (confirmInTx) {
+        for (const item of freshOrder.items) {
+          await tx.$executeRaw`
+            UPDATE "ProductVariant"
+            SET "stock" = GREATEST(0, "stock" - ${item.quantity}),
+                "reservedStock" = GREATEST(0, "reservedStock" - ${item.quantity})
+            WHERE "id" = ${item.variantId}
+          `;
         }
 
         await tx.orderStatusHistory.create({

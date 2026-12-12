@@ -8,7 +8,43 @@ export type CheckoutHoldLine = {
   quantity: number;
 };
 
-function parseLines(raw: unknown): CheckoutHoldLine[] {
+export type CheckoutSnapshotLine = {
+  cartItemId: string;
+  productId: string;
+  variantId: string;
+  sellerId: string;
+  quantity: number;
+  price: number;
+  taxPercent: number;
+  productName: string;
+  sku: string;
+  variantLabel: string | null;
+  hsn: string | null;
+  certificateNumber: string | null;
+  giftPackaging: boolean;
+  attributes: unknown;
+};
+
+export type CheckoutSnapshot = {
+  cartId: string;
+  guestTokenHash?: string | null;
+  distanceKm?: number;
+  discount: number;
+  couponCode: string | null;
+  couponId: string | null;
+  hidePriceOnInvoice: boolean;
+  giftMessage: string | null;
+  occasionNote: string | null;
+  commerce: {
+    freeShippingThreshold: number;
+    shippingFee: number;
+    fastDeliveryFee: number;
+  };
+  expectedTotalPaise: number;
+  items: CheckoutSnapshotLine[];
+};
+
+function parseLineArray(raw: unknown): CheckoutHoldLine[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .map((row) => {
@@ -23,44 +59,76 @@ function parseLines(raw: unknown): CheckoutHoldLine[] {
     .filter((row): row is CheckoutHoldLine => Boolean(row));
 }
 
+export function parseLines(raw: unknown): CheckoutHoldLine[] {
+  if (Array.isArray(raw)) return parseLineArray(raw);
+  if (raw && typeof raw === "object" && "lines" in raw) {
+    return parseLineArray((raw as { lines?: unknown }).lines);
+  }
+  return [];
+}
+
+export function parseHoldSnapshot(raw: unknown): CheckoutSnapshot | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const candidate = (raw as { snapshot?: unknown }).snapshot;
+  if (!candidate || typeof candidate !== "object") return null;
+  const snap = candidate as Partial<CheckoutSnapshot>;
+  if (!snap.cartId || !Array.isArray(snap.items) || snap.items.length === 0) {
+    return null;
+  }
+  return snap as CheckoutSnapshot;
+}
+
 async function applyReservedDelta(
   tx: Prisma.TransactionClient,
   lines: CheckoutHoldLine[],
   direction: "increment" | "decrement",
 ) {
   for (const line of lines) {
-    await tx.productVariant.update({
-      where: { id: line.variantId },
-      data: {
-        reservedStock:
-          direction === "increment"
-            ? { increment: line.quantity }
-            : { decrement: line.quantity },
-      },
-    });
+    if (direction === "increment") {
+      const affected = await tx.$executeRaw`
+        UPDATE "ProductVariant"
+        SET "reservedStock" = "reservedStock" + ${line.quantity}
+        WHERE "id" = ${line.variantId}
+          AND ("stock" - "reservedStock") >= ${line.quantity}
+      `;
+      if (affected !== 1) {
+        throw new Error(
+          "Insufficient stock to start payment. Please refresh cart.",
+        );
+      }
+    } else {
+      await tx.$executeRaw`
+        UPDATE "ProductVariant"
+        SET "reservedStock" = GREATEST(0, "reservedStock" - ${line.quantity})
+        WHERE "id" = ${line.variantId}
+      `;
+    }
   }
 }
 
 async function releaseCheckoutHoldById(holdId: string) {
   await prisma.$transaction(async (tx) => {
+    const claimed = await tx.checkoutStockHold.updateMany({
+      where: { id: holdId, releasedAt: null },
+      data: { releasedAt: new Date() },
+    });
+    if (claimed.count !== 1) return;
+
     const hold = await tx.checkoutStockHold.findUnique({
       where: { id: holdId },
+      select: { lines: true },
     });
-    if (!hold || hold.releasedAt) return;
+    if (!hold) return;
 
     const lines = parseLines(hold.lines);
     await applyReservedDelta(tx, lines, "decrement");
-    await tx.checkoutStockHold.update({
-      where: { id: hold.id },
-      data: { releasedAt: new Date() },
-    });
   });
 }
 
 /**
  * Release holds:
- * - userId set → all active holds for that user (new checkout supersedes)
- * - onlyExpired → globally expired holds (cron / housekeeping)
+ * - userId set -> all active holds for that user (new checkout supersedes)
+ * - onlyExpired -> globally expired holds (cron / housekeeping)
  */
 export async function releaseStaleCheckoutHolds(options?: {
   userId?: string;
@@ -77,6 +145,7 @@ export async function releaseStaleCheckoutHolds(options?: {
       : options?.userId
         ? { userId: options.userId, releasedAt: null }
         : { releasedAt: null, expiresAt: { lte: now } },
+    select: { id: true },
   });
 
   for (const hold of holds) {
@@ -86,11 +155,31 @@ export async function releaseStaleCheckoutHolds(options?: {
   return holds.length;
 }
 
+export async function getCheckoutHoldOwner(razorpayOrderId: string) {
+  const hold = await prisma.checkoutStockHold.findUnique({
+    where: { razorpayOrderId },
+    select: {
+      id: true,
+      userId: true,
+      releasedAt: true,
+      lines: true,
+    },
+  });
+  if (!hold) return null;
+  return {
+    id: hold.id,
+    userId: hold.userId,
+    releasedAt: hold.releasedAt,
+    snapshot: parseHoldSnapshot(hold.lines),
+  };
+}
+
 export async function releaseCheckoutHoldByRazorpayOrderId(
   razorpayOrderId: string,
 ) {
   const hold = await prisma.checkoutStockHold.findUnique({
     where: { razorpayOrderId },
+    select: { id: true, releasedAt: true },
   });
   if (!hold || hold.releasedAt) return false;
   await releaseCheckoutHoldById(hold.id);
@@ -104,6 +193,7 @@ export async function createCheckoutStockHold(input: {
   userId: string;
   razorpayOrderId: string;
   lines: CheckoutHoldLine[];
+  snapshot?: CheckoutSnapshot;
   ttlMs?: number;
 }) {
   const lines = input.lines.filter((line) => line.quantity > 0);
@@ -117,29 +207,17 @@ export async function createCheckoutStockHold(input: {
     Date.now() + (input.ttlMs ?? CHECKOUT_HOLD_TTL_MS),
   );
 
-  await prisma.$transaction(async (tx) => {
-    for (const line of lines) {
-      const variant = await tx.productVariant.findUnique({
-        where: { id: line.variantId },
-        select: { stock: true, reservedStock: true },
-      });
-      if (!variant) {
-        throw new Error("A product variant is no longer available");
-      }
-      const available = variant.stock - variant.reservedStock;
-      if (available < line.quantity) {
-        throw new Error(
-          "Insufficient stock to start payment. Please refresh cart.",
-        );
-      }
-    }
+  const storedLines = input.snapshot
+    ? ({ lines, snapshot: input.snapshot } as unknown as Prisma.InputJsonValue)
+    : (lines as unknown as Prisma.InputJsonValue);
 
+  await prisma.$transaction(async (tx) => {
     await applyReservedDelta(tx, lines, "increment");
     await tx.checkoutStockHold.create({
       data: {
         razorpayOrderId: input.razorpayOrderId,
         userId: input.userId,
-        lines,
+        lines: storedLines,
         expiresAt,
       },
     });
@@ -148,22 +226,33 @@ export async function createCheckoutStockHold(input: {
 
 /**
  * Convert an active hold into a sale: free the reservation (caller then deducts stock).
- * Returns true if a hold was consumed.
+ * Returns the stored checkout snapshot (even if the hold already expired/released).
  */
 export async function consumeCheckoutStockHold(
   tx: Prisma.TransactionClient,
   razorpayOrderId: string,
-): Promise<boolean> {
+): Promise<{ consumed: boolean; snapshot: CheckoutSnapshot | null }> {
   const hold = await tx.checkoutStockHold.findUnique({
     where: { razorpayOrderId },
   });
-  if (!hold || hold.releasedAt) return false;
+  if (!hold) return { consumed: false, snapshot: null };
 
-  const lines = parseLines(hold.lines);
-  await applyReservedDelta(tx, lines, "decrement");
-  await tx.checkoutStockHold.update({
-    where: { id: hold.id },
+  const snapshot = parseHoldSnapshot(hold.lines);
+
+  if (hold.releasedAt) {
+    return { consumed: false, snapshot };
+  }
+
+  const claimed = await tx.checkoutStockHold.updateMany({
+    where: { id: hold.id, releasedAt: null },
     data: { releasedAt: new Date() },
   });
-  return true;
+
+  if (claimed.count === 1) {
+    const lines = parseLines(hold.lines);
+    await applyReservedDelta(tx, lines, "decrement");
+    return { consumed: true, snapshot };
+  }
+
+  return { consumed: false, snapshot };
 }

@@ -1,4 +1,5 @@
 // Razorpay payment integration
+import { createHmac, timingSafeEqual } from "crypto";
 
 type RazorpayOrderOptions = {
   amount: number; // in paise (₹1 = 100 paise)
@@ -68,16 +69,19 @@ class RazorpayService {
       throw new Error("Razorpay secret not configured");
     }
 
-    const crypto = require("crypto");
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = data;
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return false;
+    }
 
     const body = razorpay_order_id + "|" + razorpay_payment_id;
-    const expectedSignature = crypto
-      .createHmac("sha256", this.keySecret)
+    const expectedSignature = createHmac("sha256", this.keySecret)
       .update(body)
       .digest("hex");
 
-    return expectedSignature === razorpay_signature;
+    const a = Buffer.from(expectedSignature, "utf8");
+    const b = Buffer.from(razorpay_signature, "utf8");
+    return a.length === b.length && timingSafeEqual(a, b);
   }
 
   async getPaymentDetails(paymentId: string): Promise<{

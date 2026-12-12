@@ -1,6 +1,14 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import type {
+  FieldArrayWithId,
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
+import type { CreateProductInput } from "@/lib/validations/product";
 import { FileText, Loader2, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,11 +18,11 @@ import { uploadProductCertificate } from "@/actions/seller/upload-product-certif
 import { appAlert } from "@/components/shared/app-dialog";
 
 type PricingStepProps = {
-  register: any;
-  errors: any;
-  watch: any;
-  setValue: any;
-  variants: any[];
+  register: UseFormRegister<CreateProductInput>;
+  errors: FieldErrors<CreateProductInput>;
+  watch: UseFormWatch<CreateProductInput>;
+  setValue: UseFormSetValue<CreateProductInput>;
+  variants: FieldArrayWithId<CreateProductInput, "variants", "id">[];
 };
 
 function toNumber(value: string) {
@@ -205,8 +213,14 @@ export function PricingStep({
                   const formData = new FormData();
                   formData.append("file", file);
                   const result = await uploadProductCertificate(formData);
-                  if (!result.success || !result.data?.url) {
+                  if (!result.success) {
                     await appAlert(result.error || "Upload failed", {
+                      variant: "error",
+                    });
+                    return;
+                  }
+                  if (!result.data?.url) {
+                    await appAlert("Upload failed", {
                       variant: "error",
                     });
                     return;

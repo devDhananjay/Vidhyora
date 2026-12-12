@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Hand, Ruler, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SizeGuideDialog } from "@/components/products/size-guide-dialog";
+import { LiveTryOnButton } from "@/components/products/live-try-on";
 
 type OnModelShot = {
   id: string;
@@ -176,6 +177,14 @@ export function HowItSitsAid({
               <Ruler className="size-4" strokeWidth={1.7} />
               Open size guide
             </button>
+            {tryOnImageUrl ? (
+              <LiveTryOnButton
+                productName={productName}
+                imageUrl={tryOnImageUrl}
+                jewelleryKind={kind === "jewellery" ? undefined : kind}
+                className="h-11 px-5"
+              />
+            ) : null}
           </div>
         </div>
       </div>

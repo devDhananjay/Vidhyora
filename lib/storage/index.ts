@@ -18,7 +18,52 @@ export type UploadOptions = {
   maxSize?: number;
   allowedTypes?: string[];
   folder?: string;
+  isPrivate?: boolean;
 };
+
+export function matchesMagicBytes(buffer: Buffer, mime: string): boolean {
+  if (buffer.length < 4) return false;
+  switch (mime) {
+    case "image/jpeg":
+    case "image/jpg":
+      return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    case "image/png":
+      return (
+        buffer.length >= 8 &&
+        buffer[0] === 0x89 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x4e &&
+        buffer[3] === 0x47
+      );
+    case "image/webp":
+      return (
+        buffer.length >= 12 &&
+        buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+        buffer.subarray(8, 12).toString("ascii") === "WEBP"
+      );
+    case "image/gif":
+      return (
+        buffer.subarray(0, 4).toString("ascii") === "GIF8"
+      );
+    case "application/pdf":
+      return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+    case "video/mp4":
+    case "video/quicktime":
+      return (
+        buffer.length >= 12 &&
+        buffer.subarray(4, 8).toString("ascii") === "ftyp"
+      );
+    case "video/webm":
+      return (
+        buffer[0] === 0x1a &&
+        buffer[1] === 0x45 &&
+        buffer[2] === 0xdf &&
+        buffer[3] === 0xa3
+      );
+    default:
+      return false;
+  }
+}
 
 const DEFAULT_OPTIONS: UploadOptions = {
   maxSize: 5 * 1024 * 1024,
@@ -115,6 +160,15 @@ export async function uploadFile(
   const key = `${folder}/${Date.now()}-${base}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
+  if (!matchesMagicBytes(buffer, file.type)) {
+    throw new Error("File contents do not match the declared file type");
+  }
+
+  const isPrivateFolder =
+    Boolean(opts.isPrivate) ||
+    folder.startsWith("uploads/kyc") ||
+    folder.startsWith("uploads/support-chat");
+
   if (storageConfigured()) {
     const client = getS3Client();
     const bucket = process.env.STORAGE_BUCKET!;
@@ -145,7 +199,11 @@ export async function uploadFile(
     };
   }
 
-  const absDir = path.join(process.cwd(), "public", ...folder.split("/"));
+  const absDir = path.join(
+    process.cwd(),
+    isPrivateFolder ? "private-uploads" : "public",
+    ...folder.split("/"),
+  );
   await mkdir(absDir, { recursive: true });
   const filename = path.basename(key);
   await writeFile(path.join(absDir, filename), buffer);

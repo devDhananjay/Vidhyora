@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Eye, GitCompareArrows, Sparkles } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { ProductFavoriteButton } from "@/components/products/product-favorite-button";
+import { QuickViewDialog } from "@/components/products/quick-view-dialog";
+import { useCompare } from "@/components/products/compare-context";
 import {
   ProductCardQuickAdd,
   type CardVariantOption,
@@ -87,6 +89,9 @@ export function ProductCard({
   const gallery = galleryFor(product);
   const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const { isCompared, toggleCompare } = useCompare();
+  const compared = isCompared(product.id);
 
   // Keep listing filters (category, sort) but never carry an existing from=.
   // On a product page the current URL is not a listing. Encoding it makes every
@@ -173,6 +178,50 @@ export function ProductCard({
           productId={product.id}
           isInWishlist={isInWishlist}
         />
+
+        <div className="absolute right-3 top-14 z-10 flex flex-col gap-1.5 opacity-95 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setQuickViewOpen(true);
+            }}
+            aria-label={`Quick view ${product.name}`}
+            title="Quick View"
+            className="flex size-8 items-center justify-center rounded-full bg-white text-[#2b1a16] shadow-[0_2px_10px_rgba(0,0,0,0.16)] transition hover:scale-105 hover:text-[#8b2e2e]"
+          >
+            <Eye className="size-4" strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              toggleCompare({
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                price: product.basePrice,
+                image: gallery[0] ?? null,
+              });
+            }}
+            aria-label={
+              compared
+                ? `Remove ${product.name} from compare`
+                : `Compare ${product.name}`
+            }
+            aria-pressed={compared}
+            title={compared ? "In compare tray" : "Compare product"}
+            className={`flex size-8 items-center justify-center rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.16)] transition hover:scale-105 ${
+              compared
+                ? "bg-[#8b2e2e] text-white"
+                : "bg-white text-[#2b1a16] hover:text-[#8b2e2e]"
+            }`}
+          >
+            <GitCompareArrows className="size-4" strokeWidth={1.8} />
+          </button>
+        </div>
       </div>
 
       <div className="pt-3">
@@ -220,6 +269,15 @@ export function ProductCard({
           />
         ) : null}
       </div>
+
+      {quickViewOpen ? (
+        <QuickViewDialog
+          slug={product.slug}
+          productName={product.name}
+          open={quickViewOpen}
+          onOpenChange={setQuickViewOpen}
+        />
+      ) : null}
     </div>
   );
 }

@@ -5,9 +5,16 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { ArrowLeft, Camera, Clock, Search, X } from "lucide-react";
 import { VoiceSearchButton } from "@/components/storefront/voice-search-button";
 import { useVoiceSearch } from "@/lib/hooks/use-voice-search";
+import {
+  clearRecentSearches,
+  readRecentSearches,
+  saveRecentSearch,
+  splitHighlightSegments,
+  TRENDING_SEARCH_CHIPS,
+} from "@/lib/search/recent-searches";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -62,11 +69,17 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<SuggestItem[]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setRecent(readRecentSearches());
+  }, []);
 
   const voice = useVoiceSearch({
     onFinal: (transcript) => {
       setQuery(transcript);
+      setRecent(saveRecentSearch(transcript));
       window.setTimeout(() => {
         onClose();
         router.push(`${ROUTES.search}?q=${encodeURIComponent(transcript)}`);
@@ -185,7 +198,7 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-label="Search jewellery"
             className={cn(
-              "h-11 w-full rounded-full border border-border bg-[#faf8f6] py-2 pr-20 pl-11 text-base text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              "h-11 w-full rounded-full border border-border bg-[#faf8f6] py-2 pr-28 pl-11 text-base text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
               voice.listening && "border-brand ring-2 ring-brand/15",
             )}
           />
@@ -206,6 +219,14 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
                 <X className="size-4" strokeWidth={2} />
               </button>
             ) : null}
+            <Link
+              href="/visual-search"
+              onClick={onClose}
+              aria-label="Search by photo"
+              className="rounded-full p-1.5 text-brand/80 hover:bg-brand/5 hover:text-brand"
+            >
+              <Camera className="size-4" strokeWidth={1.75} />
+            </Link>
             <VoiceSearchButton
               supported={voice.supported}
               listening={voice.listening}
@@ -240,32 +261,95 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             </p>
           </div>
         ) : !showResults ? (
-          <div className="px-4 pt-5">
-            <p className="mb-3 text-[11px] tracking-[0.18em] text-[#c4a574] uppercase">
-              Popular searches
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {POPULAR.map((item) =>
-                item.href ? (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={onClose}
-                    className="rounded-full border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-800"
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
+          <div className="space-y-6 px-4 pt-5">
+            {recent.length > 0 ? (
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.18em] text-[#c4a574] uppercase">
+                    <Clock className="size-3" />
+                    Recent searches
+                  </p>
                   <button
-                    key={item.label}
                     type="button"
-                    onClick={() => goSearch(item.q)}
-                    className="rounded-full border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-800"
+                    onClick={() => setRecent(clearRecentSearches())}
+                    className="text-xs text-[#8b2e2e]"
                   >
-                    {item.label}
+                    Clear
                   </button>
-                ),
-              )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {recent.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => {
+                        saveRecentSearch(term);
+                        onClose();
+                        router.push(`${ROUTES.search}?q=${encodeURIComponent(term)}`);
+                      }}
+                      className="rounded-full border border-neutral-200 bg-[#faf8f6] px-3.5 py-2 text-sm text-neutral-800"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div>
+              <p className="mb-3 text-[11px] tracking-[0.18em] text-[#c4a574] uppercase">
+                Trending searches
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {TRENDING_SEARCH_CHIPS.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => {
+                      saveRecentSearch(chip.q);
+                      onClose();
+                      router.push(`${ROUTES.search}?q=${encodeURIComponent(chip.q)}`);
+                    }}
+                    className="rounded-full border border-[#ead9c4] bg-white px-3.5 py-2 text-sm text-neutral-800"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-3 text-[11px] tracking-[0.18em] text-[#c4a574] uppercase">
+                Popular categories
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {POPULAR.map((item) =>
+                  item.href ? (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={onClose}
+                      className="rounded-full border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-800"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        const query = item.q ?? item.label;
+                        saveRecentSearch(query);
+                        onClose();
+                        router.push(`${ROUTES.search}?q=${encodeURIComponent(query)}`);
+                      }}
+                      className="rounded-full border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-800"
+                    >
+                      {item.label}
+                    </button>
+                  ),
+                )}
+              </div>
             </div>
           </div>
         ) : (
@@ -288,11 +372,15 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             ) : (
               <ul>
                 {items.map((item) => (
-                  <li key={item.id} role="option">
+                  <li key={item.id} role="option" aria-selected={false}>
                     <button
                       type="button"
                       className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-[#f7f1ea]"
-                      onClick={() => goProduct(item.slug)}
+                      onClick={() => {
+                        saveRecentSearch(query);
+                        onClose();
+                        router.push(`/products/${item.slug}`);
+                      }}
                     >
                       <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#eef3f2]">
                         {item.image ? (
@@ -311,7 +399,18 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] text-neutral-900">
-                          {item.name}
+                          {splitHighlightSegments(item.name, query).map((seg, idx) =>
+                            seg.match ? (
+                              <mark
+                                key={`${idx}-${seg.text}`}
+                                className="rounded bg-[#f6ebe8] px-0.5 font-medium text-[#8b2e2e]"
+                              >
+                                {seg.text}
+                              </mark>
+                            ) : (
+                              <span key={`${idx}-${seg.text}`}>{seg.text}</span>
+                            ),
+                          )}
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-neutral-500">
                           {item.brand} · {item.priceLabel}

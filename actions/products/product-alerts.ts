@@ -111,20 +111,35 @@ export async function unsubscribeProductAlert(input: {
   productId: string;
   type: "PRICE_DROP" | "BACK_IN_STOCK";
   phone?: string;
+  name?: string;
 }): Promise<ActionResult<void>> {
   try {
     const session = await auth();
     const phone = input.phone?.replace(/\D/g, "");
+    const name = input.name?.trim();
+
+    if (!session?.user?.id) {
+      if (!phone || phone.length < 10 || !name || name.length < 2) {
+        return { success: false, error: "Unauthorized" };
+      }
+    }
 
     await prisma.productAlert.updateMany({
       where: {
         productId: input.productId,
         type: input.type,
         active: true,
-        OR: [
-          ...(session?.user?.id ? [{ userId: session.user.id }] : []),
-          ...(phone ? [{ phone }] : []),
-        ],
+        ...(session?.user?.id
+          ? {
+              OR: [
+                { userId: session.user.id },
+                ...(phone && name ? [{ phone, name: { equals: name, mode: "insensitive" as const } }] : []),
+              ],
+            }
+          : {
+              phone,
+              name: { equals: name, mode: "insensitive" as const },
+            }),
       },
       data: { active: false },
     });

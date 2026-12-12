@@ -1,3 +1,12 @@
+import type {
+  Control,
+  FieldArrayWithId,
+  FieldErrors,
+  UseFieldArrayAppend,
+  UseFieldArrayRemove,
+  UseFormRegister,
+} from "react-hook-form";
+import type { CreateProductInput } from "@/lib/validations/product";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -5,12 +14,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Trash2 } from "lucide-react";
 
 type VariantsStepProps = {
-  variants: any[];
-  register: any;
-  control: any;
-  errors: any;
-  append: any;
-  remove: any;
+  variants: FieldArrayWithId<CreateProductInput, "variants", "id">[];
+  register: UseFormRegister<CreateProductInput>;
+  control: Control<CreateProductInput>;
+  errors: FieldErrors<CreateProductInput>;
+  append: UseFieldArrayAppend<CreateProductInput, "variants">;
+  remove: UseFieldArrayRemove;
 };
 
 export function VariantsStep({

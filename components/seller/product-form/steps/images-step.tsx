@@ -1,6 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type {
+  FieldErrors,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
+import type { CreateProductInput } from "@/lib/validations/product";
 import Image from "next/image";
 import {
   Check,
@@ -36,9 +42,9 @@ type MediaItem = {
 };
 
 type ImagesStepProps = {
-  watch: any;
-  setValue: any;
-  errors: any;
+  watch: UseFormWatch<CreateProductInput>;
+  setValue: UseFormSetValue<CreateProductInput>;
+  errors: FieldErrors<CreateProductInput>;
 };
 
 const MAX_PHOTOS = 5;
@@ -105,6 +111,7 @@ export function ImagesStep({ watch, setValue, errors }: ImagesStepProps) {
   const commitMedia = (items: MediaItem[], nextThumbnail?: string) => {
     const normalized = items.map((item, index) => ({
       ...item,
+      role: item.role ?? ("PRODUCT" as const),
       altText: item.altText || productName,
       sortOrder: index,
     }));

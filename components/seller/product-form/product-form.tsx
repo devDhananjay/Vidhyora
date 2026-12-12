@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   createProductSchema,
@@ -36,12 +36,22 @@ const STEPS = [
 
 const DRAFT_STORAGE_KEY = "vidyora.product-draft";
 
-type ProductFormProps = {
-  categories: any[];
-  product?: any;
+type ProductCategoryOption = {
+  id: string;
+  name: string;
+  slug?: string;
+  attributes?: unknown[];
 };
 
-function collectErrorMessages(formErrors: Record<string, any>): string[] {
+type ProductFormProps = {
+  categories: ProductCategoryOption[];
+  product?: Parameters<typeof normalizeProductFormValues>[0] & {
+    id: string;
+    approvalStatus?: string;
+  };
+};
+
+function collectErrorMessages(formErrors: Record<string, unknown>): string[] {
   const messages: string[] = [];
   if (formErrors.thumbnail || formErrors.images) {
     messages.push("Add at least one product image (Step 2)");
@@ -153,8 +163,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
     reset,
     formState: { errors },
   } = useForm<CreateProductInput>({
-    // Zod preprocess + RHF resolver types don't align perfectly
-    resolver: zodResolver(createProductSchema) as any,
+    resolver: zodResolver(createProductSchema) as unknown as Resolver<CreateProductInput>,
     defaultValues,
     mode: "onSubmit",
     shouldFocusError: true,
@@ -324,7 +333,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
     const step = firstKey ? fieldToStep[firstKey] ?? 1 : 1;
     goToStep(step);
 
-    const messages = collectErrorMessages(formErrors as Record<string, any>);
+    const messages = collectErrorMessages(formErrors as Record<string, unknown>);
     setSaveMessage(`Cannot submit yet: ${messages.join(" ")}`);
   };
 

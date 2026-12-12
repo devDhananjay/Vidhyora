@@ -198,6 +198,7 @@ export const DEFAULT_HOMEPAGE_CONFIG: HomepageConfigData = {
     slides: [
       {
         id: "under-30k",
+        layout: "overlay",
         image: "/images/banners/under-30k.jpg?v=3",
         alt: "Everyday diamond jewellery under 30k",
         panelColor: "#628f8b",
@@ -213,6 +214,7 @@ export const DEFAULT_HOMEPAGE_CONFIG: HomepageConfigData = {
       },
       {
         id: "joy-of-dressing",
+        layout: "overlay",
         image: "/images/banners/joy-of-dressing.jpg?v=3",
         alt: "Latest jewellery designs under 50k",
         panelColor: "#5c7a6a",
@@ -228,6 +230,7 @@ export const DEFAULT_HOMEPAGE_CONFIG: HomepageConfigData = {
       },
       {
         id: "festival-of-diamonds",
+        layout: "overlay",
         image: "/images/banners/festival-of-diamonds.jpg?v=3",
         alt: "Festival of Diamonds campaign",
         panelColor: "transparent",

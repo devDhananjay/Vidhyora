@@ -36,6 +36,7 @@ declare module "@auth/core/jwt" {
   interface JWT {
     id: string;
     role: UserRole;
+    inactive?: boolean;
     impersonatorId?: string;
     impersonatorRole?: UserRole;
     impersonatorName?: string | null;
@@ -92,6 +93,11 @@ export const authConfig = {
       return token;
     },
     session({ session, token }) {
+      if (token.inactive || !token.id) {
+        delete (session as { user?: unknown }).user;
+        delete session.impersonator;
+        return session;
+      }
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as UserRole;

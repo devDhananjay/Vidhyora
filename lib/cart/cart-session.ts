@@ -108,7 +108,7 @@ export async function mergeGuestCartIntoUser(userId: string): Promise<void> {
     return;
   }
 
-  let userCart = await prisma.cart.findUnique({
+  const userCart = await prisma.cart.findUnique({
     where: { userId },
   });
 

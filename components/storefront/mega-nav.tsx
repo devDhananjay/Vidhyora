@@ -254,8 +254,12 @@ export function MegaNav({
             <Link
               key={item.id}
               href={item.href}
+              aria-expanded={isActive}
               onMouseEnter={() => open(item.id)}
               onFocus={() => open(item.id)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setOpenId(null);
+              }}
               onClick={() => setOpenId(null)}
               className={`relative flex flex-col items-center gap-1 py-1.5 transition ${
                 isActive ? "text-[#8b2e2e]" : "text-[#8b2e2e]/85 hover:text-[#8b2e2e]"

@@ -8,7 +8,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminOrdersPage() {
-  const orders = await getAllOrders();
+  const rawOrders = await getAllOrders();
+  const orders = rawOrders.map((order) => ({
+    ...order,
+    total: Number(order.total),
+  }));
   const pending = orders.filter((order) =>
     ["ORDERED", "CONFIRMED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY"].includes(
       order.orderStatus,

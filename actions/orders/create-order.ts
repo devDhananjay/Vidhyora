@@ -1,20 +1,30 @@
 "use server";
 
+import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import prisma from "@/lib/prisma";
 import { AuthError } from "@/lib/auth-helpers";
 import { auth } from "@/lib/auth";
 import { createOrderSchema, guestCheckoutAddressSchema } from "@/lib/validations/order";
-import { ensureGuestCheckoutUser } from "@/lib/checkout/guest-user";
+import {
+  ensureGuestCheckoutUser,
+  GuestAccountConflictError,
+} from "@/lib/checkout/guest-user";
 import { getGuestCartToken } from "@/lib/cart/cart-session";
 import { razorpayService } from "@/lib/payments/razorpay-service";
 import { fulfillRazorpayCheckout } from "@/lib/payments/fulfill-razorpay";
-import { cartTotals, createShopOrder, stockError } from "@/lib/orders/place-order";
+import {
+  cartTotals,
+  createShopOrder,
+  stockError,
+  variantLabelFrom,
+} from "@/lib/orders/place-order";
 import { resolveCartCouponDiscount } from "@/lib/coupons/coupon-utils";
 import { notifyOrderConfirmed } from "@/lib/email/transactional";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { createCheckoutStockHold } from "@/lib/orders/checkout-stock-hold";
+import { resolveGstPercent } from "@/lib/tax/jewellery-gst";
 import {
   getRequestIp,
   rateLimit,
@@ -31,9 +41,28 @@ type CreateOrderResult = {
   addressId?: string;
 };
 
-async function loadCheckoutCart(userId: string) {
+function hashGuestToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+async function loadCheckoutCartByUser(userId: string) {
   return prisma.cart.findUnique({
     where: { userId },
+    include: {
+      items: {
+        where: { savedForLater: false },
+        include: {
+          product: true,
+          variant: true,
+        },
+      },
+    },
+  });
+}
+
+async function loadCheckoutCartByGuestToken(guestToken: string) {
+  return prisma.cart.findUnique({
+    where: { guestToken },
     include: {
       items: {
         where: { savedForLater: false },
@@ -58,8 +87,9 @@ export async function createOrder(
 ): Promise<ActionResult<CreateOrderResult>> {
   try {
     const session = await auth();
+    const guestToken = session?.user?.id ? null : await getGuestCartToken();
     const ip = await getRequestIp();
-    const rateKey = session?.user?.id || (await getGuestCartToken()) || ip;
+    const rateKey = session?.user?.id || guestToken || ip;
     const limited = rateLimit(`checkout:${rateKey}:${ip}`, 20, 60_000);
     if (!limited.ok) {
       return { success: false, error: rateLimitMessage(limited.retryAfterSec) };
@@ -85,17 +115,59 @@ export async function createOrder(
 
     const commerce = await getCommerceSettings();
 
-    let userId = session?.user?.id ?? null;
+    let userId: string | null = session?.user?.id ?? null;
     let address: Awaited<ReturnType<typeof prisma.address.findUnique>> = null;
+    let cart: Awaited<ReturnType<typeof loadCheckoutCartByUser>> = null;
+    let guestTokenHash: string | null = null;
 
-    if (userId && validatedData.addressId) {
-      address = await prisma.address.findUnique({
-        where: { id: validatedData.addressId },
-      });
-      if (!address || address.userId !== userId) {
-        return { success: false, error: "Invalid address" };
+    if (userId) {
+      if (validatedData.addressId) {
+        address = await prisma.address.findUnique({
+          where: { id: validatedData.addressId },
+        });
+        if (!address || address.userId !== userId) {
+          return { success: false, error: "Invalid address" };
+        }
+      } else {
+        const guest = guestCheckoutAddressSchema.parse({
+          fullName: validatedData.guestFullName,
+          email: validatedData.guestEmail,
+          phone: validatedData.guestPhone,
+          line1: validatedData.guestLine1,
+          line2: validatedData.guestLine2 || "",
+          city: validatedData.guestCity,
+          state: validatedData.guestState,
+          postalCode: validatedData.guestPostalCode,
+          country: validatedData.guestCountry || "IN",
+        });
+
+        const existingCount = await prisma.address.count({ where: { userId } });
+        address = await prisma.address.create({
+          data: {
+            userId,
+            name: guest.fullName,
+            phone: guest.phone,
+            addressLine1: guest.line1,
+            addressLine2: guest.line2 || null,
+            city: guest.city,
+            state: guest.state,
+            postalCode: guest.postalCode,
+            country: guest.country || "IN",
+            isDefault: existingCount === 0,
+          },
+        });
       }
+
+      cart = await loadCheckoutCartByUser(userId);
     } else {
+      if (!guestToken) {
+        return { success: false, error: "Cart is empty" };
+      }
+      cart = await loadCheckoutCartByGuestToken(guestToken);
+      if (!cart || cart.items.length === 0) {
+        return { success: false, error: "Cart is empty" };
+      }
+
       const guest = guestCheckoutAddressSchema.parse({
         fullName: validatedData.guestFullName,
         email: validatedData.guestEmail,
@@ -114,9 +186,7 @@ export async function createOrder(
         phone: guest.phone,
       });
       userId = user.id;
-
-      const { mergeGuestCartIntoUser } = await import("@/lib/cart/cart-session");
-      await mergeGuestCartIntoUser(userId);
+      guestTokenHash = hashGuestToken(guestToken);
 
       address = await prisma.address.create({
         data: {
@@ -129,7 +199,7 @@ export async function createOrder(
           state: guest.state,
           postalCode: guest.postalCode,
           country: guest.country || "IN",
-          isDefault: true,
+          isDefault: false,
         },
       });
     }
@@ -138,7 +208,6 @@ export async function createOrder(
       return { success: false, error: "Delivery address is required" };
     }
 
-    const cart = await loadCheckoutCart(userId);
     if (!cart || cart.items.length === 0) {
       return { success: false, error: "Cart is empty" };
     }
@@ -169,7 +238,7 @@ export async function createOrder(
       return { success: false, error: "Online payment is temporarily unavailable" };
     }
 
-    if (validatedData.paymentMethod === "COD") {
+    if (validatedData.paymentMethod === "COD" && !commerce.codEnabled) {
       return {
         success: false,
         error: "Cash on Delivery is not available. Please pay online.",
@@ -185,11 +254,9 @@ export async function createOrder(
       (sum, item) => sum + Number(item.variant.price) * item.quantity,
       0,
     );
-    const applied = await resolveCartCouponDiscount(
-      cart.couponCode,
-      userId,
-      lineSubtotal,
-    );
+    const applied = session?.user?.id
+      ? await resolveCartCouponDiscount(cart.couponCode, userId, lineSubtotal)
+      : null;
     const couponOptions = {
       discount: applied?.discount ?? 0,
       couponCode: applied?.code ?? null,
@@ -248,6 +315,7 @@ export async function createOrder(
         notes: {
           userId,
           addressId: address.id,
+          guestTokenHash: guestTokenHash ?? "",
           couponCode: couponOptions.couponCode ?? "",
           hidePriceOnInvoice: hidePriceOnInvoice ? "1" : "0",
           giftMessage: (giftMessage ?? "").slice(0, 200),
@@ -266,6 +334,35 @@ export async function createOrder(
             variantId: item.variantId,
             quantity: item.quantity,
           })),
+          snapshot: {
+            cartId: cart.id,
+            guestTokenHash,
+            distanceKm,
+            discount: couponOptions.discount,
+            couponCode: couponOptions.couponCode,
+            couponId: couponOptions.couponId,
+            hidePriceOnInvoice,
+            giftMessage,
+            occasionNote,
+            commerce: commerceShipping,
+            expectedTotalPaise: amountPaise,
+            items: checkoutItems.map((item) => ({
+              cartItemId: item.id,
+              productId: item.productId,
+              variantId: item.variantId,
+              sellerId: item.product.sellerId,
+              quantity: item.quantity,
+              price: Number(item.variant.price),
+              taxPercent: resolveGstPercent(Number(item.product.tax)),
+              productName: item.product.name,
+              sku: item.variant.sku,
+              variantLabel: variantLabelFrom(item.variant.attributes),
+              hsn: item.product.hsn,
+              certificateNumber: item.product.certificateNumber,
+              giftPackaging: item.giftPackaging,
+              attributes: item.product.attributes,
+            })),
+          },
         });
       } catch (holdError) {
         console.error("Checkout stock hold failed:", holdError);
@@ -344,6 +441,9 @@ export async function createOrder(
     };
   } catch (error) {
     console.error("Create order error:", error);
+    if (error instanceof GuestAccountConflictError) {
+      return { success: false, error: error.message };
+    }
     if (error instanceof AuthError) {
       return { success: false, error: "Please log in to place an order" };
     }
@@ -356,7 +456,10 @@ export async function createOrder(
     return {
       success: false,
       error:
-        error instanceof Error && error.message.startsWith("Razorpay")
+        error instanceof Error &&
+        (error.message.startsWith("Razorpay") ||
+          error.message.includes("available stock") ||
+          error.message.includes("promo code"))
           ? error.message
           : "Failed to create order",
     };
@@ -376,6 +479,7 @@ export async function confirmRazorpayOrder(input: {
 }): Promise<ActionResult<{ orderId: string; orderNumber: string }>> {
   try {
     const session = await auth();
+    const guestToken = session?.user?.id ? null : await getGuestCartToken();
 
     const isValid = razorpayService.verifyPaymentSignature({
       razorpay_order_id: input.razorpay_order_id,
@@ -396,7 +500,7 @@ export async function confirmRazorpayOrder(input: {
       return { success: false, error: "Invalid address" };
     }
 
-    // Bind confirm to the Razorpay order notes (blocks address/user swap)
+    // Bind confirm to the Razorpay order notes (blocks address/user/guest swap)
     try {
       const rpOrder = await razorpayService.getOrder(input.razorpay_order_id);
       if (
@@ -410,6 +514,16 @@ export async function confirmRazorpayOrder(input: {
         rpOrder.notes.userId !== address.userId
       ) {
         return { success: false, error: "Payment does not match this account" };
+      }
+      if (!session?.user?.id) {
+        const expectedGuestHash = rpOrder.notes?.guestTokenHash?.trim() || "";
+        const actualGuestHash = guestToken ? hashGuestToken(guestToken) : "";
+        if (!expectedGuestHash || expectedGuestHash !== actualGuestHash) {
+          return {
+            success: false,
+            error: "Checkout session expired. Please sign in or contact support.",
+          };
+        }
       }
     } catch (error) {
       console.error("confirmRazorpayOrder order lookup failed:", error);

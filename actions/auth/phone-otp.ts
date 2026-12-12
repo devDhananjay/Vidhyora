@@ -16,13 +16,9 @@ import {
 } from "@/lib/security/rate-limit";
 import type { ActionResult } from "@/lib/utils";
 
-const OTP_TTL_MS = 10 * 60 * 1000;
+import { PHONE_OTP_TEMPORARILY_DISABLED } from "@/lib/auth/otp-config";
 
-/**
- * TODO(sms): flip to false (and restore login page phoneOtpEnabled) when
- * MSG91/Twilio is configured for production.
- */
-const PHONE_OTP_TEMPORARILY_DISABLED = true;
+const OTP_TTL_MS = 10 * 60 * 1000;
 
 export async function sendPhoneOtp(
   phone: string,

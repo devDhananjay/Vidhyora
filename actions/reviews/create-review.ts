@@ -13,15 +13,23 @@ export async function createReview(
   try {
     const session = await requireAuth();
 
+    let parsedImages: unknown = [];
+    const rawImages = formData.get("images");
+    if (typeof rawImages === "string" && rawImages.trim()) {
+      try {
+        parsedImages = JSON.parse(rawImages);
+      } catch {
+        return { success: false, error: "Invalid review images payload" };
+      }
+    }
+
     const rawData = {
       productId: formData.get("productId"),
       orderItemId: formData.get("orderItemId"),
-      rating: parseInt(formData.get("rating") as string),
+      rating: parseInt(formData.get("rating") as string, 10),
       title: formData.get("title"),
       comment: formData.get("comment"),
-      images: formData.get("images")
-        ? JSON.parse(formData.get("images") as string)
-        : [],
+      images: parsedImages,
     };
 
     const validatedData = createReviewSchema.parse(rawData);

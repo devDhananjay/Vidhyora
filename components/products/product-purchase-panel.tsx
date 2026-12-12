@@ -7,6 +7,15 @@ import { formatCurrency } from "@/lib/utils";
 import { sellableStock } from "@/lib/products/product-card-data";
 import { ProductBuyActions } from "@/components/products/product-buy-actions";
 import { SizeGuideDialog } from "@/components/products/size-guide-dialog";
+import { LiveTryOnButton } from "@/components/products/live-try-on";
+
+type JewelleryKind =
+  | "ring"
+  | "bangle"
+  | "earring"
+  | "necklace"
+  | "nose"
+  | "jewellery";
 
 type ProductPurchasePanelProps = {
   productId: string;
@@ -18,6 +27,8 @@ type ProductPurchasePanelProps = {
   whatsappNumber?: string;
   weightFallback?: string | null;
   sizeFallback?: string | null;
+  tryOnImageUrl?: string | null;
+  jewelleryKind?: JewelleryKind;
 };
 
 function attrRecord(variant: ProductVariant | undefined) {
@@ -35,6 +46,8 @@ export function ProductPurchasePanel({
   whatsappNumber,
   weightFallback,
   sizeFallback,
+  tryOnImageUrl,
+  jewelleryKind,
 }: ProductPurchasePanelProps) {
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
@@ -89,6 +102,28 @@ export function ProductPurchasePanel({
     return null;
   })();
 
+  function findBestVariantForAxis(attrType: string, value: string) {
+    const candidates = variants.filter(
+      (v) => attrRecord(v)?.[attrType] === value,
+    );
+    if (candidates.length === 0) return undefined;
+
+    const currentAttrs = attributes || {};
+    const scored = candidates.map((candidate) => {
+      const candAttrs = attrRecord(candidate) || {};
+      let matchScore = 0;
+      for (const otherKey of attributeTypes) {
+        if (otherKey !== attrType && currentAttrs[otherKey] && candAttrs[otherKey] === currentAttrs[otherKey]) {
+          matchScore += 2;
+        }
+      }
+      if (sellableStock(candidate) > 0) matchScore += 1;
+      return { candidate, matchScore };
+    });
+    scored.sort((a, b) => b.matchScore - a.matchScore);
+    return scored[0]?.candidate;
+  }
+
   return (
     <div className="space-y-5">
       {variants.length > 1 ? (
@@ -123,12 +158,14 @@ export function ProductPurchasePanel({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {Array.from(uniqueValues).map((value) => {
-                    const variant = variants.find(
-                      (v) => attrRecord(v)?.[attrType] === value,
-                    );
+                    const variant = findBestVariantForAxis(attrType, value);
                     if (!variant) return null;
-                    const isSelected = variant.id === selectedVariantId;
-                    const stockOk = sellableStock(variant) > 0;
+                    const isSelected = attributes?.[attrType] === value;
+                    const stockOk = variants.some(
+                      (v) =>
+                        attrRecord(v)?.[attrType] === value &&
+                        sellableStock(v) > 0,
+                    );
 
                     return (
                       <button
@@ -201,6 +238,19 @@ export function ProductPurchasePanel({
         sizeLabel={sizeLabel}
         weightLabel={weightLabel}
       />
+
+      {tryOnImageUrl ? (
+        <LiveTryOnButton
+          productName={productName}
+          imageUrl={tryOnImageUrl}
+          jewelleryKind={
+            jewelleryKind && jewelleryKind !== "jewellery"
+              ? jewelleryKind
+              : undefined
+          }
+          className="w-full sm:w-fit"
+        />
+      ) : null}
 
       <SizeGuideDialog open={sizeGuideOpen} onOpenChange={setSizeGuideOpen} />
     </div>

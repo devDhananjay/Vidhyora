@@ -26,6 +26,12 @@ export async function createProduct(
         error: "Seller profile not found. Please complete your seller registration.",
       };
     }
+    if (!acting.isAdminView && acting.profile.verificationStatus !== "APPROVED") {
+      return {
+        success: false,
+        error: "Your seller account must be approved before creating products.",
+      };
+    }
 
     // Validate input
     const validated = createProductSchema.parse(data);
@@ -191,6 +197,12 @@ export async function updateProduct(
         error: "Seller profile not found",
       };
     }
+    if (!acting.isAdminView && acting.profile.verificationStatus !== "APPROVED") {
+      return {
+        success: false,
+        error: "Your seller account must be approved before editing products.",
+      };
+    }
 
     // Validate input
     const validated = createProductSchema.parse(data);
@@ -293,7 +305,7 @@ export async function updateProduct(
                 }
               }
             }
-            return next;
+            return next as Prisma.InputJsonValue;
           })(),
           approvalStatus: needsApproval ? "PENDING_APPROVAL" : "APPROVED",
           status: needsApproval
@@ -489,6 +501,12 @@ export async function saveProductDraft(
       return {
         success: false,
         error: "Seller profile not found. Please complete your seller registration.",
+      };
+    }
+    if (!acting.isAdminView && acting.profile.verificationStatus !== "APPROVED") {
+      return {
+        success: false,
+        error: "Your seller account must be approved before creating products.",
       };
     }
 

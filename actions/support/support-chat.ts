@@ -37,6 +37,7 @@ import {
 } from "@/lib/support-chat/types";
 import { productSearch } from "@/lib/search/product-search";
 import { maintainSupportChatLifecycle } from "@/lib/support-chat/lifecycle";
+import { grantSupportThreadCookie } from "@/lib/support-chat/auth-cookie";
 
 const sendSchema = z.object({
   threadId: z.string().min(1),
@@ -289,6 +290,8 @@ export async function startSupportChat(): Promise<
         message: mapMessage(message),
       });
     }
+
+    await grantSupportThreadCookie(thread.id, thread.guestToken);
 
     return {
       success: true,
@@ -613,6 +616,7 @@ export async function getSupportChatThread(options: {
     if (!thread) {
       return { success: false, error: "Chat not found" };
     }
+    await grantSupportThreadCookie(thread.id, thread.guestToken);
     const settings = await getSiteSettings();
     return {
       success: true,
@@ -645,6 +649,7 @@ export async function uploadSupportChatFile(
     if (!thread) {
       return { success: false, error: "Chat session expired" };
     }
+    await grantSupportThreadCookie(thread.id, thread.guestToken);
 
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) {

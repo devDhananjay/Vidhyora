@@ -9,6 +9,7 @@ import { ActionToastProvider } from "@/components/shared/action-toast";
 import { CartDrawerProvider } from "@/components/cart/cart-drawer";
 import { WishlistDrawerProvider } from "@/components/wishlist/wishlist-drawer";
 import { NavigationLoader } from "@/components/shared/navigation-loader";
+import { ServiceWorkerRegister } from "@/components/pwa/sw-register";
 import {
   APP_NAME,
   APP_DESCRIPTION,
@@ -115,6 +116,7 @@ export default function RootLayout({
                 </Suspense>
                 {children}
                 <FirebaseAnalytics />
+                <ServiceWorkerRegister />
               </WishlistDrawerProvider>
             </CartDrawerProvider>
           </ActionToastProvider>

@@ -171,7 +171,7 @@ export function ProductInfiniteGrid({
       {total > 0 && listInView ? (
         <div
           className={cn(
-            "pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4",
+            "pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-start px-4 sm:bottom-6 sm:justify-center",
             "pb-[env(safe-area-inset-bottom)]",
           )}
         >

@@ -54,7 +54,11 @@ export function assertMarginSafeCoupon(coupon: FestivalCouponDef) {
   }
 }
 
-function slide(partial: HomepageHeroSlide): HomepageHeroSlide {
+function slide(
+  partial: Omit<HomepageHeroSlide, "layout"> & {
+    layout?: HomepageHeroSlide["layout"];
+  },
+): HomepageHeroSlide {
   return {
     layout: "overlay",
     ...partial,

@@ -1,5 +1,4 @@
-import type { Address, CartItem, Product, ProductVariant } from "@prisma/client";
-import type { Prisma } from "@prisma/client";
+import type { Address, Prisma } from "@prisma/client";
 import { calculateOrderTotals, generateOrderNumber } from "@/lib/orders/order-utils";
 import { giftPackagingFeeForItems } from "@/lib/cart/gift-packaging";
 import { DEFAULT_HSN, resolveGstPercent } from "@/lib/tax/jewellery-gst";
@@ -7,9 +6,27 @@ import { buildJewelleryBreakup } from "@/lib/orders/jewellery-breakup";
 import { DEFAULT_COMMERCE_SETTINGS } from "@/lib/validations/site-settings";
 import type { CommerceSettings } from "@/lib/validations/site-settings";
 
-type CartLine = CartItem & {
-  product: Product;
-  variant: ProductVariant;
+export type PlaceOrderLine = {
+  id: string;
+  productId: string;
+  variantId: string;
+  quantity: number;
+  giftPackaging: boolean;
+  product: {
+    name: string;
+    sellerId: string;
+    tax: unknown;
+    hsn: string | null;
+    certificateNumber: string | null;
+    attributes: unknown;
+  };
+  variant: {
+    price: unknown;
+    sku: string;
+    stock: number;
+    reservedStock: number;
+    attributes: unknown;
+  };
 };
 
 export function variantLabelFrom(attributes: unknown): string | null {
@@ -36,7 +53,12 @@ export function addressSnapshot(address: Address) {
 }
 
 export function cartTotals(
-  items: CartLine[],
+  items: Array<{
+    quantity: number;
+    giftPackaging: boolean;
+    product: { tax: unknown };
+    variant: { price: unknown };
+  }>,
   options?: {
     discount?: number;
     distanceKm?: number;
@@ -58,7 +80,7 @@ export function cartTotals(
   );
 }
 
-export function stockError(items: CartLine[]): string | null {
+export function stockError(items: PlaceOrderLine[]): string | null {
   for (const item of items) {
     const available = item.variant.stock - item.variant.reservedStock;
     if (available <= 0) {
@@ -76,7 +98,7 @@ export async function createShopOrder(
   options: {
     userId: string;
     address: Address;
-    items: CartLine[];
+    items: PlaceOrderLine[];
     cartId: string;
     paymentStatus: "PENDING" | "PAID";
     orderStatus: "ORDERED" | "CONFIRMED";
@@ -112,15 +134,42 @@ export async function createShopOrder(
 
   for (const item of options.items) {
     if (options.deductStock) {
-      await tx.productVariant.update({
-        where: { id: item.variantId },
-        data: { stock: { decrement: item.quantity } },
-      });
+      const affected = await tx.$executeRaw`
+        UPDATE "ProductVariant"
+        SET "stock" = "stock" - ${item.quantity}
+        WHERE "id" = ${item.variantId}
+          AND ("stock" - "reservedStock") >= ${item.quantity}
+      `;
+      if (affected !== 1) {
+        throw new Error(
+          `${item.product.name} does not have enough available stock.`,
+        );
+      }
     } else {
-      await tx.productVariant.update({
-        where: { id: item.variantId },
-        data: { reservedStock: { increment: item.quantity } },
-      });
+      const affected = await tx.$executeRaw`
+        UPDATE "ProductVariant"
+        SET "reservedStock" = "reservedStock" + ${item.quantity}
+        WHERE "id" = ${item.variantId}
+          AND ("stock" - "reservedStock") >= ${item.quantity}
+      `;
+      if (affected !== 1) {
+        throw new Error(
+          `${item.product.name} does not have enough available stock.`,
+        );
+      }
+    }
+  }
+
+  if (options.couponId && options.couponCode && totals.discount > 0) {
+    const couponUpdated = await tx.$executeRaw`
+      UPDATE "Coupon"
+      SET "usageCount" = "usageCount" + 1
+      WHERE "id" = ${options.couponId}
+        AND "isActive" = true
+        AND ("usageLimit" IS NULL OR "usageCount" < "usageLimit")
+    `;
+    if (couponUpdated !== 1) {
+      throw new Error("This promo code has reached its usage limit");
     }
   }
 
@@ -176,7 +225,42 @@ export async function createShopOrder(
         }),
       },
     },
+    include: { items: { select: { id: true, productId: true, variantId: true } } },
   });
+
+  // Preserve custom engraving/initials/birthstone specs onto OrderItemCustomization if migration is applied
+  const cartItemIds = options.items.map((item) => item.id).filter(Boolean);
+  if (cartItemIds.length > 0) {
+    const hasCustomTables = await tx.$queryRaw<Array<{ exists: boolean }>>`
+      SELECT (
+        to_regclass('public."CartItemCustomization"') IS NOT NULL
+        AND to_regclass('public."OrderItemCustomization"') IS NOT NULL
+      ) AS "exists"
+    `;
+    if (hasCustomTables[0]?.exists) {
+      const cartCustoms = await tx.cartItemCustomization.findMany({
+        where: { cartItemId: { in: cartItemIds } },
+        include: { cartItem: { select: { productId: true, variantId: true } } },
+      });
+      for (const cc of cartCustoms) {
+        const targetOrderItem = order.items.find(
+          (oi) =>
+            oi.productId === cc.cartItem.productId &&
+            oi.variantId === cc.cartItem.variantId,
+        );
+        if (targetOrderItem) {
+          await tx.orderItemCustomization.create({
+            data: {
+              orderItemId: targetOrderItem.id,
+              specSummary: cc.specSummary,
+              extraPrice: cc.extraPrice,
+              customData: cc.customData ?? {},
+            },
+          });
+        }
+      }
+    }
+  }
 
   if (options.couponId && options.couponCode && totals.discount > 0) {
     await tx.couponUsage.create({
@@ -186,28 +270,29 @@ export async function createShopOrder(
         orderId: order.id,
       },
     });
-    await tx.coupon.update({
-      where: { id: options.couponId },
-      data: { usageCount: { increment: 1 } },
-    });
   }
 
-  await tx.cartItem.deleteMany({
-    where: {
-      id: { in: options.items.map((item) => item.id) },
-    },
-  });
+  if (cartItemIds.length > 0) {
+    await tx.cartItem.deleteMany({
+      where: {
+        id: { in: cartItemIds },
+      },
+    });
+  }
 
   // Clear coupon only when the cart has no remaining checkout lines
-  const remaining = await tx.cartItem.count({
-    where: { cartId: options.cartId, savedForLater: false },
-  });
-  if (remaining === 0) {
-    await tx.cart.update({
-      where: { id: options.cartId },
-      data: { couponCode: null },
+  if (options.cartId) {
+    const remaining = await tx.cartItem.count({
+      where: { cartId: options.cartId, savedForLater: false },
     });
+    if (remaining === 0) {
+      await tx.cart.updateMany({
+        where: { id: options.cartId },
+        data: { couponCode: null },
+      });
+    }
   }
+
   await tx.orderStatusHistory.create({
     data: {
       orderId: order.id,

@@ -5,12 +5,16 @@ import Link from "next/link";
 import type { Address } from "@prisma/client";
 import {
   ArrowLeft,
+  Award,
   Bell,
+  BellRing,
   ChevronRight,
+  Gem,
   Heart,
   Lock,
   MapPin,
   Package,
+  Shield,
   Star,
   UserRound,
 } from "lucide-react";
@@ -18,10 +22,12 @@ import { AccountAddressBook } from "@/components/account/account-address-book";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { NotificationPreferencesForm } from "@/components/account/notification-preferences-form";
+import { PrivacyDeletionPanel } from "@/components/account/privacy-deletion-panel";
 import type { NotificationPreferenceValues } from "@/actions/account/notification-preferences";
+import type { DeletionRequestState } from "@/actions/account/request-deletion";
 import { ROUTES } from "@/lib/constants";
 
-type PanelId = "profile" | "password" | "addresses" | "notifications";
+type PanelId = "profile" | "password" | "addresses" | "notifications" | "privacy";
 
 type AccountSettingsShellProps = {
   userName: string;
@@ -33,6 +39,7 @@ type AccountSettingsShellProps = {
   hasExistingPassword: boolean;
   addresses: Address[];
   notificationPreferences: NotificationPreferenceValues;
+  deletionRequest: DeletionRequestState;
 };
 
 const PANELS: {
@@ -65,6 +72,12 @@ const PANELS: {
     description: "Email alerts for orders and offers",
     icon: Bell,
   },
+  {
+    id: "privacy",
+    label: "Privacy & Account Deletion",
+    description: "Manage personal data and deletion requests",
+    icon: Shield,
+  },
 ];
 
 const EXTERNAL_LINKS = [
@@ -79,6 +92,30 @@ const EXTERNAL_LINKS = [
     label: "Wishlist",
     description: "Saved jewellery",
     icon: Heart,
+  },
+  {
+    href: "/account/rewards",
+    label: "Vidyora Rewards & Referrals",
+    description: "Points ledger, tier status & referral code",
+    icon: Award,
+  },
+  {
+    href: "/account/alerts",
+    label: "Price & Restock Alerts",
+    description: "Manage watched jewellery alerts",
+    icon: BellRing,
+  },
+  {
+    href: "/account/jewellery-box",
+    label: "Digital Jewellery Box",
+    description: "Purchased vault, care guides & invoices",
+    icon: Gem,
+  },
+  {
+    href: "/account/notifications",
+    label: "Notification Inbox",
+    description: "In-app order and alert history",
+    icon: Bell,
   },
   {
     href: "/account/reviews",
@@ -98,6 +135,7 @@ export function AccountSettingsShell({
   hasExistingPassword,
   addresses,
   notificationPreferences,
+  deletionRequest,
 }: AccountSettingsShellProps) {
   const [activePanel, setActivePanel] = useState<PanelId | null>(null);
   const [addressNested, setAddressNested] = useState(false);
@@ -161,6 +199,9 @@ export function AccountSettingsShell({
                 <NotificationPreferencesForm
                   initial={notificationPreferences}
                 />
+              ) : null}
+              {activePanel === "privacy" ? (
+                <PrivacyDeletionPanel initialRequest={deletionRequest} />
               ) : null}
             </div>
           </>

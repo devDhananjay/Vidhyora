@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DEFAULT_HOMEPAGE_CONFIG } from "@/lib/content/homepage-defaults";
@@ -27,7 +27,18 @@ export function ChooseYourLook({
   title = DEFAULT_HOMEPAGE_CONFIG.chooseYourLook.title,
   looks = DEFAULT_HOMEPAGE_CONFIG.chooseYourLook.looks,
 }: ChooseYourLookProps) {
-  const [active, setActive] = useState(Math.min(3, Math.max(0, looks.length - 1)));
+  const [active, setActive] = useState(
+    Math.min(3, Math.max(0, looks.length - 1)),
+  );
+  const [compactViewport, setCompactViewport] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const update = () => setCompactViewport(window.innerWidth < 768);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   function go(delta: number) {
     setActive((current) => wrapIndex(current + delta, looks.length));
@@ -42,15 +53,31 @@ export function ChooseYourLook({
           {title}
         </h2>
 
-        <div className="relative mt-8 md:mt-12">
+        <div
+          className="relative mt-8 md:mt-12"
+          onTouchStart={(event) => {
+            touchStartX.current = event.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(event) => {
+            if (touchStartX.current == null) return;
+            const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+            const delta = endX - touchStartX.current;
+            touchStartX.current = null;
+            if (Math.abs(delta) > 40) {
+              go(delta < 0 ? 1 : -1);
+            }
+          }}
+        >
           <div className="relative mx-auto flex h-[340px] items-end justify-center md:h-[420px]">
             {looks.map((look, index) => {
               const offset = offsetFromCenter(index, active, looks.length);
               const abs = Math.abs(offset);
-              if (abs > 2) return null;
+              if (abs > (compactViewport ? 1 : 2)) return null;
 
               const scale = abs === 0 ? 1 : abs === 1 ? 0.82 : 0.68;
-              const translateX = offset * (abs === 0 ? 0 : abs === 1 ? 168 : 290);
+              const step1 = compactViewport ? 112 : 168;
+              const step2 = compactViewport ? 190 : 290;
+              const translateX = offset * (abs === 0 ? 0 : abs === 1 ? step1 : step2);
               const zIndex = 30 - abs * 10;
               const opacity = abs === 0 ? 1 : abs === 1 ? 0.92 : 0.78;
 
@@ -58,6 +85,7 @@ export function ChooseYourLook({
                 <Link
                   key={look.id}
                   href={look.href}
+                  tabIndex={offset === 0 ? undefined : -1}
                   onClick={(event) => {
                     if (offset !== 0) {
                       event.preventDefault();

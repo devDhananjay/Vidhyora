@@ -8,9 +8,16 @@ import type { ReviewWithUser, ReviewFilters } from "@/types/review";
 type ReviewsListProps = {
   initialReviews: ReviewWithUser[];
   productId: string;
+  canReply?: boolean;
+  isSignedIn?: boolean;
 };
 
-export function ReviewsList({ initialReviews, productId }: ReviewsListProps) {
+export function ReviewsList({
+  initialReviews,
+  productId,
+  canReply = false,
+  isSignedIn = false,
+}: ReviewsListProps) {
   const [reviews, setReviews] = useState(initialReviews);
   const [filters, setFilters] = useState<ReviewFilters>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -74,6 +81,8 @@ export function ReviewsList({ initialReviews, productId }: ReviewsListProps) {
               key={review.id}
               review={review}
               isVerified={!!review.orderItemId}
+              canReply={canReply}
+              isSignedIn={isSignedIn}
             />
           ))}
         </div>

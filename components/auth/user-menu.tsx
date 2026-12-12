@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Package, Settings, Heart } from "lucide-react";
+import { User, LogOut, Package, Settings, Heart, Award, Gem, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -160,6 +160,27 @@ export function UserMenu({ user }: UserMenuProps) {
           <Link href="/wishlist">
             <Heart className="mr-2 size-4" />
             Wishlist
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link href="/account/rewards">
+            <Award className="mr-2 size-4" />
+            Vidyora Rewards
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link href="/account/jewellery-box">
+            <Gem className="mr-2 size-4" />
+            Jewellery Box
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link href="/bridal-studio">
+            <Crown className="mr-2 size-4" />
+            Bridal Studio
           </Link>
         </DropdownMenuItem>
 

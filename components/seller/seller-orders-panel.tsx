@@ -14,6 +14,7 @@ import { PaymentStatusBadge } from "@/components/orders/payment-status-badge";
 import { formatCurrency } from "@/lib/utils";
 import { formatVariantAttributes } from "@/lib/products/product-card-data";
 import { getOrderStatusLabel, getNextFulfillmentStep } from "@/lib/orders/order-utils";
+import type { OrderStatus } from "@prisma/client";
 import { bulkAdvanceFulfillment } from "@/actions/seller/bulk-fulfillment";
 import { appAlert } from "@/components/shared/app-dialog";
 import { Package, Printer } from "lucide-react";
@@ -100,7 +101,7 @@ export function SellerOrdersPanel({
     startTransition(async () => {
       const result = await bulkAdvanceFulfillment(
         selectedIds,
-        commonNext.status as any,
+        commonNext.status as OrderStatus,
       );
       if (result.success) {
         setSelected({});

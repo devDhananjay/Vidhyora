@@ -123,7 +123,7 @@ export async function mergeGuestWishlistIntoUser(userId: string): Promise<void> 
     return;
   }
 
-  let userWishlist = await prisma.wishlist.findUnique({
+  const userWishlist = await prisma.wishlist.findUnique({
     where: { userId },
   });
 

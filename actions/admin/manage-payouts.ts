@@ -146,6 +146,21 @@ export async function settleSellerPayout(
 ): Promise<ActionResult<{ payoutId: string }>> {
   try {
     await requireAdmin();
+
+    const seller = await prisma.sellerProfile.findUnique({
+      where: { sellerId },
+      select: { verificationStatus: true },
+    });
+    if (!seller) {
+      return { success: false, error: "Seller profile not found" };
+    }
+    if (seller.verificationStatus !== "APPROVED") {
+      return {
+        success: false,
+        error: "Cannot settle payouts for an unapproved or suspended seller",
+      };
+    }
+
     await syncUnrecordedEarnings();
 
     const note =
@@ -153,22 +168,26 @@ export async function settleSellerPayout(
     const utr =
       typeof options === "string" ? undefined : options?.utr?.trim() || undefined;
 
-    const available = await prisma.sellerEarning.findMany({
-      where: { sellerId, status: "AVAILABLE" },
-    });
-
-    if (available.length === 0) {
-      return { success: false, error: "No available earnings to settle" };
-    }
-
-    const gross = available.reduce((sum, row) => sum + Number(row.grossAmount), 0);
-    const commission = available.reduce(
-      (sum, row) => sum + Number(row.commissionAmount),
-      0,
-    );
-    const amount = available.reduce((sum, row) => sum + Number(row.netAmount), 0);
-
     const payout = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT pg_advisory_xact_lock(77331109, hashtext(${sellerId}))
+      `;
+
+      const available = await tx.sellerEarning.findMany({
+        where: { sellerId, status: "AVAILABLE" },
+      });
+
+      if (available.length === 0) {
+        return null;
+      }
+
+      const gross = available.reduce((sum, row) => sum + Number(row.grossAmount), 0);
+      const commission = available.reduce(
+        (sum, row) => sum + Number(row.commissionAmount),
+        0,
+      );
+      const amount = available.reduce((sum, row) => sum + Number(row.netAmount), 0);
+
       const created = await tx.sellerPayout.create({
         data: {
           sellerId,
@@ -182,16 +201,27 @@ export async function settleSellerPayout(
         },
       });
 
-      await tx.sellerEarning.updateMany({
-        where: { id: { in: available.map((row) => row.id) } },
+      const updated = await tx.sellerEarning.updateMany({
+        where: {
+          id: { in: available.map((row) => row.id) },
+          status: "AVAILABLE",
+        },
         data: {
           status: "INCLUDED",
           payoutId: created.id,
         },
       });
 
+      if (updated.count !== available.length) {
+        throw new Error("Concurrent payout settlement detected");
+      }
+
       return created;
     });
+
+    if (!payout) {
+      return { success: false, error: "No available earnings to settle" };
+    }
 
     revalidatePath("/admin/payouts");
     revalidatePath("/admin");

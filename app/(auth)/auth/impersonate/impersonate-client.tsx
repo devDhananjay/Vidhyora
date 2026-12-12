@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
@@ -55,12 +56,12 @@ export function ImpersonateClient() {
           <>
             <h1 className="font-serif text-2xl text-[#8b2e2e]">Login failed</h1>
             <p className="mt-3 text-sm text-muted-foreground">{error}</p>
-            <a
+            <Link
               href="/admin/users"
               className="mt-6 inline-flex rounded-full border border-[#8b2e2e]/30 px-4 py-2 text-sm text-[#8b2e2e]"
             >
               Back to admin
-            </a>
+            </Link>
           </>
         ) : (
           <>

@@ -52,28 +52,28 @@ class ErrorBoundary extends Component<
 // Lazy load 3D components for performance
 const ThreeARCanvas = dynamic(
   () => import("@/components/ar/ThreeARCanvas").then((mod) => mod.ThreeARCanvas),
-  { ssr: false }
-) as any;
+  { ssr: false },
+);
 const Ring3DModel = dynamic(
   () => import("@/components/ar/Ring3DModel").then((mod) => mod.Ring3DModel),
-  { ssr: false }
-) as any;
+  { ssr: false },
+);
 const Bangle3DModel = dynamic(
   () => import("@/components/ar/Bangle3DModel").then((mod) => mod.Bangle3DModel),
-  { ssr: false }
-) as any;
+  { ssr: false },
+);
 const NosePin3DModel = dynamic(
   () => import("@/components/ar/NosePin3DModel").then((mod) => mod.NosePin3DModel),
-  { ssr: false }
-) as any;
+  { ssr: false },
+);
 const Earring3DModel = dynamic(
   () => import("@/components/ar/Earring3DModel").then((mod) => mod.Earring3DModel),
-  { ssr: false }
-) as any;
+  { ssr: false },
+);
 const Necklace3DModel = dynamic(
   () => import("@/components/ar/Necklace3DModel").then((mod) => mod.Necklace3DModel),
-  { ssr: false }
-) as any;
+  { ssr: false },
+);
 
 type JewelleryKind =
   | "ring"
@@ -732,8 +732,12 @@ export function LiveTryOnDialog({
   const [use3D, setUse3D] = useState(false);
   const [webGLSupported, setWebGLSupported] = useState(false);
   const [model3DFailed, setModel3DFailed] = useState(false);
-  const [handLandmarksFor3D, setHandLandmarksFor3D] = useState<any>(null);
-  const [faceLandmarksFor3D, setFaceLandmarksFor3D] = useState<any>(null);
+  const [handLandmarksFor3D, setHandLandmarksFor3D] = useState<
+    import("@mediapipe/tasks-vision").HandLandmarkerResult | null
+  >(null);
+  const [faceLandmarksFor3D, setFaceLandmarksFor3D] = useState<
+    import("@mediapipe/tasks-vision").FaceLandmarkerResult | null
+  >(null);
 
   const dragRef = useRef<{
     pointerId: number;

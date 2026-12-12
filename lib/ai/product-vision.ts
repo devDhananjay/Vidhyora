@@ -221,7 +221,7 @@ function resolveCategoryId(
 
   const byType = findCategoryByTypeKeywords(haystack, categories);
 
-  let categoryId =
+  const categoryId =
     typeof obj.categoryId === "string" ? obj.categoryId.trim() : null;
   if (categoryId && categoryIds.has(categoryId)) {
     const chosen = categories.find((c) => c.id === categoryId)!;

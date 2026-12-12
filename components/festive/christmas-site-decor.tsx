@@ -36,17 +36,25 @@ const LIGHT_COLORS = ["#c5a46e", "#8b2e2e", "#d4af37", "#a34444", "#ead9c4", "#f
 /** Even spacing along the continuous scalloped cord (viewBox 0–1200). */
 const LIGHT_XS = [40, 115, 190, 265, 340, 415, 490, 565, 640, 715, 790, 865, 940, 1015, 1090, 1165];
 
-/** Cord baseline / dip — keep peaks below sticky header so the wire never looks broken. */
-const CORD_Y = 22;
-const CORD_DIP = 26;
+/** Cord baseline / amplitude — peaks stay below sticky header. */
+const CORD_Y = 24;
+const CORD_AMP = 14;
+const CORD_PERIOD = 150;
 
-/** Cord y at x — matches the SVG scallop: period 150. */
+/** Smooth hanging wave — one continuous curve (no sharp Q joins that look broken). */
 function cordYAt(x: number) {
-  const period = 150;
-  const local = ((x % period) + period) % period;
-  const t = local / period;
-  return CORD_Y + CORD_DIP * 4 * t * (1 - t);
+  return CORD_Y + CORD_AMP * (1 - Math.cos((x / CORD_PERIOD) * Math.PI * 2)) / 2;
 }
+
+function buildCordPath(width = 1200, step = 3) {
+  let d = `M0 ${cordYAt(0).toFixed(2)}`;
+  for (let x = step; x <= width; x += step) {
+    d += ` L${x} ${cordYAt(x).toFixed(2)}`;
+  }
+  return d;
+}
+
+const CORD_PATH = buildCordPath();
 
 function onMqChange(mq: MediaQueryList, handler: () => void) {
   if (typeof mq.addEventListener === "function") {
@@ -255,26 +263,26 @@ export function ChristmasSiteDecor() {
           viewBox="0 0 1200 110"
           preserveAspectRatio="none"
         >
-          {/* Continuous downward scallops; baseline kept low so peaks clear the header */}
+          {/* Dense polyline sine — one unbroken cord across the full width */}
           <path
-            d="M0 22 Q75 48 150 22 Q225 48 300 22 Q375 48 450 22 Q525 48 600 22 Q675 48 750 22 Q825 48 900 22 Q975 48 1050 22 Q1125 48 1200 22"
+            d={CORD_PATH}
             fill="none"
-            stroke="rgba(139,46,46,0.75)"
-            strokeWidth="2.5"
+            stroke="rgba(139,46,46,0.8)"
+            strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M0 22 Q75 48 150 22 Q225 48 300 22 Q375 48 450 22 Q525 48 600 22 Q675 48 750 22 Q825 48 900 22 Q975 48 1050 22 Q1125 48 1200 22"
+            d={CORD_PATH}
             fill="none"
-            stroke="rgba(197,164,110,0.5)"
-            strokeWidth="1.1"
+            stroke="rgba(197,164,110,0.45)"
+            strokeWidth="1"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           {LIGHT_XS.map((x, i) => {
             const yWave = cordYAt(x);
-            const hang = i % 2 === 0 ? 20 : 28;
+            const hang = i % 2 === 0 ? 18 : 26;
             return (
               <g key={x}>
                 <line
@@ -282,9 +290,8 @@ export function ChristmasSiteDecor() {
                   y1={yWave}
                   x2={x}
                   y2={yWave + hang}
-                  stroke="rgba(139,46,46,0.65)"
-                  strokeWidth="1.6"
-                  vectorEffect="non-scaling-stroke"
+                  stroke="rgba(139,46,46,0.7)"
+                  strokeWidth="1.5"
                 />
                 <circle
                   className={animate ? "vy-xmas-glow" : undefined}

@@ -242,14 +242,14 @@ export function ChristmasSiteDecor() {
       {/* Cord + baubles hang just under sticky header (measured), not buried under z-50 chrome */}
       <div
         className={cn(
-          "pointer-events-none absolute left-0 right-0 overflow-hidden transition-[opacity] duration-300 md:overflow-visible",
+          "pointer-events-none absolute left-0 right-0 overflow-visible transition-[opacity] duration-300",
           jhalarTop == null && "opacity-0",
         )}
         style={{ top: jhalarTop ?? 0 }}
         data-vy-festive="christmas-jhalar"
       >
         <svg
-          className="h-5 w-full opacity-60 drop-shadow-sm md:h-[5.5rem] md:opacity-100"
+          className="h-5 w-full opacity-75 drop-shadow-sm md:h-[5.75rem] md:opacity-100"
           viewBox="0 0 1200 110"
           preserveAspectRatio="none"
         >
@@ -257,22 +257,22 @@ export function ChristmasSiteDecor() {
           <path
             d={CORD_PATH}
             fill="none"
-            stroke="rgba(139,46,46,0.8)"
-            strokeWidth="2.4"
+            stroke="rgba(139,46,46,0.88)"
+            strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d={CORD_PATH}
             fill="none"
-            stroke="rgba(197,164,110,0.45)"
-            strokeWidth="1"
+            stroke="rgba(197,164,110,0.55)"
+            strokeWidth="1.35"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           {LIGHT_XS.map((x, i) => {
             const yWave = cordYAt(x);
-            const hang = i % 2 === 0 ? 18 : 26;
+            const hang = i % 2 === 0 ? 22 : 32;
             return (
               <g key={x}>
                 <line
@@ -280,34 +280,35 @@ export function ChristmasSiteDecor() {
                   y1={yWave}
                   x2={x}
                   y2={yWave + hang}
-                  stroke="rgba(139,46,46,0.7)"
-                  strokeWidth="1.5"
+                  stroke="rgba(139,46,46,0.75)"
+                  strokeWidth="2"
                 />
                 <circle
                   className={animate ? "vy-xmas-glow" : undefined}
                   style={{ animationDelay: `${(i % 6) * 0.28}s` }}
                   cx={x}
-                  cy={yWave + hang + 7}
-                  r="6.5"
+                  cy={yWave + hang + 9}
+                  r="9.5"
                   fill={LIGHT_COLORS[i % LIGHT_COLORS.length]}
                 />
                 <circle
-                  cx={x - 2}
-                  cy={yWave + hang + 4.5}
-                  r="2"
+                  cx={x - 2.5}
+                  cy={yWave + hang + 6}
+                  r="2.8"
                   fill="white"
-                  opacity="0.45"
+                  opacity="0.5"
                 />
               </g>
             );
           })}
         </svg>
 
-        {BAUBLES.map((b, i) => (
+        {BAUBLES.map((b) => (
           <div
-            key={i}
+            key={b.left}
             className={cn(
-              "absolute top-8 hidden md:block",
+              // Fewer / smaller baubles on phone so the cord reads clearly without clutter.
+              "absolute top-9 hidden md:block",
               animate && "vy-xmas-swing",
             )}
             style={{
@@ -324,33 +325,30 @@ export function ChristmasSiteDecor() {
       </div>
 
       {showHomeExtras ? (
-        <>
-          <div
-            className={cn(
-              "absolute right-[4%] bottom-[14%] hidden md:block",
-              animate && "vy-xmas-santa-bob",
-            )}
-          >
-            <div
-              className={cn(
-                "rounded-full bg-[#8b2e2e]/10 p-1 ring-2 ring-[#c5a46e]/50",
-                animate && "vy-xmas-santa-turn",
-              )}
-            >
-              <PremiumSanta className="h-28 w-28 drop-shadow-[0_8px_20px_rgba(59,15,20,0.35)] sm:h-36 sm:w-36 md:h-44 md:w-44" />
-            </div>
-          </div>
-          <div
-            className={cn(
-              "absolute bottom-[18%] left-[2%] hidden md:block",
-              animate && "vy-xmas-float-slow",
-            )}
-          >
-            <GiftOrnament className="h-14 w-14 drop-shadow-lg lg:h-16 lg:w-16" />
-          </div>
-        </>
+        <div
+          className={cn(
+            "absolute bottom-[18%] left-[2%] hidden md:block",
+            animate && "vy-xmas-float-slow",
+          )}
+        >
+          <GiftOrnament className="h-14 w-14 drop-shadow-lg lg:h-16 lg:w-16" />
+        </div>
       ) : null}
     </div>
+  );
+}
+
+export function ChristmasSantaLauncher({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Ask Santa for jewellery help"
+      data-vy-festive="christmas-santa-help"
+      onClick={onOpen}
+      className="pointer-events-auto flex size-11 items-center justify-center rounded-full border border-[#c5a46e]/60 bg-[#fff6ec] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a46e] md:size-16"
+    >
+      <PremiumSanta className="size-9 md:size-13" />
+    </button>
   );
 }
 

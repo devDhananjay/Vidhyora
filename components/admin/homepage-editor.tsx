@@ -1562,7 +1562,7 @@ function HeroForm({ data, setData }: FormProps) {
               />
               <MediaUrlField
                 className="sm:col-span-2"
-                label="Media (image or video)"
+                label="Desktop media (image or video)"
                 fit="hero"
                 value={slide.image}
                 onChange={(image) =>
@@ -1572,6 +1572,96 @@ function HeroForm({ data, setData }: FormProps) {
                       ...prev.hero,
                       slides: prev.hero.slides.map((s, i) =>
                         i === index ? { ...s, image } : s,
+                      ),
+                    },
+                  }))
+                }
+              />
+              <MediaUrlField
+                className="sm:col-span-2"
+                label="Mobile media (optional 4:5 art)"
+                fit="heroMobile"
+                value={slide.imageMobile ?? ""}
+                onChange={(imageMobile) =>
+                  setData((prev) => ({
+                    ...prev,
+                    hero: {
+                      ...prev.hero,
+                      slides: prev.hero.slides.map((s, i) =>
+                        i === index
+                          ? {
+                              ...s,
+                              imageMobile: imageMobile.trim()
+                                ? imageMobile
+                                : null,
+                            }
+                          : s,
+                      ),
+                    },
+                  }))
+                }
+              />
+              <MediaUrlField
+                className="sm:col-span-2"
+                label="Video poster / fallback still (optional)"
+                fit="hero"
+                value={slide.poster ?? ""}
+                onChange={(poster) =>
+                  setData((prev) => ({
+                    ...prev,
+                    hero: {
+                      ...prev.hero,
+                      slides: prev.hero.slides.map((s, i) =>
+                        i === index
+                          ? {
+                              ...s,
+                              poster: poster.trim() ? poster : null,
+                            }
+                          : s,
+                      ),
+                    },
+                  }))
+                }
+              />
+              <Field
+                label="Mobile focal point (object-position)"
+                value={slide.objectPositionMobile ?? ""}
+                onChange={(objectPositionMobile) =>
+                  setData((prev) => ({
+                    ...prev,
+                    hero: {
+                      ...prev.hero,
+                      slides: prev.hero.slides.map((s, i) =>
+                        i === index
+                          ? {
+                              ...s,
+                              objectPositionMobile: objectPositionMobile.trim()
+                                ? objectPositionMobile
+                                : null,
+                            }
+                          : s,
+                      ),
+                    },
+                  }))
+                }
+              />
+              <Field
+                label="Desktop focal point (object-position)"
+                value={slide.objectPosition ?? ""}
+                onChange={(objectPosition) =>
+                  setData((prev) => ({
+                    ...prev,
+                    hero: {
+                      ...prev.hero,
+                      slides: prev.hero.slides.map((s, i) =>
+                        i === index
+                          ? {
+                              ...s,
+                              objectPosition: objectPosition.trim()
+                                ? objectPosition
+                                : null,
+                            }
+                          : s,
                       ),
                     },
                   }))

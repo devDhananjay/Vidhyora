@@ -23,13 +23,26 @@ export const homepageTrendingItemSchema = z.object({
 
 export const homepageHeroSlideSchema = z.object({
   id: z.string().min(1),
+  /** Primary / desktop media (image or video). */
   image: z.string().min(1),
+  /**
+   * Optional mobile art-direction asset (image or video).
+   * Prefer 1080×1350 (4:5) stills or a mobile-framed video.
+   * When omitted, desktop media is used with mobile object-position.
+   */
+  imageMobile: z.string().optional().nullable(),
+  /** Poster / fallback still for hero videos (LCP + autoplay failure). */
+  poster: z.string().optional().nullable(),
   alt: z.string().min(1),
   /**
    * overlay = classic text + CTA panel.
    * mediaOnly = full-bleed image/video with no copy or buttons.
    */
   layout: z.enum(["overlay", "mediaOnly"]).optional().default("overlay"),
+  /** CSS object-position for md+ (e.g. "center", "left center", "50% 30%"). */
+  objectPosition: z.string().optional().nullable(),
+  /** CSS object-position below md. */
+  objectPositionMobile: z.string().optional().nullable(),
   panelColor: z.string().min(1),
   panelClassName: z.string().min(1),
   contentAlign: z.enum(["right", "right-soft"]),

@@ -1,161 +1,121 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type WorldBannerVideoProps = {
   src: string;
+  poster?: string | null;
   className?: string;
-  /** When false, video pauses (e.g. inactive hero slide). Default true — always autoplay. */
+  style?: CSSProperties;
   active?: boolean;
-  /** Loop playback. Hero carousel should pass false so `onEnded` can advance slides. */
+  autoPlay?: boolean;
   loop?: boolean;
-  /** Fires when the video finishes (only when loop is false). */
   onEnded?: () => void;
+  priority?: boolean;
+  intrinsicMobile?: boolean;
 };
 
-/**
- * Safari-safe banner autoplay:
- * - mute BEFORE assigning src (critical for Safari)
- * - do not pause when off-screen (Safari often refuses to resume)
- * - show tap-to-play if Low Power Mode blocks autoplay
- */
 export function WorldBannerVideo({
   src,
+  poster,
   className,
+  style,
   active = true,
+  autoPlay = true,
   loop = true,
   onEnded,
+  priority = false,
+  intrinsicMobile = false,
 }: WorldBannerVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [needsTap, setNeedsTap] = useState(false);
-  const onEndedRef = useRef(onEnded);
-  onEndedRef.current = onEnded;
+  const [failed, setFailed] = useState(false);
+  const [intrinsicRatio, setIntrinsicRatio] = useState<string>();
+  const [playing, setPlaying] = useState(false);
 
   const tryPlay = useCallback(async () => {
-    const el = ref.current;
-    if (!el || !active) return false;
-
-    el.defaultMuted = true;
-    el.muted = true;
-    el.volume = 0;
-    el.playsInline = true;
-
+    const video = ref.current;
+    if (!video || !active) return;
+    video.defaultMuted = true;
+    video.muted = true;
     try {
-      await el.play();
+      await video.play();
       setNeedsTap(false);
-      return true;
     } catch {
       setNeedsTap(true);
-      return false;
     }
   }, [active]);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    let cancelled = false;
-
-    // Safari: attributes + properties before src
-    el.defaultMuted = true;
-    el.muted = true;
-    el.volume = 0;
-    el.playsInline = true;
-    el.loop = loop;
-    el.setAttribute("muted", "");
-    el.setAttribute("playsinline", "");
-    el.setAttribute("webkit-playsinline", "true");
-    el.setAttribute("x-webkit-airplay", "deny");
-    if (loop) el.setAttribute("loop", "");
-    else el.removeAttribute("loop");
-
-    if (!active) {
-      el.pause();
-      setNeedsTap(false);
+    const video = ref.current;
+    if (!video) return;
+    setFailed(false);
+    setIntrinsicRatio(
+      video.videoWidth && video.videoHeight ? `${video.videoWidth} / ${video.videoHeight}` : undefined,
+    );
+    setNeedsTap(false);
+    setPlaying(false);
+    if (!active || !autoPlay) {
+      video.pause();
       return;
     }
 
-    // Assign src after mute, then load from start
-    if (el.getAttribute("src") !== src) {
-      el.setAttribute("src", src);
-    }
-    try {
-      el.currentTime = 0;
-    } catch {
-      // ignore seek errors before metadata
-    }
-    el.load();
-
-    const kick = () => {
-      if (!cancelled) void tryPlay();
-    };
-
-    const handleEnded = () => {
-      if (!cancelled) onEndedRef.current?.();
-    };
-
-    el.addEventListener("loadeddata", kick);
-    el.addEventListener("canplay", kick);
-    el.addEventListener("canplaythrough", kick);
-    if (!loop) el.addEventListener("ended", handleEnded);
-
-    const t1 = window.setTimeout(kick, 50);
-    const t2 = window.setTimeout(kick, 400);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) kick();
-      },
-      { threshold: 0.2, rootMargin: "80px" },
-    );
-    observer.observe(el);
-
-    const onVis = () => {
-      if (document.visibilityState === "visible") kick();
-    };
-    document.addEventListener("visibilitychange", onVis);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      observer.disconnect();
-      el.removeEventListener("loadeddata", kick);
-      el.removeEventListener("canplay", kick);
-      el.removeEventListener("canplaythrough", kick);
-      el.removeEventListener("ended", handleEnded);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [src, tryPlay, active, loop]);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void tryPlay();
+      else video.pause();
+    }, { threshold: 0.2 });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [active, autoPlay, src, tryPlay]);
 
   return (
-    <>
+    <div className={cn(
+      "overflow-hidden",
+      intrinsicMobile ? "relative w-full md:absolute md:inset-0" : "absolute inset-0",
+    )}>
       <video
         ref={ref}
+        src={active ? src : undefined}
         muted
-        autoPlay
         loop={loop}
         playsInline
-        preload="auto"
-        controls={false}
+        poster={poster || undefined}
+        preload={priority ? "auto" : "metadata"}
         aria-hidden
-        className={cn("pointer-events-none bg-[#faf6f0]", className)}
+        onLoadedMetadata={({ currentTarget: video }) => {
+          if (video.videoWidth && video.videoHeight) {
+            setIntrinsicRatio(`${video.videoWidth} / ${video.videoHeight}`);
+          }
+        }}
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={onEnded}
+        onError={() => setFailed(true)}
+        className={cn(
+          "pointer-events-none bg-[#29201c]",
+          intrinsicMobile
+            ? "relative block h-auto w-full max-md:max-h-[min(74svh,32rem)] max-md:object-contain md:absolute md:inset-0 md:h-full md:w-full md:object-cover"
+            : "absolute inset-0 h-full w-full object-cover",
+          intrinsicMobile && !intrinsicRatio && "max-md:aspect-video",
+          className,
+        )}
+        style={intrinsicMobile && intrinsicRatio ? { ...style, aspectRatio: intrinsicRatio } : style}
       />
 
-      {needsTap ? (
+      {active && !failed && (needsTap || (!autoPlay && !playing)) ? (
         <button
           type="button"
           aria-label="Play video"
           onClick={() => void tryPlay()}
-          className="absolute inset-0 z-20 flex items-center justify-center bg-transparent"
+          className="absolute inset-0 z-20 flex items-center justify-center"
         >
-          <span className="flex size-12 items-center justify-center rounded-full border border-[#ead9c4] bg-white/95 text-[#8b2e2e] shadow-[0_8px_24px_rgba(43,26,22,0.12)] backdrop-blur-sm sm:size-14">
-            <Play className="size-5 fill-current sm:size-6" strokeWidth={1.5} />
+          <span className="flex size-11 items-center justify-center rounded-full border border-[#ead9c4] bg-white/95 text-brand shadow-sm sm:size-12">
+            <Play className="size-5 fill-current" strokeWidth={1.5} />
           </span>
         </button>
       ) : null}
-    </>
+    </div>
   );
 }

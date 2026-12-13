@@ -174,9 +174,11 @@ export function MediaUrlField({
             "relative mt-1 w-full overflow-hidden rounded-lg bg-muted",
             fit === "hero"
               ? "aspect-[10/3] sm:max-w-xl"
-              : fit === "square"
-                ? "aspect-square sm:w-40"
-                : "h-28 sm:w-48",
+              : fit === "heroMobile"
+                ? "aspect-[4/5] sm:w-40"
+                : fit === "square"
+                  ? "aspect-square sm:w-40"
+                  : "h-28 sm:w-48",
             previewClassName,
           )}
         >

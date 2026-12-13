@@ -342,11 +342,11 @@ export default async function HomePage() {
             </div>
           </Link>
           <div className="grid gap-4">
-            <div className="group relative min-h-[240px] overflow-hidden rounded-2xl bg-[#faf6f0]">
+            <div className="group relative aspect-video overflow-hidden rounded-2xl bg-[#29201c] md:aspect-auto md:min-h-[240px]">
               <MediaFill
                 src={world.diamond.videoSrc}
                 alt={world.diamond.title}
-                className="object-cover"
+                className="object-contain md:object-cover"
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
               <Link

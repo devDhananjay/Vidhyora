@@ -25,6 +25,7 @@ import {
   Send,
   X,
 } from "lucide-react";
+import { ChristmasSantaLauncher } from "@/components/festive/christmas-site-decor";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import {
   getSupportChatBootstrap,
@@ -48,6 +49,7 @@ import type {
   SupportChatProductCard,
   SupportChatThreadDto,
 } from "@/lib/support-chat/types";
+import { isChristmasSeason } from "@/lib/season/festive";
 import { cn, formatCurrency } from "@/lib/utils";
 
 const STORAGE_KEY = "vidyora-support-chat-v2";
@@ -263,9 +265,9 @@ export function SupportChatWidget() {
     pathname === "/cart" ||
     pathname === "/checkout" ||
     pathname.startsWith("/checkout/");
-  const launcherHidden = hideOnRoute || festivalOpen;
-
   const isMobile = coarse || narrow;
+  const showSanta = pathname === "/" && isChristmasSeason();
+  const launcherHidden = hideOnRoute || festivalOpen;
   const mobileSheet = open && isMobile;
   useIosKeyboardSheetLock(mobileSheet, sheetRef);
 
@@ -430,6 +432,10 @@ export function SupportChatWidget() {
     />
   );
 
+  const mobileLauncherBottom = pathname.startsWith("/products/")
+    ? "bottom-[calc(env(safe-area-inset-bottom)+4.75rem)]"
+    : "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)]";
+
   return createPortal(
     <>
       {isMobile ? (
@@ -437,8 +443,13 @@ export function SupportChatWidget() {
           <div
             ref={sheetRef}
             className={cn(
-              "pointer-events-auto fixed inset-x-0 top-0 z-[10040] box-border h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-[#faf8f6] print:hidden",
-              open ? "flex" : "hidden",
+              "pointer-events-auto fixed inset-x-0 top-0 z-[10050] box-border flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-[#faf8f6] print:hidden",
+              "origin-bottom will-change-transform",
+              "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "motion-reduce:transition-none",
+              open
+                ? "translate-y-0 opacity-100"
+                : "pointer-events-none translate-y-[108%] opacity-0",
             )}
             aria-hidden={!open}
           >
@@ -449,16 +460,17 @@ export function SupportChatWidget() {
             <div
               className={cn(
                 "pointer-events-none fixed z-[10040] flex flex-col items-end print:hidden",
-                "right-3 bottom-[max(1rem,env(safe-area-inset-bottom))]",
-                pathname.startsWith("/products/") &&
-                  "bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]",
+                "right-3",
+                mobileLauncherBottom,
               )}
             >
               <Launcher
+                // Mobile: avatar only — never show "How can I help you?"
                 bubbleVisible={false}
                 onOpen={openPanel}
                 onDismiss={dismissBubble}
                 compact
+                showSanta={showSanta}
               />
             </div>
           ) : null}
@@ -467,12 +479,21 @@ export function SupportChatWidget() {
         <div
           className={cn(
             "pointer-events-none fixed z-[10040] flex flex-col items-end print:hidden",
-            "right-3 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]",
-            "sm:right-5 sm:bottom-5",
+            "right-3 sm:right-5",
+            "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-5",
           )}
         >
           {open && !launcherHidden ? (
-            <div className="pointer-events-auto mb-2">{panel}</div>
+            <div
+              className={cn(
+                "pointer-events-auto mb-2 origin-bottom",
+                "transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "motion-reduce:transition-none",
+                open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
+              )}
+            >
+              {panel}
+            </div>
           ) : null}
           {!launcherHidden ? (
             <Launcher
@@ -480,6 +501,7 @@ export function SupportChatWidget() {
               onOpen={() => (open ? setOpen(false) : openPanel())}
               onDismiss={dismissBubble}
               open={open}
+              showSanta={showSanta && !open}
             />
           ) : null}
         </div>
@@ -495,12 +517,14 @@ function Launcher({
   onDismiss,
   open = false,
   compact = false,
+  showSanta = false,
 }: {
   bubbleVisible: boolean;
   onOpen: () => void;
   onDismiss: () => void;
   open?: boolean;
   compact?: boolean;
+  showSanta?: boolean;
 }) {
   return (
     <div className="flex items-center gap-2">
@@ -537,26 +561,33 @@ function Launcher({
           </button>
         </div>
       ) : null}
-      <button
-        type="button"
-        aria-label={open ? "Minimize chat" : "Chat with VIDYORA"}
-        onClick={onOpen}
-        className={cn(
-          "pointer-events-auto relative shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#f6ead7] shadow-[0_8px_24px_rgba(43,26,22,0.22)] ring-1 ring-[#8b2e2e]/20 active:scale-[0.98]",
-          compact
-            ? "size-12"
-            : "size-12 transition hover:scale-[1.03] sm:size-[4.2rem] md:size-[4.8rem]",
-        )}
-      >
-        <Image
-          src={CONCIERGE_AVATAR}
-          alt=""
-          fill
-          className="object-cover object-[center_18%]"
-          sizes={compact ? "48px" : "(max-width: 640px) 48px, 77px"}
-          priority={compact}
-        />
-      </button>
+      <div className="relative flex flex-col items-center gap-1.5">
+        {showSanta ? (
+          <div className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2">
+            <ChristmasSantaLauncher onOpen={onOpen} />
+          </div>
+        ) : null}
+        <button
+          type="button"
+          aria-label={open ? "Minimize chat" : "Chat with VIDYORA"}
+          onClick={onOpen}
+          className={cn(
+            "pointer-events-auto relative shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#f6ead7] shadow-[0_8px_24px_rgba(43,26,22,0.22)] ring-1 ring-[#8b2e2e]/20 active:scale-[0.98]",
+            compact
+              ? "size-11"
+              : "size-12 transition hover:scale-[1.03] sm:size-[4.2rem] md:size-[4.8rem]",
+          )}
+        >
+          <Image
+            src={CONCIERGE_AVATAR}
+            alt=""
+            fill
+            className="object-cover object-[center_18%]"
+            sizes={compact ? "44px" : "(max-width: 640px) 48px, 77px"}
+            priority={compact}
+          />
+        </button>
+      </div>
     </div>
   );
 }

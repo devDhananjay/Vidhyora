@@ -69,3 +69,9 @@ Public 390px browser checks passed for home, catalogue, Shop the Look, cart and 
 - Scheduled coupon windows now apply to the public offers list and server-side checkout validation. Campaigns without coupons appear as announcements on the offers page during their active window. Admin entry uses IST.
 - Isolated PostgreSQL verification used mocked Razorpay responses for successful fulfillment, repeated confirmations, released holds, a late refund decision, and cancellation. No gateway payment was made. The scheduled coupon was exercised before, within and after its window.
 - The production dependency lockfile remediation reduces the npm runtime audit from 38 findings to 15. The remaining 14 high and 1 moderate findings require further compatibility review. Separate Razorpay sandbox credentials are not configured on production.
+
+## Mobile media and rewards production release
+
+Build `KbyOM9tXjbjh2Za-E6JQu` deployed mobile banner and video sizing, the Help and Santa launcher stack, rewards redemption, scheduled campaign windows, and compatible dependency updates. The production search routes were verified, and the checkout-hold and image-index jobs responded successfully. Existing production carts and uploads were preserved.
+
+Live browser checks at 320, 390 and 430 pixels verified two banner images, one banner video, a 44-pixel Help launcher and a 6-pixel Santa gap. The signed-in rewards control and summary passed in isolated browser QA. External Razorpay sandbox verification remains pending. The runtime dependency audit returned 0 critical, 14 high and 1 moderate findings.

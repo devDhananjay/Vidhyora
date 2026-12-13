@@ -150,11 +150,35 @@ export function IconDiamond(props: IconProps) {
 export function IconGift(props: IconProps) {
   return (
     <Svg {...props}>
-      <rect x="5" y="10.5" width="14" height="9" rx="0.8" />
-      <path d="M5 14.2h14" />
-      <path d="M12 10.5v9" />
-      <path d="M12 10.5c-1.6-2.6-4.4-2.8-5.2-1.4-.7 1.2.6 2.4 2.6 2.4H12" />
-      <path d="M12 10.5c1.6-2.6 4.4-2.8 5.2-1.4.7 1.2-.6 2.4-2.6 2.4H12" />
+      <rect x="4.5" y="10.2" width="15" height="9.3" rx="1.2" />
+      <path d="M4.5 14h15" />
+      <path d="M12 10.2v9.3" />
+      <path d="M12 10.2c-1.8-2.8-4.8-3-5.6-1.4-.7 1.3.8 2.6 2.8 2.6H12" />
+      <path d="M12 10.2c1.8-2.8 4.8-3 5.6-1.4.7 1.3-.8 2.6-2.8 2.6H12" />
+    </Svg>
+  );
+}
+
+export function IconGiftCard(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3.5" y="6.5" width="17" height="11" rx="1.6" />
+      <path d="M3.5 10.2h17" />
+      <path d="M7.2 14.4h4.2" />
+      <circle cx="16.2" cy="14.2" r="1.35" />
+      <path d="M12 6.5c-1.2-2-3.3-2.1-3.9-1-.5.9.5 1.8 1.9 1.8H12" />
+      <path d="M12 6.5c1.2-2 3.3-2.1 3.9-1 .5.9-.5 1.8-1.9 1.8H12" />
+    </Svg>
+  );
+}
+
+export function IconGiftFinder(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="11" cy="11" r="6.2" />
+      <path d="M15.6 15.6 20 20" />
+      <path d="M11 8.2v5.6" />
+      <path d="M8.4 11h5.2" />
     </Svg>
   );
 }
@@ -171,8 +195,9 @@ export function IconWedding(props: IconProps) {
 export function IconDaily(props: IconProps) {
   return (
     <Svg {...props}>
-      <circle cx="9" cy="12.5" r="4.2" />
-      <circle cx="15" cy="12.5" r="4.2" />
+      <circle cx="12" cy="12" r="3.1" />
+      <path d="M12 4.6v1.7M12 17.7v1.7M4.6 12h1.7M17.7 12h1.7" />
+      <path d="m7 7 1.2 1.2M15.8 15.8 17 17M17 7l-1.2 1.2M7 17l1.2-1.2" />
     </Svg>
   );
 }
@@ -288,6 +313,8 @@ export function jewelleryIconFor(label: string) {
     key.includes("diamond")
   )
     return IconDiamond;
+  if (key.includes("finder") || key.includes("smart gift")) return IconGiftFinder;
+  if (key.includes("gift card") || key.includes("₹") || key.includes("rs")) return IconGiftCard;
   if (key.includes("accessor") || key.includes("gift") || key.includes("gram"))
     return IconGift;
   if (key.includes("gold")) return IconBangles;

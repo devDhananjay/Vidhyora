@@ -111,11 +111,11 @@ export function GiftFinderClient() {
           <div className="space-y-4 lg:col-span-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f6ebe8] px-3 py-1 text-[11px] font-semibold tracking-wider text-[#8b2e2e] uppercase">
               <Gift className="size-3.5" />
-              Smart Gift Finder
+              Match a piece
             </span>
-            <h1 className="font-serif text-3xl text-[#2b1a16]">
+            <h2 className="font-serif text-3xl text-[#2b1a16]">
               Find the Perfect Jewellery Gift
-            </h1>
+            </h2>
             <p className="text-sm text-neutral-600">
               Tell us who you&apos;re celebrating and your budget — we&apos;ll recommend real,
               ready-to-ship Vidyora pieces with optional gift wrapping and custom messages at checkout.

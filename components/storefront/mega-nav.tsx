@@ -14,6 +14,8 @@ import {
   IconEarrings,
   IconGem,
   IconGift,
+  IconGiftCard,
+  IconGiftFinder,
   IconNecklace,
   IconRing,
   IconWedding,
@@ -29,8 +31,17 @@ const NAV_ICONS = {
   gemstone: IconGem,
   wedding: IconWedding,
   gifting: IconGift,
+  "gift-card": IconGiftCard,
+  "gift-finder": IconGiftFinder,
   under50k: IconRing,
 } as const;
+
+const GIFT_CARD_TONES = [
+  "from-[#5c1d24] via-[#8b2e2e] to-[#c4a574]",
+  "from-[#3d1418] via-[#6e2428] to-[#e4c9a5]",
+  "from-[#7a2a32] via-[#b76a4c] to-[#f0d9b8]",
+  "from-[#2a1014] via-[#5c1d24] to-[#d4af37]",
+] as const;
 
 function splitColumns<T>(items: T[], columnCount: number) {
   const perColumn = Math.ceil(items.length / columnCount);
@@ -246,7 +257,7 @@ export function MegaNav({
       )}
       onMouseLeave={scheduleClose}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-7 px-4 py-1">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-5 px-4 py-1 lg:gap-7">
         {menu.map((item) => {
           const Icon =
             NAV_ICONS[item.id as keyof typeof NAV_ICONS] ?? IconNecklace;
@@ -291,11 +302,17 @@ function MobileOptions({
   sidebar: string;
   onNavigate: () => void;
 }) {
+  if (sidebar === "Smart Gift Finder") {
+    return <GiftFinderSpotlight onNavigate={onNavigate} />;
+  }
   const panel = resolvePanel(item, sidebar);
   if (!panel) {
     return (
       <p className="py-4 text-sm text-neutral-500">No options in this section yet.</p>
     );
+  }
+  if (panel.kind === "photo-cards" && panel.items.every((entry) => entry.href === "/gift-cards" || /₹/.test(entry.label))) {
+    return <GiftAmountCards items={panel.items} onNavigate={onNavigate} />;
   }
   if (panel.kind === "metals") {
     return <MetalRow items={panel.items} onNavigate={onNavigate} />;
@@ -367,17 +384,23 @@ function MegaPanel({
 
       <div className="flex min-h-[320px] flex-col justify-between px-6 py-5">
         <div>
-          {!panel ? (
+          {sidebar === "Smart Gift Finder" ? (
+            <GiftFinderSpotlight onNavigate={onNavigate} />
+          ) : !panel ? (
             <p className="text-sm text-neutral-500">No options in this section yet.</p>
           ) : panel.kind === "photo-cards" ? (
-            <PhotoCards items={panel.items} onNavigate={onNavigate} />
+            panel.items.every((entry) => entry.href === "/gift-cards" || /₹/.test(entry.label)) ? (
+              <GiftAmountCards items={panel.items} onNavigate={onNavigate} />
+            ) : (
+              <PhotoCards items={panel.items} onNavigate={onNavigate} />
+            )
           ) : panel.kind === "metals" ? (
             <MetalRow items={panel.items} onNavigate={onNavigate} />
           ) : (
             <LinkGrid items={panel.items} onNavigate={onNavigate} />
           )}
         </div>
-        {item.layout !== "cards" ? (
+        {item.layout !== "cards" && sidebar !== "Smart Gift Finder" ? (
           <Banner item={item} onNavigate={onNavigate} />
         ) : null}
       </div>
@@ -435,6 +458,116 @@ function LinkGrid({
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+function GiftAmountCards({
+  items,
+  onNavigate,
+}: {
+  items: MegaLink[];
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      {items.map((item, index) => (
+        <Link
+          key={item.label}
+          href={item.href}
+          onClick={onNavigate}
+          className="group text-center"
+        >
+          <div
+            className={cn(
+              "relative aspect-[3/4] overflow-hidden rounded-2xl bg-gradient-to-br p-[1px] shadow-[0_10px_24px_rgba(75,22,28,0.16)]",
+              GIFT_CARD_TONES[index % GIFT_CARD_TONES.length],
+            )}
+          >
+            <div className="relative h-full overflow-hidden rounded-[15px] bg-[#4a1520]">
+              <Image
+                src="/brand/gift-bag.png"
+                alt=""
+                fill
+                className="object-cover opacity-35 mix-blend-screen"
+                sizes="160px"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2a1014] via-[#5c1d24]/40 to-transparent" />
+              <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#f0d9b8]/35 to-transparent" />
+              <div className="relative flex h-full flex-col items-center justify-between px-3 py-4 text-white">
+                <p className="text-[9px] font-semibold tracking-[0.22em] text-[#f0d9b8] uppercase">
+                  Vidyora
+                </p>
+                <div className="text-center">
+                  <p className="font-serif text-[28px] leading-none">{item.label}</p>
+                  <p className="mt-2 text-[10px] tracking-[0.16em] text-white/75 uppercase">
+                    Gift Card
+                  </p>
+                </div>
+                <span className="rounded-full border border-white/25 px-3 py-1 text-[10px] text-[#f6ead7]">
+                  Buy now
+                </span>
+              </div>
+            </div>
+          </div>
+          <p className="mt-2 text-[13px] text-neutral-800">{item.label} Gift Card</p>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function GiftFinderSpotlight({ onNavigate }: { onNavigate: () => void }) {
+  const steps = [
+    { title: "Who it's for", detail: "Wife, mum, sister or a friend" },
+    { title: "Occasion", detail: "Birthday, wedding, festive days" },
+    { title: "Budget", detail: "We'll match in-stock jewellery" },
+  ];
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#eadfd3] bg-[#faf7f3]">
+      <div className="grid gap-0 md:grid-cols-[0.9fr_1.1fr]">
+        <div className="relative min-h-[220px] bg-[#f3eee8]">
+          <Image
+            src="/brand/gift-packaging.jpg"
+            alt="Vidyora gift packaging"
+            fill
+            className="object-cover"
+            sizes="320px"
+          />
+        </div>
+        <div className="flex flex-col justify-center px-5 py-5">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8b2e2e] uppercase">
+            Smart Gift Finder
+          </p>
+          <h3 className="mt-1 font-serif text-[26px] leading-tight text-[#2b1a16]">
+            Not sure what to gift?
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+            Answer a few questions and we&apos;ll match real Vidyora pieces — ready to wrap, with a
+            note at checkout.
+          </p>
+          <div className="mt-4 grid gap-2">
+            {steps.map((step, index) => (
+              <div key={step.title} className="flex items-start gap-3">
+                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#8b2e2e] text-[11px] text-white">
+                  {index + 1}
+                </span>
+                <p className="text-sm text-neutral-700">
+                  <span className="font-medium text-[#2b1a16]">{step.title}.</span> {step.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+          <Link
+            href="/gift-finder"
+            onClick={onNavigate}
+            className="mt-5 inline-flex w-fit items-center gap-1 rounded-full bg-[#8b2e2e] px-5 py-2.5 text-[13px] text-white"
+          >
+            Start Gift Finder
+            <ArrowUpRight className="size-3.5" />
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

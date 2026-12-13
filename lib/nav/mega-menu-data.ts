@@ -438,7 +438,7 @@ export const MEGA_MENU: MegaMenuItem[] = [
     label: "Gifting",
     href: shopHref({ occasion: "festive", collection: "Gifting" }),
     layout: "gifts",
-    sidebar: ["Gifts for", "Gift Card", "Price", "Occasion", "Corporate Gifting"],
+    sidebar: ["Gifts for", "Gift Card", "Smart Gift Finder", "Price", "Occasion", "Corporate Gifting"],
     links: [
       link("Her", IMG.earrings, { gender: "women", collection: "Gifts for Her" }),
       link("Him", IMG.model, { item: "bracelets", collection: "Gifts for Him" }),
@@ -453,15 +453,19 @@ export const MEGA_MENU: MegaMenuItem[] = [
     promo: {
       image: IMG.gift,
       title: "Gift card",
-      cta: "Explore Now",
-      href: shopHref({ occasion: "festive", collection: "Gifting" }),
+      cta: "Buy now",
+      href: "/gift-cards",
     },
     panels: {
       "Gift Card": {
         kind: "links",
         items: [
-          link("E-Gift Card", IMG.gift, { collection: "E-Gift Card" }),
-          link("Physical Gift Card", IMG.gift, { collection: "Physical Gift Card" }),
+          { label: "Buy Gift Card", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "₹500", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "₹1,000", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "₹2,000", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "₹5,000", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "Smart Gift Finder", href: "/gift-finder", image: "/brand/gift-packaging.jpg" },
         ],
       },
       Price: PRICE_PANEL,
@@ -472,6 +476,78 @@ export const MEGA_MENU: MegaMenuItem[] = [
           link("Bulk Orders", IMG.gift, { collection: "Corporate Bulk Orders" }),
           link("Employee Rewards", IMG.ring, { collection: "Employee Rewards" }),
           link("Client Gifting", IMG.pendant, { collection: "Client Gifting" }),
+        ],
+      },
+    },
+  },
+  {
+    id: "gift-card",
+    label: "Gift Card",
+    href: "/gift-cards",
+    layout: "gifts",
+    sidebar: ["Amounts", "Smart Gift Finder", "How it works"],
+    links: [
+      { label: "₹500", href: "/gift-cards", image: "/brand/gift-bag.png" },
+      { label: "₹1,000", href: "/gift-cards", image: "/brand/gift-bag.png" },
+      { label: "₹2,000", href: "/gift-cards", image: "/brand/gift-bag.png" },
+      { label: "₹5,000", href: "/gift-cards", image: "/brand/gift-bag.png" },
+    ],
+    banner: {
+      title: "Send a Vidyora Gift Card",
+      subtitle: "Buy online, share a private code, and spend it on VIDYORA Jewellery.",
+      href: "/gift-cards",
+      thumbs: ["/brand/gift-bag.png", "/brand/gift-packaging.jpg", IMG.earrings],
+    },
+    promo: {
+      image: "/brand/gift-packaging.jpg",
+      title: "Digital gift cards from ₹500",
+      cta: "Buy now",
+      href: "/gift-cards",
+    },
+    panels: {
+      "How it works": {
+        kind: "links",
+        items: [
+          { label: "Buy a gift card", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "Claim a code", href: "/gift-cards", image: "/brand/gift-bag.png" },
+          { label: "Smart Gift Finder", href: "/gift-finder", image: "/brand/gift-packaging.jpg" },
+        ],
+      },
+    },
+  },
+  {
+    id: "gift-finder",
+    label: "Gift Finder",
+    href: "/gift-finder",
+    layout: "gifts",
+    sidebar: ["Smart Gift Finder", "For someone"],
+    links: [
+      { label: "For her", href: "/gift-finder", image: IMG.earrings },
+      { label: "For him", href: "/gift-finder", image: IMG.bracelet },
+      { label: "For mum", href: "/gift-finder", image: IMG.pearl },
+      { label: "For a friend", href: "/gift-finder", image: IMG.hoop },
+    ],
+    banner: {
+      title: "Smart Gift Finder",
+      subtitle: "Tell us who and how much — we'll pick jewellery they can wear.",
+      href: "/gift-finder",
+      thumbs: ["/brand/gift-packaging.jpg", "/brand/gift-bag.png", IMG.earrings],
+    },
+    promo: {
+      image: "/brand/gift-packaging.jpg",
+      title: "Personal jewellery gifts, matched in minutes",
+      cta: "Start Finder",
+      href: "/gift-finder",
+    },
+    panels: {
+      "For someone": {
+        kind: "links",
+        items: [
+          { label: "Wife", href: "/gift-finder", image: IMG.earrings },
+          { label: "Mother", href: "/gift-finder", image: IMG.pearl },
+          { label: "Sister", href: "/gift-finder", image: IMG.hoop },
+          { label: "Girlfriend", href: "/gift-finder", image: IMG.pendant },
+          { label: "Friend", href: "/gift-finder", image: IMG.bracelet },
         ],
       },
     },

@@ -11,6 +11,16 @@ cd "$ROOT"
 npx prisma generate
 npm run build
 
+node <<'NODE'
+const routes = require("./.next/server/app-paths-manifest.json");
+const required = ["/api/search/trending/route", "/api/cron/visual-search-index/route", "/api/cron/release-checkout-holds/route"];
+const missing = required.filter((route) => !routes[route]);
+if (missing.length) {
+  console.error("Deployment stopped. The build is missing:", missing.join(", "));
+  process.exit(1);
+}
+NODE
+
 rm -rf .next/standalone/public .next/standalone/.next/static
 cp -R public .next/standalone/public
 mkdir -p .next/standalone/.next

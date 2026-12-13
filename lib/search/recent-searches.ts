@@ -1,15 +1,6 @@
 const RECENT_KEY = "vidyora-recent-searches";
 const MAX_RECENT = 6;
 
-export const TRENDING_SEARCH_CHIPS: Array<{ label: string; q: string }> = [
-  { label: "Earrings under ₹500", q: "Gold finish earrings under 500" },
-  { label: "Anti-tarnish rings", q: "Daily wear anti-tarnish rings" },
-  { label: "Office wear", q: "Office wear jewellery" },
-  { label: "Haldi jewellery", q: "Haldi function jewellery" },
-  { label: "Gifts under ₹999", q: "Gift for wife under 999" },
-  { label: "College wear", q: "Simple jewellery for college girls" },
-];
-
 export function readRecentSearches(): string[] {
   if (typeof window === "undefined") return [];
   try {

@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { ShoppingBag, X } from "lucide-react";
+import { cartLineSubtotal, cartUnitPrices } from "@/lib/cart/line-pricing";
 import { getCart } from "@/actions/cart/get-cart";
 import { openCartDrawer } from "@/lib/cart/open-cart-drawer";
 import { signalNavStart } from "@/lib/nav/signal-nav-start";
@@ -36,13 +37,6 @@ function activeItems(cart: CartWithItems | null) {
   return cart.items.filter((item) => !item.savedForLater);
 }
 
-function cartSubtotal(items: CartItemWithDetails[]) {
-  return items.reduce(
-    (sum, item) => sum + Number(item.variant.price) * item.quantity,
-    0,
-  );
-}
-
 function lineMeta(item: CartItemWithDetails) {
   const attributes = item.variant.attributes as Record<string, string> | null;
   const parts: string[] = [`Qty ${item.quantity}`];
@@ -57,8 +51,7 @@ function lineMeta(item: CartItemWithDetails) {
   return parts.join(" | ");
 }
 
-function MiniCartLine({ item }: { item: CartItemWithDetails }) {
-  const price = Number(item.variant.price);
+function MiniCartLine({ item, price }: { item: CartItemWithDetails; price: number }) {
   const inStock = item.variant.stock - item.variant.reservedStock > 0;
 
   return (
@@ -202,7 +195,8 @@ export function CartDrawerProvider({ children }: { children: ReactNode }) {
   }, [open, close]);
 
   const items = activeItems(cart);
-  const subtotal = cartSubtotal(items);
+  const subtotal = cartLineSubtotal(items);
+  const unitPrices = cartUnitPrices(items);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const hasStockIssue = items.some((item) => {
     const available = item.variant.stock - item.variant.reservedStock;
@@ -282,7 +276,7 @@ export function CartDrawerProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : (
                   items.map((item) => (
-                    <MiniCartLine key={item.id} item={item} />
+                    <MiniCartLine key={item.id} item={item} price={unitPrices.get(item.id)! / 100} />
                   ))
                 )}
               </div>

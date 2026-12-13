@@ -264,7 +264,7 @@ export default async function ProductDetailPage({
       />
 
       <div className="bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
+        <div className="mx-auto max-w-6xl px-4 py-4 md:py-8">
           <ProductBackNav
             from={from}
             categoryHref={`/categories/${product.category.slug}`}
@@ -281,7 +281,7 @@ export default async function ProductDetailPage({
             ]}
           />
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 md:mt-6 md:gap-8 lg:grid-cols-2 lg:gap-12">
             <ProductGallery
               name={product.name}
               thumbnail={product.thumbnail}
@@ -303,7 +303,7 @@ export default async function ProductDetailPage({
                     {materialPillLabel}
                   </span>
                 </div>
-                <h1 className="mt-2 font-serif text-3xl leading-tight text-neutral-900 md:text-[2.5rem]">
+                <h1 className="mt-2 font-serif text-[clamp(1.65rem,6vw,2rem)] leading-tight text-balance text-neutral-900 md:text-[2.5rem]">
                   {product.name}
                 </h1>
                 {cardBadge ? (
@@ -319,7 +319,7 @@ export default async function ProductDetailPage({
                 ) : null}
               </div>
 
-              <div className="rounded-2xl border border-neutral-200 bg-white px-4 py-4 md:px-5">
+              <div className="rounded-2xl border border-border bg-[#fffaf6] px-4 py-4 md:border-neutral-200 md:bg-white md:px-5">
                 <div className="flex flex-wrap items-end gap-3">
                   <span className="font-serif text-3xl text-brand md:text-4xl">
                     {formatCurrency(basePrice)}

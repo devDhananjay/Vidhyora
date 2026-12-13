@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ComponentType, type SVGProps } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpDown,
@@ -95,6 +95,8 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const filterCloseRef = useRef<HTMLButtonElement>(null);
 
   const sections = useMemo(
     () =>
@@ -135,9 +137,14 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
   }, [sections, expanded]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const trigger = filterTriggerRef.current;
+    document.body.style.overflow = "hidden";
+    filterCloseRef.current?.focus();
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus();
     };
   }, [open]);
 
@@ -311,11 +318,14 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
 
   return (
     <>
-      <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="mb-5 grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:mb-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
         <button
+          ref={filterTriggerRef}
           type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
           onClick={() => setOpen(true)}
-          className={cn(partnerBtnClass, "group w-fit shrink-0")}
+          className={cn(partnerBtnClass, "group w-fit shrink-0 max-sm:h-11 max-sm:rounded-xl")}
         >
           <ListFilter className="size-3.5" strokeWidth={1.75} />
           Filters
@@ -328,7 +338,7 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
           )}
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+        <div className="col-span-2 row-start-2 flex min-w-0 flex-1 flex-wrap items-center gap-2 empty:hidden lg:empty:flex">
           {appliedFilters.map((pill) => (
             <button
               key={pill.key}
@@ -352,7 +362,7 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
           ) : null}
         </div>
 
-        <div className="relative w-full sm:w-auto sm:min-w-[200px] lg:shrink-0">
+        <div className="relative w-full min-w-0 sm:ml-auto sm:w-auto sm:min-w-[200px] lg:shrink-0">
           <ArrowUpDown
             className="pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2 text-brand"
             strokeWidth={1.75}
@@ -360,6 +370,7 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
           />
           <NativeSelect
             value={current.sort}
+            aria-label="Sort products"
             onChange={(event) =>
               pushParams(
                 {
@@ -369,7 +380,7 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
                 ["sort"],
               )
             }
-            className="h-9 border-brand/20 bg-brand/5 py-1.5 pl-9 pr-9 text-[12px] font-medium text-brand transition duration-500 hover:bg-brand/10 focus:border-brand/40 focus:ring-brand/20"
+            className="h-11 border-brand/20 bg-brand/5 py-1.5 pl-9 pr-8 text-[12px] font-medium text-brand transition duration-500 hover:bg-brand/10 focus:border-brand/40 focus:ring-brand/20 max-sm:rounded-xl sm:h-9 sm:pr-9"
             wrapperClassName="w-full"
           >
             <option value="default">Sort By: Best Matches</option>
@@ -397,8 +408,8 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
             aria-label="Close filters"
             onClick={() => setOpen(false)}
           />
-          <aside className="absolute left-0 top-0 flex h-full w-[min(100%,400px)] flex-col border-r border-brand/10 bg-white shadow-[8px_0_40px_rgba(0,0,0,0.12)]">
-            <div className="flex items-center justify-between border-b border-brand/10 bg-brand/[0.03] px-5 py-4">
+          <aside className="absolute inset-x-0 bottom-0 flex h-[min(85dvh,42rem)] flex-col overflow-hidden rounded-t-2xl border-brand/10 bg-white shadow-[8px_0_40px_rgba(0,0,0,0.12)] sm:inset-x-auto sm:top-0 sm:left-0 sm:h-full sm:w-[min(100%,400px)] sm:rounded-none sm:border-r">
+            <div className="flex items-center justify-between border-b border-brand/10 bg-[#fffaf6] px-5 py-3 sm:bg-brand/[0.03] sm:py-4">
               <div>
                 <h2 className="font-serif text-xl tracking-tight text-brand">
                   Filters
@@ -410,6 +421,7 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
                 </p>
               </div>
               <button
+                ref={filterCloseRef}
                 type="button"
                 onClick={() => setOpen(false)}
                 className="rounded-full border border-brand/15 p-2 text-brand transition hover:bg-brand hover:text-primary-foreground"
@@ -485,7 +497,7 @@ export function TanishqFilterBar({ facets, total }: FilterBarProps) {
               })}
             </div>
 
-            <div className="flex gap-2.5 border-t border-brand/10 bg-white p-4">
+            <div className="flex gap-2.5 border-t border-brand/10 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={clearFilters}

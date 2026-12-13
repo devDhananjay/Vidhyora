@@ -127,10 +127,10 @@ function SectionHeading({
   subtitle: string;
 }) {
   return (
-    <div className="mb-10 text-center">
-      <h2 className="font-serif text-3xl text-brand md:text-5xl">{title}</h2>
-      <span className="mx-auto mt-4 block h-px w-12 bg-brand/35" />
-      <p className="mt-3 text-sm text-neutral-500 md:text-base">{subtitle}</p>
+    <div className="mb-6 text-center md:mb-10">
+      <h2 className="font-serif text-[clamp(1.75rem,7vw,2.25rem)] leading-tight text-balance text-brand md:text-5xl">{title}</h2>
+      <span className="mx-auto mt-3 block h-px w-10 bg-[#b08d57]/65 md:mt-4 md:w-12 md:bg-brand/35" />
+      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-neutral-600 md:max-w-none md:text-base md:text-neutral-500">{subtitle}</p>
     </div>
   );
 }
@@ -199,12 +199,12 @@ export default async function HomePage() {
   const sections: Record<HomepageSectionId, ReactNode> = {
     hero: <HeroBannerSlider slides={heroSlides} />,
     collections: (
-      <section className="mx-auto max-w-6xl px-4 py-16 md:py-20">
+      <section className="mx-auto max-w-6xl px-4 py-9 md:py-20">
         <SectionHeading
           title={collections.title}
           subtitle={collections.subtitle}
         />
-        <div className="grid gap-4 md:grid-cols-2 md:grid-rows-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-rows-2 md:gap-4">
           {collections.cards.map((card) => {
             const isTall = card.span === "tall";
             return (
@@ -213,15 +213,15 @@ export default async function HomePage() {
                 href={card.href}
                 className={
                   isTall
-                    ? "group relative min-h-[280px] overflow-hidden rounded-2xl md:row-span-2 md:min-h-[540px]"
-                    : "group relative min-h-[240px] overflow-hidden rounded-2xl"
+                    ? "group relative col-span-2 aspect-[5/4] overflow-hidden rounded-2xl md:col-span-1 md:row-span-2 md:aspect-auto md:min-h-[540px]"
+                    : "group relative aspect-square overflow-hidden rounded-2xl md:aspect-auto md:min-h-[240px]"
                 }
               >
                 <MediaFill
                   src={card.image}
                   alt={card.title}
                   className="object-cover transition duration-700 group-hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes={isTall ? "(max-width: 767px) 100vw, 50vw" : "50vw"}
                 />
                 <div
                   className={
@@ -231,7 +231,7 @@ export default async function HomePage() {
                   }
                 />
                 {isTall ? (
-                  <div className="absolute bottom-6 left-4 text-white sm:bottom-8 sm:left-8">
+                  <div className="absolute inset-x-4 bottom-5 text-white sm:inset-x-8 sm:bottom-8">
                     <p className="font-serif text-3xl sm:text-4xl md:text-5xl">
                       {card.title}
                     </p>
@@ -242,7 +242,7 @@ export default async function HomePage() {
                     ) : null}
                   </div>
                 ) : (
-                  <p className="absolute bottom-6 left-6 font-serif text-2xl text-white">
+                  <p className="absolute inset-x-3 bottom-3 font-serif text-lg leading-tight text-white md:bottom-6 md:left-6 md:text-2xl">
                     {card.title}
                   </p>
                 )}
@@ -258,14 +258,14 @@ export default async function HomePage() {
           title={categories.title}
           subtitle={categories.subtitle}
         />
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 md:gap-5">
           {categories.items.map((category) => (
             <Link
               key={category.name}
               href={category.href}
               className="group text-center"
             >
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#dce8e6]">
+              <div className="relative aspect-square overflow-hidden rounded-xl bg-[#dce8e6] md:rounded-2xl">
                 <MediaFill
                   src={category.image}
                   alt={category.name}
@@ -273,14 +273,14 @@ export default async function HomePage() {
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />
               </div>
-              <p className="mt-3 text-xs font-medium tracking-[0.18em] text-neutral-700 uppercase">
+              <p className="mt-2 text-sm font-medium text-neutral-700 md:mt-3 md:text-xs md:tracking-[0.18em] md:uppercase">
                 {category.name}
               </p>
             </Link>
           ))}
           <Link
             href={categories.viewAll.href}
-            className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white p-6 text-center"
+            className="flex aspect-square flex-col items-center justify-center self-start rounded-xl border border-border bg-[#faf4ec] p-3 text-center md:rounded-2xl md:border-neutral-200 md:bg-white md:p-6"
           >
             <p className="font-serif text-2xl text-brand">
               {categories.viewAll.countLabel}
@@ -288,19 +288,20 @@ export default async function HomePage() {
             <p className="mt-1 text-sm text-neutral-700">
               {categories.viewAll.caption}
             </p>
-            <span className="mt-6 text-xs tracking-[0.2em] text-[#8b2e2e] uppercase">
+            <span className="mt-3 inline-flex items-center gap-1.5 text-xs tracking-wide text-brand md:mt-6 md:tracking-[0.2em] md:uppercase">
               View All
+              <ArrowRight className="size-3.5 md:hidden" />
             </span>
           </Link>
         </div>
       </section>
     ),
     trending: (
-      <section className="mx-auto max-w-6xl px-4 py-16">
+      <section className="mx-auto max-w-6xl px-4 py-9 md:py-16">
         <SectionHeading title={trending.title} subtitle={trending.subtitle} />
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="-mx-4 grid snap-x auto-cols-[76%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid-flow-row md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
           {trending.items.map((item) => (
-            <Link key={item.title} href={item.href} className="group">
+            <Link key={item.title} href={item.href} className="group snap-start">
               <div className="relative aspect-square overflow-hidden rounded-2xl">
                 <MediaFill
                   src={item.image}
@@ -309,7 +310,7 @@ export default async function HomePage() {
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
               </div>
-              <p className="mt-4 text-center text-sm tracking-wide text-neutral-700">
+              <p className="mt-2.5 text-sm tracking-wide text-neutral-700 md:mt-4 md:text-center">
                 {item.title}
               </p>
             </Link>
@@ -331,8 +332,8 @@ export default async function HomePage() {
               className="object-cover transition duration-700 group-hover:scale-[1.02]"
               sizes="(max-width: 768px) 100vw, 50vw"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-8">
-              <p className="font-serif text-3xl text-white md:text-4xl">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-5 md:p-8">
+              <p className="font-serif text-2xl text-white md:text-4xl">
                 {world.wedding.title}
               </p>
               <p className="mt-1 text-sm text-white/80">
@@ -398,10 +399,10 @@ export default async function HomePage() {
       />
     ),
     featured: (
-      <section className="mx-auto max-w-6xl px-4 py-16">
+      <section className="mx-auto max-w-6xl px-4 py-9 md:py-16">
         <SectionHeading title={featured.title} subtitle={featured.subtitle} />
         {featuredProducts.products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-x-4 md:gap-y-10">
             {featuredProducts.products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -411,7 +412,7 @@ export default async function HomePage() {
             ))}
           </div>
         ) : null}
-        <div className="mt-12 text-center">
+        <div className="mt-7 text-center md:mt-12">
           <Link
             href={featured.viewAllHref}
             className="inline-flex items-center rounded-full border border-[#2b1a16] px-8 py-3 text-xs tracking-[0.2em] uppercase transition hover:bg-[#2b1a16] hover:text-white"
@@ -437,25 +438,28 @@ export default async function HomePage() {
       />
     ),
     assurance: (
-      <section className="border-y border-neutral-100 bg-[#faf8f6] py-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 md:grid-cols-2">
+      <section className="border-y border-neutral-100 bg-[#faf8f6] py-9 md:py-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 text-center md:grid-cols-2 md:gap-12 md:text-left">
           <div>
-            <h2 className="font-serif text-4xl text-neutral-900 md:text-5xl">
+            <h2 className="font-serif text-3xl text-balance text-neutral-900 md:text-5xl">
               {assurance.titlePrefix}{" "}
               <span className="text-brand">{assurance.titleAccent}</span>
             </h2>
-            <p className="mt-4 text-neutral-500">{assurance.subtitle}</p>
+            <p className="mt-3 text-sm text-neutral-600 md:mt-4 md:text-base md:text-neutral-500">{assurance.subtitle}</p>
           </div>
-          <div className="grid grid-cols-1 gap-8 text-center sm:grid-cols-3 sm:gap-6">
+          <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-3 sm:gap-6 sm:text-center">
             {assurance.items.map((item, index) => {
               const Icon = ASSURANCE_ICONS[index] ?? Gem;
               return (
-                <div key={item.label}>
+                <div
+                  key={item.label}
+                  className="flex items-center gap-3 sm:block"
+                >
                   <Icon
-                    className="mx-auto size-10 text-[#b08d57]"
+                    className="size-8 shrink-0 text-[#b08d57] sm:mx-auto md:size-10"
                     strokeWidth={1.25}
                   />
-                  <p className="mt-3 text-xs tracking-wide text-neutral-700">
+                  <p className="text-[13px] leading-snug tracking-wide text-neutral-700 sm:mt-3 sm:text-xs">
                     {item.label}
                   </p>
                 </div>
@@ -466,8 +470,8 @@ export default async function HomePage() {
       </section>
     ),
     exchange: (
-      <section className="py-14">
-        <div className="mx-auto mb-10 max-w-3xl px-4 text-center">
+      <section className="py-9 md:py-14">
+        <div className="mx-auto mb-6 max-w-3xl px-4 text-center md:mb-10">
           <h2 className="font-serif text-3xl text-brand md:text-4xl">{exchange.title}</h2>
           <p className="mt-2 text-sm text-neutral-500">{exchange.subtitle}</p>
         </div>

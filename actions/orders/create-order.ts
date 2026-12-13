@@ -4,6 +4,9 @@ import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import prisma from "@/lib/prisma";
+import { getCheckoutReward, RewardBalanceChangedError } from "@/lib/loyalty/checkout-rewards";
+import { cartLineInclude } from "@/lib/cart/cart-lines";
+import { pricedCartLines } from "@/lib/cart/line-pricing";
 import { AuthError } from "@/lib/auth-helpers";
 import { auth } from "@/lib/auth";
 import { createOrderSchema, guestCheckoutAddressSchema } from "@/lib/validations/order";
@@ -51,10 +54,7 @@ async function loadCheckoutCartByUser(userId: string) {
     include: {
       items: {
         where: { savedForLater: false },
-        include: {
-          product: true,
-          variant: true,
-        },
+        include: cartLineInclude,
       },
     },
   });
@@ -66,10 +66,7 @@ async function loadCheckoutCartByGuestToken(guestToken: string) {
     include: {
       items: {
         where: { savedForLater: false },
-        include: {
-          product: true,
-          variant: true,
-        },
+        include: cartLineInclude,
       },
     },
   });
@@ -213,9 +210,9 @@ export async function createOrder(
     }
 
     const buyNowItemId = String(formData.get("buyNowItemId") || "").trim();
-    const checkoutItems = buyNowItemId
+    const checkoutItems = pricedCartLines(buyNowItemId
       ? cart.items.filter((item) => item.id === buyNowItemId)
-      : cart.items;
+      : cart.items);
 
     if (checkoutItems.length === 0) {
       return {
@@ -257,8 +254,23 @@ export async function createOrder(
     const applied = session?.user?.id
       ? await resolveCartCouponDiscount(cart.couponCode, userId, lineSubtotal)
       : null;
+    const requestedPoints = Number(formData.get("rewardPoints") || 0);
+    const expectedRewardPaise = Number(formData.get("rewardDiscountPaise") || 0);
+    if (!Number.isSafeInteger(requestedPoints) || requestedPoints < 0) {
+      return { success: false, error: "Invalid reward points amount" };
+    }
+    const reward = requestedPoints && session?.user?.id && !applied
+      ? await getCheckoutReward(userId, lineSubtotal, requestedPoints)
+      : null;
+    if (requestedPoints && (
+      !reward || reward.pointsUsed !== requestedPoints ||
+      Math.round(reward.discountInr * 100) !== expectedRewardPaise
+    )) {
+      return { success: false, error: new RewardBalanceChangedError().message };
+    }
+
     const couponOptions = {
-      discount: applied?.discount ?? 0,
+      discount: reward?.discountInr ?? applied?.discount ?? 0,
       couponCode: applied?.code ?? null,
       couponId: applied?.coupon.id ?? null,
     };
@@ -346,6 +358,7 @@ export async function createOrder(
             occasionNote,
             commerce: commerceShipping,
             expectedTotalPaise: amountPaise,
+            reward: reward ?? undefined,
             items: checkoutItems.map((item) => ({
               cartItemId: item.id,
               productId: item.productId,
@@ -353,6 +366,11 @@ export async function createOrder(
               sellerId: item.product.sellerId,
               quantity: item.quantity,
               price: Number(item.variant.price),
+              customization: item.customization ? {
+                specSummary: item.customization.specSummary,
+                extraPrice: Number(item.customization.extraPrice),
+                customData: item.customization.customData,
+              } : null,
               taxPercent: resolveGstPercent(Number(item.product.tax)),
               productName: item.product.name,
               sku: item.variant.sku,
@@ -404,6 +422,7 @@ export async function createOrder(
         commerce: commerceShipping,
         distanceKm,
         ...couponOptions,
+        reward: reward ?? undefined,
       });
 
       await tx.payment.create({
@@ -441,6 +460,9 @@ export async function createOrder(
     };
   } catch (error) {
     console.error("Create order error:", error);
+    if (error instanceof RewardBalanceChangedError) {
+      return { success: false, error: error.message };
+    }
     if (error instanceof GuestAccountConflictError) {
       return { success: false, error: error.message };
     }

@@ -18,13 +18,15 @@ import { appAlert, appConfirm } from "@/components/shared/app-dialog";
 
 type CartItemCardProps = {
   item: CartItemWithDetails;
+  unitPrice: number;
 };
 
-export function CartItemCard({ item }: CartItemCardProps) {
+export function CartItemCard({ item, unitPrice }: CartItemCardProps) {
   const [isPending, startTransition] = useTransition();
   const [quantity, setQuantity] = useState(item.quantity);
 
-  const price = Number(item.variant.price);
+  const price = unitPrice;
+  const bundled = item.lineKey.startsWith("bundle:");
   const total = price * quantity;
   const availableStock = item.variant.stock - item.variant.reservedStock;
 
@@ -76,11 +78,11 @@ export function CartItemCard({ item }: CartItemCardProps) {
   const attributes = item.variant.attributes as Record<string, string> | null;
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border p-4 sm:flex-row">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-xl border border-border p-3 sm:flex sm:gap-4 sm:p-4">
       {/* Product Image */}
       <Link
         href={`/products/${item.product.slug}`}
-        className="relative size-24 shrink-0 overflow-hidden rounded"
+        className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-lg sm:size-24"
       >
         {item.product.thumbnail ? (
           <Image
@@ -123,6 +125,17 @@ export function CartItemCard({ item }: CartItemCardProps) {
             </span>
           )}
         </div>
+
+        {item.customization ? (
+          <p className="text-xs text-muted-foreground">
+            {item.customization.specSummary} · Crafting fee {formatCurrency(Number(item.customization.extraPrice))} each included
+          </p>
+        ) : null}
+        {bundled ? (
+          <p className="text-xs text-muted-foreground">
+            {price < Number(item.variant.price) ? "Complete set offer applied" : "Complete the set to get the offer"}
+          </p>
+        ) : null}
 
         {/* Stock Status */}
         {availableStock < 10 && availableStock > 0 && (
@@ -179,7 +192,7 @@ export function CartItemCard({ item }: CartItemCardProps) {
               size="icon"
               className="size-8"
               onClick={() => handleQuantityChange(quantity + 1)}
-              disabled={isPending || quantity >= availableStock}
+              disabled={isPending || bundled || quantity >= availableStock}
             >
               <Plus className="size-4" />
             </Button>
@@ -212,7 +225,7 @@ export function CartItemCard({ item }: CartItemCardProps) {
       </div>
 
       {/* Total */}
-      <div className="flex items-center justify-between border-t pt-3 sm:shrink-0 sm:border-0 sm:pt-0 sm:text-right">
+      <div className="col-span-2 flex items-center justify-between border-t pt-3 sm:shrink-0 sm:border-0 sm:pt-0 sm:text-right">
         <span className="text-sm text-muted-foreground sm:hidden">Total</span>
         <div className="text-lg font-semibold">{formatCurrency(total)}</div>
       </div>

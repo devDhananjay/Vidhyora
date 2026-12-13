@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { FooterLiveChatButton } from "@/components/storefront/footer-live-chat-button";
+import { VisitorCountBadge } from "@/components/storefront/visitor-count-badge";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { APP_NAME, ROUTES } from "@/lib/constants";
 import {
@@ -68,23 +69,23 @@ export function SiteFooter({ settings }: SiteFooterProps) {
 
   return (
     <footer className="bg-[#3b0f14] text-[#f4ece6] print:hidden">
-      <div className="mx-auto max-w-7xl px-4 py-14 md:px-6">
-        <div className="grid items-start gap-10 md:grid-cols-[200px_1fr_1fr_1fr] md:gap-8 lg:gap-12">
-          <div className="flex justify-start md:-ml-1 md:self-center">
-            <BrandLogo size="lg" className="h-36 w-36 md:h-44 md:w-44" />
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-[max(7.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] md:px-6 md:py-14 md:pb-14">
+        <div className="grid grid-cols-1 items-start gap-y-8 md:grid-cols-[200px_1fr_1fr_1fr] md:gap-8 lg:gap-12">
+          <div className="flex justify-center md:-ml-1 md:justify-start md:self-center">
+            <BrandLogo size="lg" className="h-24 w-24 md:h-44 md:w-44" />
           </div>
 
           <FooterColumn title="Useful Links" links={USEFUL_LINKS} />
           <FooterColumn title="Information" links={INFO_LINKS} />
 
-          <div>
-            <h3 className="mb-5 font-serif text-[22px]">Contact Us</h3>
+          <div className="border-t border-white/15 pt-6 md:border-0 md:pt-0">
+            <h3 className="mb-3 font-serif text-[22px] md:mb-5">Contact Us</h3>
             <a href={tel} className="text-sm tracking-wide hover:text-white">
               {contact.supportPhone}
             </a>
             <a
               href={`mailto:${contact.supportEmail}`}
-              className="mt-2 block text-sm tracking-wide hover:text-white"
+              className="mt-2 block wrap-anywhere text-sm tracking-wide hover:text-white"
             >
               {contact.supportEmail}
             </a>
@@ -104,7 +105,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center gap-5 border-t border-white/15 pt-7">
+        <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/15 pt-6 md:mt-12 md:gap-5 md:pt-7">
           <p className="font-serif text-[22px]">Social</p>
           <div className="flex flex-wrap items-center gap-5">
             {social.instagram ? (
@@ -149,7 +150,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-6 border-t border-white/15 pt-7 text-white">
+        <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/15 pt-6 text-white md:gap-6 md:pt-7">
           <VisaMark />
           <MastercardMark />
           <MaestroMark />
@@ -158,9 +159,12 @@ export function SiteFooter({ settings }: SiteFooterProps) {
           <AmexMark />
         </div>
 
-        <p className="mt-10 text-xs tracking-wide text-white/45">
-          &copy; {new Date().getFullYear()} {APP_NAME}. All rights reserved.
-        </p>
+        <div className="mt-10 flex flex-col items-center gap-3">
+          <VisitorCountBadge />
+          <p className="text-xs tracking-wide text-white/45">
+            &copy; {new Date().getFullYear()} {APP_NAME}. All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );
@@ -175,13 +179,13 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h3 className="mb-5 font-serif text-[22px]">{title}</h3>
-      <ul className="space-y-3 text-[13px] tracking-wide text-[#f4ece6]/80">
+      <h3 className="mb-3 font-serif text-[22px] md:mb-5">{title}</h3>
+      <ul className="space-y-0.5 text-[13px] tracking-wide text-[#f4ece6]/80 md:space-y-3">
         {links.map((link) => (
           <li key={link.label}>
             <Link
               href={link.href}
-              className="transition hover:text-white hover:underline"
+              className="inline-flex min-h-11 items-center transition hover:text-white hover:underline md:inline md:min-h-0"
             >
               {link.label}
             </Link>
@@ -205,7 +209,7 @@ function CircleIcon({
     <Link
       href={href}
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+      className="flex size-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
     >
       {children}
     </Link>
@@ -227,7 +231,7 @@ function SocialIcon({
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+      className="flex size-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
     >
       <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
         {children}

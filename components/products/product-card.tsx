@@ -123,11 +123,11 @@ export function ProductCard({
 
   return (
     <div
-      className="group"
+      className="group min-w-0 max-sm:rounded-2xl max-sm:border max-sm:border-border/65 max-sm:bg-white"
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#eef3f2] shadow-none transition duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_40px_rgba(43,26,22,0.16)]">
+      <div className="relative aspect-square overflow-hidden rounded-t-[15px] bg-[#eef3f2] transition duration-500 ease-out sm:rounded-2xl sm:group-hover:-translate-y-1.5 sm:group-hover:shadow-[0_18px_40px_rgba(43,26,22,0.16)]">
         <Link href={productHref} className="absolute inset-0">
           {gallery.length > 0 ? (
             <div
@@ -142,6 +142,7 @@ export function ProductCard({
                     fill
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                     sizes="(max-width: 768px) 50vw, 25vw"
+                    unoptimized={src.startsWith("/uploads/")}
                   />
                 </div>
               ))}
@@ -155,7 +156,7 @@ export function ProductCard({
         </Link>
 
         {badge ? (
-          <span className="pointer-events-none absolute left-0 top-0 z-20 inline-flex items-center gap-1 rounded-br-xl bg-gradient-to-r from-[#8b2e2e] via-[#a34444] to-[#c5a46e] px-2.5 py-1 text-[10px] font-semibold tracking-[0.06em] text-white uppercase shadow-sm">
+          <span className="pointer-events-none absolute left-0 top-0 z-20 inline-flex max-w-[calc(100%-3rem)] items-center gap-1 rounded-br-xl bg-gradient-to-r from-[#8b2e2e] via-[#a34444] to-[#c5a46e] px-2 py-1 text-[9px] font-semibold tracking-wide text-white uppercase shadow-sm sm:max-w-none sm:px-2.5 sm:text-[10px]">
             <Sparkles className="size-2.5 shrink-0" strokeWidth={2.2} />
             {productBadgeLabel(badge)}
           </span>
@@ -179,7 +180,7 @@ export function ProductCard({
           isInWishlist={isInWishlist}
         />
 
-        <div className="absolute right-3 top-14 z-10 flex flex-col gap-1.5 opacity-95 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+        <div className="absolute top-14 right-3 z-10 hidden flex-col gap-1.5 opacity-0 transition-opacity sm:flex sm:group-hover:opacity-100 sm:focus-within:opacity-100">
           <button
             type="button"
             onClick={(event) => {
@@ -189,7 +190,7 @@ export function ProductCard({
             }}
             aria-label={`Quick view ${product.name}`}
             title="Quick View"
-            className="flex size-8 items-center justify-center rounded-full bg-white text-[#2b1a16] shadow-[0_2px_10px_rgba(0,0,0,0.16)] transition hover:scale-105 hover:text-[#8b2e2e]"
+            className="flex size-9 items-center justify-center rounded-full bg-white text-[#2b1a16] shadow-[0_2px_10px_rgba(0,0,0,0.16)] transition hover:scale-105 hover:text-[#8b2e2e] sm:size-8"
           >
             <Eye className="size-4" strokeWidth={1.8} />
           </button>
@@ -213,7 +214,7 @@ export function ProductCard({
             }
             aria-pressed={compared}
             title={compared ? "In compare tray" : "Compare product"}
-            className={`flex size-8 items-center justify-center rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.16)] transition hover:scale-105 ${
+            className={`flex size-9 items-center justify-center rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.16)] transition hover:scale-105 sm:size-8 ${
               compared
                 ? "bg-[#8b2e2e] text-white"
                 : "bg-white text-[#2b1a16] hover:text-[#8b2e2e]"
@@ -224,9 +225,9 @@ export function ProductCard({
         </div>
       </div>
 
-      <div className="pt-3">
+      <div className="p-2.5 sm:px-0 sm:pt-3 sm:pb-0">
         <Link href={productHref} className="block">
-          <h3 className="line-clamp-1 text-sm text-neutral-800 transition-colors duration-300 group-hover:text-[#8b2e2e]">
+          <h3 className="line-clamp-2 min-h-9 text-sm leading-[1.125rem] wrap-anywhere text-neutral-800 transition-colors duration-300 group-hover:text-brand sm:line-clamp-1 sm:min-h-0 sm:leading-normal">
             {product.name}
           </h3>
           {product.metalLabel ? (
@@ -234,7 +235,7 @@ export function ProductCard({
               {product.metalLabel}
             </p>
           ) : null}
-          <div className="mt-1 flex items-baseline gap-2">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
             <span className="text-sm font-semibold text-brand">
               {formatCurrency(product.basePrice)}
             </span>
@@ -247,7 +248,7 @@ export function ProductCard({
           {discount > 0 || stockUrgency ? (
             <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
               {discount > 0 ? (
-                <span className="inline-flex w-fit shrink-0 rounded-md bg-[#f6ead7] px-2 py-1 text-[11px] text-[#8b2e2e]">
+                <span className="inline-flex w-fit rounded-md bg-[#f6ead7] px-2 py-1 text-[11px] text-[#8b2e2e]">
                   Save {discount}% instantly
                 </span>
               ) : null}

@@ -8,7 +8,6 @@ import type { CartPlpLine } from "@/actions/cart/get-cart";
 import type { PlpCardProduct } from "@/lib/products/list-products-page";
 import type { ProductListParams } from "@/lib/products/product-query";
 import { APP_NAME, BRAND_LOGO_SRC } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 
 type ProductInfiniteGridProps = {
   initialItems: PlpCardProduct[];
@@ -123,7 +122,7 @@ export function ProductInfiniteGrid({
 
   return (
     <div ref={listRef} className="relative space-y-10 pb-16">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4 md:gap-y-10">
         {items.map((product) => (
           <ProductCard
             key={product.id}
@@ -169,12 +168,7 @@ export function ProductInfiniteGrid({
       ) : null}
 
       {total > 0 && listInView ? (
-        <div
-          className={cn(
-            "pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-start px-4 sm:bottom-6 sm:justify-center",
-            "pb-[env(safe-area-inset-bottom)]",
-          )}
-        >
+        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-30 hidden justify-center px-4 pb-[env(safe-area-inset-bottom)] md:flex">
           <div className="pointer-events-auto rounded-full border border-[#ead9c4] bg-[#2b1a16]/92 px-4 py-2 text-[12px] font-medium tracking-wide text-[#f7e7d8] shadow-[0_10px_30px_rgba(43,26,22,0.28)] backdrop-blur-sm">
             Showing{" "}
             <span className="tabular-nums text-white">

@@ -10,6 +10,7 @@ import { openCartDrawer } from "@/lib/cart/open-cart-drawer";
 import { showActionToast } from "@/components/shared/action-toast";
 import { appAlert } from "@/components/shared/app-dialog";
 import { Button } from "@/components/ui/button";
+import { bundleDiscountPaise } from "@/lib/cart/line-pricing";
 import { formatCurrency } from "@/lib/utils";
 
 export function ShopTheLookClient({
@@ -35,6 +36,14 @@ export function ShopTheLookClient({
     );
   }
 
+  function setOfferPercent(look: ShopLookView) {
+    const original = looks.find((entry) => entry.id === look.id);
+    const selected = new Set(look.pieces.map(({ productId }) => productId));
+    return original?.pieces.every(({ productId }) => selected.has(productId))
+      ? original.bundleDiscountPercent
+      : 0;
+  }
+
   function handleAddLook(look: ShopLookView) {
     startTransition(async () => {
       const res = await addStylistBundleToCart(
@@ -42,6 +51,7 @@ export function ShopTheLookClient({
           productId: p.productId,
           variantId: p.variantId,
         })),
+        setOfferPercent(look) > 0 ? look.id : undefined,
       );
       if (res.success) {
         openCartDrawer();
@@ -105,10 +115,8 @@ export function ShopTheLookClient({
         <div className="space-y-8">
           {lookState.map((look) => {
             const subtotal = look.pieces.reduce((sum, p) => sum + p.price, 0);
-            const discountAmount =
-              look.bundleDiscountPercent > 0
-                ? Math.round((subtotal * look.bundleDiscountPercent) / 100)
-                : 0;
+            const offerPercent = setOfferPercent(look);
+            const discountAmount = bundleDiscountPaise(Math.round(subtotal * 100), offerPercent) / 100;
             const total = Math.max(0, subtotal - discountAmount);
 
             return (
@@ -121,8 +129,8 @@ export function ShopTheLookClient({
                   <div>
                     <span className="text-[11px] font-semibold tracking-wider text-[#8b2e2e] uppercase">
                       {look.occasion}
-                      {look.bundleDiscountPercent > 0
-                        ? ` · ${look.bundleDiscountPercent}% Set Offer`
+                      {offerPercent > 0
+                        ? ` · ${offerPercent}% Set Offer`
                         : ""}
                     </span>
                     <h2 className="mt-1 font-serif text-2xl text-[#2b1a16]">

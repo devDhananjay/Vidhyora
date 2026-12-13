@@ -1,15 +1,13 @@
-import type { Cart, CartItem, Product, ProductVariant } from "@prisma/client";
+import type { Cart, CartItem, CartItemCustomization, Product, ProductVariant } from "@prisma/client";
 
 export type CartWithItems = Cart & {
-  items: (CartItem & {
-    product: Product;
-    variant: ProductVariant;
-  })[];
+  items: CartItemWithDetails[];
 };
 
 export type CartItemWithDetails = CartItem & {
   product: Product;
   variant: ProductVariant;
+  customization?: CartItemCustomization | null;
 };
 
 export type CartSummary = {

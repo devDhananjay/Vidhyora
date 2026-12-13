@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import prisma from "@/lib/prisma";
+import { activeVariantQuantity, lockCart } from "@/lib/cart/cart-lines";
 import { getOrCreateCartSession } from "@/lib/cart/cart-session";
 import { addToCartSchema } from "@/lib/validations/cart";
 import type { ActionResult } from "@/lib/utils";
@@ -53,48 +54,26 @@ export async function addToCart(
 
     const { cartId } = await getOrCreateCartSession();
 
-    const existingItem = await prisma.cartItem.findUnique({
-      where: {
-        cartId_variantId: {
-          cartId,
-          variantId: validatedData.variantId,
-        },
-      },
-    });
-
-    let cartItemId: string;
-
-    if (existingItem) {
-      const newQuantity = existingItem.quantity + validatedData.quantity;
-
-      if (availableStock < newQuantity) {
-        return {
-          success: false,
-          error: `Only ${availableStock} items available in stock`,
-        };
-      }
-
-      const updated = await prisma.cartItem.update({
-        where: { id: existingItem.id },
-        data: {
-          quantity: newQuantity,
+    const cartItemId = await prisma.$transaction(async (tx) => {
+      await lockCart(tx, cartId);
+      const key = { cartId, variantId: validatedData.variantId, lineKey: "" };
+      const existing = await tx.cartItem.findUnique({ where: { cartId_variantId_lineKey: key } });
+      const others = await activeVariantQuantity(tx, cartId, key.variantId, existing?.id);
+      if (others + (existing?.quantity ?? 0) + validatedData.quantity > availableStock) return null;
+      const item = await tx.cartItem.upsert({
+        where: { cartId_variantId_lineKey: key },
+        create: { ...key, productId: validatedData.productId, quantity: validatedData.quantity, giftPackaging: validatedData.giftPackaging },
+        update: {
+          quantity: { increment: validatedData.quantity },
           savedForLater: false,
-          giftPackaging:
-            validatedData.giftPackaging || existingItem.giftPackaging,
+          giftPackaging: validatedData.giftPackaging || existing?.giftPackaging || false,
         },
+        select: { id: true },
       });
-      cartItemId = updated.id;
-    } else {
-      const created = await prisma.cartItem.create({
-        data: {
-          cartId,
-          productId: validatedData.productId,
-          variantId: validatedData.variantId,
-          quantity: validatedData.quantity,
-          giftPackaging: validatedData.giftPackaging,
-        },
-      });
-      cartItemId = created.id;
+      return item.id;
+    });
+    if (!cartItemId) {
+      return { success: false, error: "There isn't enough stock for another item in your cart" };
     }
 
     revalidatePath("/cart");

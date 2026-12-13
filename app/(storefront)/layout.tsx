@@ -5,7 +5,6 @@ import { WishlistIndicator } from "@/components/wishlist/wishlist-indicator";
 import { SiteFooter } from "@/components/storefront/site-footer";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
 import { SupportChatWidget } from "@/components/storefront/support-chat-widget";
-import { VisitorCountBadge } from "@/components/storefront/visitor-count-badge";
 import { ChristmasSiteDecor } from "@/components/festive/christmas-site-decor";
 import { CompareProvider } from "@/components/products/compare-context";
 import { CompareTray } from "@/components/products/compare-tray";
@@ -87,7 +86,6 @@ export default async function StorefrontLayout({
 
         <main className="storefront-main flex-1">{children}</main>
 
-        <VisitorCountBadge />
         <SiteFooter settings={siteSettings} />
         <SupportChatWidget />
         <CompareTray />

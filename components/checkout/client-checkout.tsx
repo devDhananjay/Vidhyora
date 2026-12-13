@@ -10,12 +10,14 @@ import {
 } from "@/components/checkout/guest-address-form";
 import type { Address } from "@prisma/client";
 import type { CartWithItems } from "@/types/cart";
+import type { CheckoutReward } from "@/lib/loyalty/checkout-rewards";
 import type { CartSummary } from "@/types/cart";
 
 type ClientCheckoutProps = {
   addresses: Address[];
   cart: CartWithItems;
   summary: CartSummary;
+  reward?: CheckoutReward | null;
   codEnabled?: boolean;
   giftNotesEnabled?: boolean;
   isGuest?: boolean;
@@ -37,6 +39,7 @@ export function ClientCheckout({
   addresses,
   cart,
   summary,
+  reward,
   codEnabled = true,
   giftNotesEnabled = true,
   isGuest = false,
@@ -68,6 +71,7 @@ export function ClientCheckout({
         <div className="sticky top-24">
           <CheckoutSummary
             summary={summary}
+            reward={reward}
             cart={cart}
             itemCount={activeItems.length}
             selectedAddressId={

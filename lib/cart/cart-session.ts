@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { activeVariantQuantity, lockCart } from "@/lib/cart/cart-lines";
 
 export const GUEST_CART_COOKIE = "vidyora-guest-cart";
 
@@ -122,52 +123,49 @@ export async function mergeGuestCartIntoUser(userId: string): Promise<void> {
     return;
   }
 
-  for (const item of guestCart.items) {
-    const existing = await prisma.cartItem.findUnique({
-      where: {
-        cartId_variantId: {
-          cartId: userCart.id,
-          variantId: item.variantId,
-        },
-      },
-      include: { variant: true },
-    });
-
-    if (existing) {
-      const available =
-        existing.variant.stock - existing.variant.reservedStock;
-      const mergedQty = existing.quantity + item.quantity;
-      const quantity =
-        available > 0 ? Math.min(mergedQty, available) : existing.quantity;
-
-      await prisma.cartItem.update({
+  await prisma.$transaction(async (tx) => {
+    for (const id of [guestCart.id, userCart.id].sort()) await lockCart(tx, id);
+    const items = await tx.cartItem.findMany({ where: { cartId: guestCart.id }, include: { variant: true } });
+    for (const item of items) {
+      const available = item.variant.stock - item.variant.reservedStock;
+      if (item.lineKey) {
+        const active = await activeVariantQuantity(tx, userCart.id, item.variantId);
+        await tx.cartItem.update({
+          where: { id: item.id },
+          data: { cartId: userCart.id, savedForLater: item.savedForLater || active + item.quantity > available },
+        });
+        continue;
+      }
+      const existing = await tx.cartItem.findUnique({
+        where: { cartId_variantId_lineKey: { cartId: userCart.id, variantId: item.variantId, lineKey: "" } },
+      });
+      const others = await activeVariantQuantity(tx, userCart.id, item.variantId, existing?.id);
+      if (!existing) {
+        await tx.cartItem.update({
+          where: { id: item.id },
+          data: { cartId: userCart.id, savedForLater: item.savedForLater || others + item.quantity > available },
+        });
+        continue;
+      }
+      const savedForLater = existing.savedForLater && item.savedForLater;
+      const remaining = Math.max(0, available - others);
+      await tx.cartItem.update({
         where: { id: existing.id },
         data: {
-          quantity,
-          // If either side wanted it in active cart, keep it active
-          savedForLater: existing.savedForLater && item.savedForLater,
-        },
-      });
-    } else {
-      await prisma.cartItem.create({
-        data: {
-          cartId: userCart.id,
-          productId: item.productId,
-          variantId: item.variantId,
-          quantity: item.quantity,
-          savedForLater: item.savedForLater,
+          quantity: savedForLater || remaining === 0 ? existing.quantity + item.quantity : Math.min(existing.quantity + item.quantity, remaining),
+          giftPackaging: existing.giftPackaging || item.giftPackaging,
+          savedForLater: savedForLater || remaining === 0,
         },
       });
     }
-  }
 
-  if (!userCart.couponCode && guestCart.couponCode) {
-    await prisma.cart.update({
-      where: { id: userCart.id },
-      data: { couponCode: guestCart.couponCode },
-    });
-  }
-
-  await prisma.cart.delete({ where: { id: guestCart.id } });
+    if (guestCart.couponCode) {
+      await tx.cart.updateMany({
+        where: { id: userCart.id, couponCode: null },
+        data: { couponCode: guestCart.couponCode },
+      });
+    }
+    await tx.cart.delete({ where: { id: guestCart.id } });
+  });
   await clearGuestCartToken();
 }

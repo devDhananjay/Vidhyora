@@ -2,15 +2,13 @@
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { cartLineInclude } from "@/lib/cart/cart-lines";
 import { getGuestCartToken } from "@/lib/cart/cart-session";
 import type { CartWithItems } from "@/types/cart";
 
 const cartInclude = {
   items: {
-    include: {
-      product: true,
-      variant: true,
-    },
+    include: cartLineInclude,
     orderBy: { createdAt: "desc" as const },
   },
 };
@@ -73,7 +71,7 @@ export async function getCartLinesForPlp(): Promise<CartPlpLine[]> {
     if (!cartId) return [];
 
     const items = await prisma.cartItem.findMany({
-      where: { cartId, savedForLater: false },
+      where: { cartId, savedForLater: false, lineKey: "" },
       select: {
         id: true,
         productId: true,

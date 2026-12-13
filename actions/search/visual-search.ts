@@ -1,11 +1,16 @@
 "use server";
 
-import sharp from "sharp";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { safeSchemaQuery } from "@/lib/prisma-safe";
 import { assertAiRateLimit } from "@/lib/ai/rate-limit";
+import { getRequestIp } from "@/lib/security/rate-limit";
+import {
+  embedJewelleryPhoto,
+  visualDistance,
+  VISUAL_EMBEDDING_VERSION,
+} from "@/lib/search/visual-embedding";
 import { matchesMagicBytes } from "@/lib/storage";
 import type { ActionResult } from "@/lib/utils";
 
@@ -16,196 +21,146 @@ const searchInputSchema = z.object({
   maxPrice: z.number().finite().min(100).max(500000).optional(),
 });
 
-export type VisualSearchMatch = {
+type VisualSearchMatch = {
   id: string;
   slug: string;
   name: string;
-  brand: string;
   categoryName: string;
   price: number;
-  compareAtPrice: number | null;
-  image: string | null;
-  metalLabel: string;
-  similarityReason: string;
-  inStock: boolean;
+  image: string;
 };
 
 export type VisualSearchOutput = {
-  detectedTone: string;
-  detectedCategoryHint: string | null;
+  category: string | null;
+  indexReady: boolean;
   matches: VisualSearchMatch[];
 };
 
-async function detectImageTone(base64: string, mimeType: string) {
-  const clean = base64.replace(/^data:[^;]+;base64,/, "");
-  const buffer = Buffer.from(clean, "base64");
-  if (buffer.length > 5 * 1024 * 1024) {
-    throw new Error("Image exceeds 5 MB upload limit");
-  }
-  if (!matchesMagicBytes(buffer, mimeType)) {
-    throw new Error("File signature does not match declared image type");
-  }
-
-  const { dominant } = await sharp(buffer)
-    .resize(64, 64, { fit: "cover" })
-    .removeAlpha()
-    .stats();
-
-  const { r, g, b } = dominant;
-  if (r > 175 && g > 125 && b < 115) return "Gold";
-  if (r > 165 && g > 105 && b >= 115 && r > b + 15) return "Rose Gold";
-  if (r < 85 && g < 85 && b < 85) return "Oxidised";
-  if (Math.abs(r - g) < 22 && Math.abs(g - b) < 22 && r >= 130) {
-    return "Silver / White Gold";
-  }
-  return r > b + 20 ? "Gold" : "Stainless Steel";
-}
+const MATCH_LIMIT = 12;
+const BATCH_SIZE = 200;
 
 export async function runVisualProductSearch(
   rawInput: z.infer<typeof searchInputSchema>,
 ): Promise<ActionResult<VisualSearchOutput>> {
   const session = await auth();
   try {
-    assertAiRateLimit(`visual-search:${session?.user?.id || "guest"}`);
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Rate limit exceeded",
-    };
+    assertAiRateLimit(`visual-search:${session?.user?.id || await getRequestIp()}`);
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "Rate limit exceeded" };
   }
 
   const parsed = searchInputSchema.safeParse(rawInput);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message || "Invalid image upload",
-    };
+    return { success: false, error: "Choose a valid photo and enter a price between ₹100 and ₹5,00,000." };
+  }
+
+  const { imageBase64, imageMimeType, categoryHint, maxPrice } = parsed.data;
+  const image = Buffer.from(imageBase64.replace(/^data:[^;]+;base64,/, ""), "base64");
+  if (image.length > 5 * 1024 * 1024 || !matchesMagicBytes(image, imageMimeType)) {
+    return { success: false, error: "Choose a valid JPG, PNG or WebP photo under 5 MB." };
+  }
+
+  let queryVector: number[];
+  try {
+    queryVector = await embedJewelleryPhoto(image);
+  } catch {
+    return { success: false, error: "This photo could not be processed. Try a smaller JPG, PNG or WebP photo." };
   }
 
   try {
-    const detectedTone = await detectImageTone(
-      parsed.data.imageBase64,
-      parsed.data.imageMimeType,
+    const indexFilter = {
+      version: VISUAL_EMBEDDING_VERSION,
+      vector: { isEmpty: false },
+    };
+    const indexReady = await safeSchemaQuery(
+      () => prisma.productVisualEmbedding.findFirst({ where: indexFilter, select: { productId: true } }),
+      null,
     );
+    if (!indexReady) {
+      return { success: true, data: { category: categoryHint ?? null, indexReady: false, matches: [] } };
+    }
 
-    const hint = parsed.data.categoryHint?.trim() || null;
-
-    const products = await prisma.product.findMany({
-      where: {
-        status: "ACTIVE",
-        approvalStatus: "APPROVED",
-        seller: { verificationStatus: "APPROVED" },
-        ...(parsed.data.maxPrice
-          ? { basePrice: { lte: parsed.data.maxPrice } }
-          : {}),
-      },
-      include: {
-        category: { select: { name: true, slug: true } },
-        images: {
-          where: { kind: { not: "VIDEO" } },
-          orderBy: { sortOrder: "asc" },
-          take: 1,
+    const ranked: { item: VisualSearchMatch; distance: number }[] = [];
+    let lastId: string | undefined;
+    while (true) {
+      const batch = await prisma.productVisualEmbedding.findMany({
+        where: {
+          ...indexFilter,
+          ...(lastId ? { productId: { gt: lastId } } : {}),
+          product: {
+            status: "ACTIVE",
+            approvalStatus: "APPROVED",
+            seller: { verificationStatus: "APPROVED" },
+            variants: { some: { isActive: true, stock: { gt: prisma.productVariant.fields.reservedStock } } },
+            ...(maxPrice ? { basePrice: { lte: maxPrice } } : {}),
+            ...(categoryHint ? { category: { name: { contains: categoryHint.replace(/s$/i, ""), mode: "insensitive" } } } : {}),
+          },
         },
-        variants: {
-          where: { isActive: true },
-          select: { stock: true, reservedStock: true, price: true },
-        },
-      },
-      take: 150,
-      orderBy: { createdAt: "desc" },
-    });
-
-    const toneWord = detectedTone.toLowerCase().split(" ")[0];
-    const hintWord = hint?.toLowerCase() ?? "";
-
-    const scored = products
-      .map((p) => {
-        const avail = p.variants.reduce(
-          (sum, v) => sum + Math.max(0, v.stock - v.reservedStock),
-          0,
-        );
-        if (avail <= 0) return null;
-
-        const attrs =
-          p.attributes && typeof p.attributes === "object"
-            ? (p.attributes as Record<string, unknown>)
-            : {};
-        const metalLabel =
-          (typeof attrs.metal === "string" && attrs.metal) ||
-          (typeof attrs.finish === "string" && attrs.finish) ||
-          "Stainless Steel";
-
-        const hay = `${p.name} ${p.shortDescription ?? ""} ${p.category.name} ${metalLabel} ${JSON.stringify(attrs)}`.toLowerCase();
-        let score = 5;
-        const reasons: string[] = [];
-
-        if (hay.includes(toneWord)) {
-          score += 30;
-          reasons.push(`${detectedTone} tone`);
-        }
-        if (hintWord && hay.includes(hintWord)) {
-          score += 40;
-          reasons.push(`${hint} silhouette`);
-        }
-
-        return {
-          score,
-          item: {
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            brand: p.brand,
-            categoryName: p.category.name,
-            price: Number(p.basePrice),
-            compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
-            image: p.images[0]?.url || p.thumbnail || null,
-            metalLabel,
-            similarityReason:
-              reasons.length > 0
-                ? `Visually similar (${reasons.join(" · ")})`
-                : `Visually inspired in ${p.category.name}`,
-            inStock: avail > 0,
-          } satisfies VisualSearchMatch,
-        };
-      })
-      .filter((x): x is NonNullable<typeof x> => x !== null)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 12)
-      .map((x) => x.item);
-
-    await safeSchemaQuery(
-      () =>
-        prisma.analyticsEvent.create({
-          data: {
-            userId: session?.user?.id ?? null,
-            eventName: "VISUAL_SEARCH_USED",
-            path: "/visual-search",
-            metadata: {
-              detectedTone,
-              categoryHint: hint,
-              matchCount: scored.length,
+        orderBy: { productId: "asc" },
+        take: BATCH_SIZE,
+        select: {
+          productId: true,
+          sourceUrl: true,
+          vector: true,
+          product: {
+            select: {
+              name: true, slug: true, basePrice: true, thumbnail: true,
+              category: { select: { name: true } },
+              images: {
+                where: { kind: "IMAGE" },
+                orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+                take: 1,
+                select: { url: true },
+              },
             },
           },
-        }),
+        },
+      });
+
+      for (const entry of batch) {
+        const { product } = entry;
+        const currentSource = product.thumbnail || product.images[0]?.url;
+        if (currentSource !== entry.sourceUrl) continue;
+        const distance = visualDistance(queryVector, entry.vector);
+        if (!Number.isFinite(distance) ||
+            (ranked.length === MATCH_LIMIT && distance >= ranked[ranked.length - 1].distance)) continue;
+        ranked.push({
+          distance,
+          item: {
+            id: entry.productId,
+            name: product.name,
+            slug: product.slug,
+            categoryName: product.category.name,
+            price: Number(product.basePrice),
+            image: currentSource,
+          },
+        });
+        ranked.sort((a, b) => a.distance - b.distance);
+        if (ranked.length > MATCH_LIMIT) ranked.pop();
+      }
+
+      if (batch.length < BATCH_SIZE) break;
+      lastId = batch[batch.length - 1].productId;
+    }
+
+    await safeSchemaQuery(
+      () => prisma.analyticsEvent.create({
+        data: {
+          userId: session?.user?.id ?? null,
+          eventName: "VISUAL_SEARCH_USED",
+          path: "/visual-search",
+          metadata: { categoryHint: categoryHint ?? null, matchCount: ranked.length },
+        },
+      }),
       null,
     );
 
     return {
       success: true,
-      data: {
-        detectedTone,
-        detectedCategoryHint: hint,
-        matches: scored,
-      },
+      data: { category: categoryHint ?? null, indexReady: true, matches: ranked.map(({ item }) => item) },
     };
   } catch (error) {
-    console.error("runVisualProductSearch error:", error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Visual search failed. Please try another photo.",
-    };
+    console.error("Visual search query failed:", error);
+    return { success: false, error: "Photo search is temporarily unavailable. Try again shortly." };
   }
 }

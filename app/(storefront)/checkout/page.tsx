@@ -10,6 +10,7 @@ import { resolveCartCouponDiscount } from "@/lib/coupons/coupon-utils";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { getIntegrationsSettings } from "@/lib/content/integrations-settings";
 import prisma from "@/lib/prisma";
+import { getCheckoutReward } from "@/lib/loyalty/checkout-rewards";
 import { auth } from "@/lib/auth";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { ClientCheckout } from "@/components/checkout/client-checkout";
@@ -72,6 +73,7 @@ export default async function CheckoutPage({
     getCommerceSettings(),
     getIntegrationsSettings(),
   ]);
+  const reward = session?.user?.id && !applied ? await getCheckoutReward(session.user.id, subtotal) : null;
   const summary = calculateCartSummary(checkoutCart, {
     discount: applied?.discount ?? 0,
     couponCode: applied?.code ?? null,
@@ -113,6 +115,7 @@ export default async function CheckoutPage({
         addresses={addresses}
         cart={checkoutCart}
         summary={summary}
+        reward={reward}
         codEnabled={commerce.codEnabled}
         giftNotesEnabled={integrations.giftNotesEnabled}
         isGuest={isGuest}

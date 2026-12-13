@@ -1,9 +1,11 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { activeVariantQuantity, lockCart } from "@/lib/cart/cart-lines";
 import { safeSchemaQuery } from "@/lib/prisma-safe";
 import { isPlatformAdmin } from "@/lib/roles";
 import { getOrCreateCartSession } from "@/lib/cart/cart-session";
@@ -35,7 +37,8 @@ export async function getProductCustomizationSpec(
       !spec.allowEngraving &&
       !spec.allowInitials &&
       !spec.allowBirthstone &&
-      !spec.allowChainLength
+      !spec.allowChainLength &&
+      !(Array.isArray(spec.finishes) && spec.finishes.length)
     ) {
       return null;
     }
@@ -136,8 +139,12 @@ export async function addCustomizedToCart(
     if (d.birthstone && !spec.allowBirthstone) {
       return { success: false, error: "Birthstone selection is not supported" };
     }
-    if (d.chainLength && !spec.allowChainLength) {
+    if (d.chainLength && (!spec.allowChainLength || !Array.isArray(spec.chainLengths) || !spec.chainLengths.includes(d.chainLength))) {
       return { success: false, error: "Custom chain length is not supported" };
+    }
+
+    if (d.finish && (!Array.isArray(spec.finishes) || !spec.finishes.includes(d.finish))) {
+      return { success: false, error: "This finish is not available for the product" };
     }
 
     const avail = variant.stock - variant.reservedStock;
@@ -159,33 +166,24 @@ export async function addCustomizedToCart(
     const { cartId } = await getOrCreateCartSession();
     const specSummary = summaryParts.join(" · ");
 
-    const cartItem = await prisma.cartItem.upsert({
-      where: { cartId_variantId: { cartId, variantId: variant.id } },
-      create: {
-        cartId,
-        productId: d.productId,
-        variantId: variant.id,
-        quantity: 1,
-      },
-      update: {
-        savedForLater: false,
-      },
+    const cartItem = await prisma.$transaction(async (tx) => {
+      await lockCart(tx, cartId);
+      const quantity = await activeVariantQuantity(tx, cartId, variant.id);
+      if (quantity >= avail) return null;
+      return tx.cartItem.create({
+        data: {
+          cartId,
+          productId: d.productId,
+          variantId: variant.id,
+          lineKey: `personal:${randomUUID()}`,
+          customization: {
+            create: { specSummary, extraPrice: spec.extraPrice, customData: d },
+          },
+        },
+        select: { id: true },
+      });
     });
-
-    await prisma.cartItemCustomization.upsert({
-      where: { cartItemId: cartItem.id },
-      create: {
-        cartItemId: cartItem.id,
-        specSummary,
-        extraPrice: spec.extraPrice,
-        customData: d,
-      },
-      update: {
-        specSummary,
-        extraPrice: spec.extraPrice,
-        customData: d,
-      },
-    });
+    if (!cartItem) return { success: false, error: "There isn't enough stock for another item in your cart" };
 
     revalidatePath("/cart");
     return { success: true, data: { cartItemId: cartItem.id } };

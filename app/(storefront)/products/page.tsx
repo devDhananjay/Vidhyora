@@ -70,7 +70,7 @@ export default async function ProductsPage({
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
@@ -80,7 +80,7 @@ export default async function ProductsPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
       />
 
-      <nav className="mb-4 text-sm text-neutral-500" aria-label="Breadcrumb">
+      <nav className="mb-3 text-xs text-neutral-500 sm:mb-4 sm:text-sm" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-[#8b2e2e]">
           Home
         </Link>
@@ -88,9 +88,9 @@ export default async function ProductsPage({
         <span className="text-neutral-800">{title}</span>
       </nav>
 
-      <h1 className="mb-6 font-serif text-3xl text-brand sm:text-4xl">
+      <h1 className="mb-4 font-serif text-3xl leading-tight text-brand sm:mb-6 sm:text-4xl">
         {title}{" "}
-        <span className="text-base font-sans text-neutral-400 sm:text-lg">
+        <span className="mt-1 block font-sans text-sm text-neutral-600 sm:mt-0 sm:inline sm:text-lg sm:text-neutral-400">
           ({listPage.total.toLocaleString("en-IN")} results)
         </span>
       </h1>

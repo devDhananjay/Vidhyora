@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseCampaignTime } from "@/lib/content/campaign-window";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-helpers";
 import prisma from "@/lib/prisma";
@@ -230,17 +231,21 @@ export async function createScheduledCampaign(
     return { success: false, error: "Invalid campaign window" };
   }
 
-  const startsAt = new Date(parsed.data.startsAt);
-  const endsAt = new Date(parsed.data.endsAt);
-  if (endsAt <= startsAt) {
+  const startsAt = parseCampaignTime(parsed.data.startsAt);
+  const endsAt = parseCampaignTime(parsed.data.endsAt);
+  if (!startsAt || !endsAt || endsAt <= startsAt) {
     return { success: false, error: "End date must be after start date" };
   }
 
   try {
+    const couponCode = parsed.data.couponCode?.toUpperCase() || null;
+    if (couponCode && !await prisma.coupon.findUnique({ where: { code: couponCode }, select: { id: true } })) {
+      return { success: false, error: "Create this coupon in Coupons before scheduling it" };
+    }
     const created = await prisma.scheduledCampaign.create({
       data: {
         title: parsed.data.title,
-        couponCode: parsed.data.couponCode || null,
+        couponCode,
         startsAt,
         endsAt,
         isActive: true,
@@ -258,6 +263,7 @@ export async function createScheduledCampaign(
       },
     });
     revalidatePath("/admin/operations");
+    revalidatePath("/offers");
     return { success: true, data: created };
   } catch (error) {
     console.error("createScheduledCampaign error:", error);

@@ -405,6 +405,7 @@ model Product {
   questions         ProductQuestion[]
   tryOnCalibration  TryOnCalibration?
   customizationSpec CustomizationSpec?
+  visualEmbedding   ProductVisualEmbedding?
 
   @@index([slug])
   @@index([categoryId])
@@ -490,6 +491,18 @@ model ProductImage {
   @@index([variantId])
 }
 
+model ProductVisualEmbedding {
+  productId String   @id
+  sourceUrl String
+  version   Int
+  vector    Float[]
+  indexedAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([indexedAt])
+}
+
 model ProductPolicy {
   id                     String  @id @default(cuid())
   productId              String  @unique
@@ -527,6 +540,9 @@ model CartItem {
   productId     String
   variantId     String
   quantity      Int      @default(1)
+  lineKey       String   @default("")
+  bundlePercent Decimal? @db.Decimal(5, 2)
+  bundleSize    Int?
   giftPackaging Boolean  @default(false)
   savedForLater Boolean  @default(false)
   createdAt     DateTime @default(now())
@@ -537,7 +553,7 @@ model CartItem {
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
   customization CartItemCustomization?
 
-  @@unique([cartId, variantId])
+  @@unique([cartId, variantId, lineKey])
   @@index([cartId])
   @@index([productId])
 }

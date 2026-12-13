@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DEFAULT_HOMEPAGE_CONFIG } from "@/lib/content/homepage-defaults";
 import type { HomepageHeroSlide } from "@/lib/validations/homepage";
 import { BRAND_DISPLAY_NAME } from "@/lib/constants";
@@ -19,7 +18,7 @@ const VIDEO_FALLBACK_MS = 12000;
 function renderSlideTitle(slide: HomepageHeroSlide) {
   if (slide.titleMode === "script") {
     return (
-      <span className="font-script text-[clamp(2.6rem,6vw,4.75rem)] leading-none text-white">
+      <span className="font-script text-[clamp(2.6rem,6vw,4.75rem)] leading-none text-brand sm:text-white">
         {slide.titleLines.join(" ")}
       </span>
     );
@@ -28,8 +27,8 @@ function renderSlideTitle(slide: HomepageHeroSlide) {
   if (slide.titleMode === "stacked") {
     const [first, ...rest] = slide.titleLines;
     return (
-      <span className="text-white">
-        <span className="block font-serif text-[clamp(1.6rem,3.4vw,2.6rem)] tracking-[0.04em]">
+      <span className="text-brand sm:text-white">
+        <span className="block font-serif text-[clamp(1.6rem,3.4vw,2.6rem)] leading-tight tracking-[0.04em]">
           {first}
         </span>
         {rest.map((line) => (
@@ -45,9 +44,9 @@ function renderSlideTitle(slide: HomepageHeroSlide) {
   }
 
   return (
-    <span className="font-serif text-[clamp(1.85rem,4vw,3.4rem)] leading-tight tracking-[0.02em] text-white">
+    <span className="font-serif text-[clamp(1.85rem,4vw,3.4rem)] leading-tight tracking-[0.02em] text-brand sm:text-white">
       {slide.titleLines.join(" ")}
-      <span className="ml-1 inline-block text-[0.55em] align-super text-white/90">
+      <span className="ml-1 inline-block text-[0.55em] align-super text-[#946e41] sm:text-white/90">
         ✦
       </span>
     </span>
@@ -106,7 +105,8 @@ export function HeroBannerSlider({
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#5c7a6a]"
+      aria-label="Featured collections"
+      className="relative mx-3 mt-2 overflow-hidden rounded-2xl border border-border/70 bg-[#faf4ec] shadow-[0_6px_24px_rgba(43,26,22,0.06)] sm:mx-0 sm:mt-0 sm:w-full sm:rounded-none sm:border-0 sm:bg-[#5c7a6a] sm:shadow-none"
       onTouchStart={(event) => {
         touchStartX.current = event.touches[0]?.clientX ?? null;
       }}
@@ -121,9 +121,9 @@ export function HeroBannerSlider({
       }}
     >
       {/* Desktop frame = 10:3 — upload media at 1920×576 for a perfect fit */}
-      <div className="relative aspect-[8/7] w-full min-h-[196px] sm:aspect-[5/2] sm:min-h-[210px] md:aspect-[10/3] md:min-h-[238px] lg:min-h-[280px]">
+      <div className="relative w-full sm:aspect-[5/2] sm:min-h-[210px] md:aspect-[10/3] md:min-h-[238px] lg:min-h-[280px]">
         <div
-          className="flex h-full transition-transform duration-700 ease-in-out"
+          className="flex transition-transform duration-700 ease-in-out motion-reduce:transition-none sm:h-full"
           style={{ transform: `translateX(-${active * 100}%)` }}
         >
           {slides.map((slide, index) => {
@@ -132,22 +132,30 @@ export function HeroBannerSlider({
             return (
               <div
                 key={slide.id}
-                className="relative h-full w-full shrink-0 bg-[#5c7a6a]"
+                className="relative flex w-full shrink-0 flex-col sm:h-full sm:bg-[#5c7a6a]"
                 aria-hidden={index !== active}
               >
-                <MediaFill
-                  src={slide.image}
-                  alt={slide.alt}
-                  priority={index === 0}
-                  quality={95}
-                  className="object-cover object-center"
-                  sizes="100vw"
-                  play={index === active}
-                  videoLoop={!isVideo ? true : false}
-                  onVideoEnded={
-                    index === active && isVideo ? goNext : undefined
-                  }
-                />
+                <div className={cn(
+                  "relative aspect-[4/3] w-full overflow-hidden bg-[#5c7a6a] sm:absolute sm:inset-0 sm:aspect-auto",
+                  isMediaOnly && "flex-1 max-sm:bg-[#281c19]",
+                )}>
+                  <MediaFill
+                    src={slide.image}
+                    alt={slide.alt}
+                    priority={index === 0}
+                    quality={95}
+                    className={cn(
+                      "object-cover object-left sm:object-center",
+                      isMediaOnly && "max-sm:object-contain max-sm:object-center",
+                    )}
+                    sizes="(max-width: 639px) calc(100vw - 32px), 100vw"
+                    play={index === active}
+                    videoLoop={!isVideo}
+                    onVideoEnded={
+                      index === active && isVideo && !reduceMotion ? goNext : undefined
+                    }
+                  />
+                </div>
 
                 {!isMediaOnly ? (
                   <>
@@ -168,21 +176,24 @@ export function HeroBannerSlider({
                       />
                     )}
 
-                    <div className="absolute inset-x-0 bottom-0 flex w-full items-end justify-center bg-gradient-to-t from-black/55 via-black/25 to-transparent px-4 pb-8 pt-10 sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[50%] sm:items-center sm:overflow-hidden sm:bg-none sm:px-6 sm:pb-0 sm:pt-0 md:w-[48%] md:px-8 lg:px-12">
+                    <div className={cn(
+                      "flex w-full flex-1 items-center justify-center px-4 pt-4 sm:absolute sm:inset-y-0 sm:right-0 sm:w-[50%] sm:overflow-hidden sm:px-6 sm:py-0 md:w-[48%] md:px-8 lg:px-12",
+                      slideCount > 1 ? "pb-8" : "pb-5",
+                    )}>
                       <div className="flex max-w-md flex-col items-center text-center">
                         <Image
                           src="/brand/vidyora-monogram-clear.png"
                           alt={BRAND_DISPLAY_NAME}
                           width={120}
                           height={120}
-                          className="h-10 w-10 object-contain drop-shadow-md sm:h-14 sm:w-14 md:h-20 md:w-20 lg:h-24 lg:w-24"
+                          className="hidden object-contain drop-shadow-md sm:block sm:h-14 sm:w-14 md:h-20 md:w-20 lg:h-24 lg:w-24"
                           unoptimized
                         />
-                        <p className="mt-1 font-serif text-[10px] tracking-[0.14em] text-white sm:mt-1 sm:text-sm md:text-base lg:text-lg">
+                        <p className="mt-1 hidden font-serif tracking-[0.14em] text-white sm:block sm:text-sm md:text-base lg:text-lg">
                           {BRAND_DISPLAY_NAME}
                         </p>
                         {slide.eyebrow ? (
-                          <p className="mt-1 text-[8px] tracking-[0.35em] text-white/85 uppercase sm:mt-1.5 sm:text-[10px]">
+                          <p className="text-[10px] font-medium tracking-[0.24em] text-[#805939] uppercase sm:mt-1.5 sm:tracking-[0.35em] sm:text-white/85">
                             {slide.eyebrow}
                           </p>
                         ) : null}
@@ -191,7 +202,7 @@ export function HeroBannerSlider({
                         </div>
                         <p
                           className={cn(
-                            "mt-1 max-w-xs text-[11px] text-white/90 sm:mt-2 sm:text-sm md:text-[15px]",
+                            "mt-1 max-w-xs text-sm leading-snug text-[#6b5246] sm:mt-2 sm:text-white/90 md:text-[15px]",
                             slide.id === "joy-of-dressing" && "italic",
                           )}
                         >
@@ -201,7 +212,7 @@ export function HeroBannerSlider({
                           href={slide.ctaHref}
                           tabIndex={index === active ? undefined : -1}
                           className={cn(
-                            "mt-2.5 inline-flex shrink-0 px-5 py-2 text-[10px] tracking-[0.22em] uppercase transition sm:mt-4 sm:px-7 sm:py-2.5 sm:text-xs md:mt-5",
+                            "mt-3 inline-flex shrink-0 items-center px-5 py-2 text-xs tracking-[0.16em] uppercase transition max-sm:min-h-11 max-sm:rounded-full max-sm:bg-brand max-sm:font-semibold max-sm:text-white sm:mt-4 sm:px-7 sm:py-2.5 sm:tracking-[0.22em] md:mt-5",
                             slide.ctaClassName,
                           )}
                         >
@@ -216,39 +227,22 @@ export function HeroBannerSlider({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Previous banner"
-          className="absolute top-1/2 left-2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#8b2e2e] shadow-md backdrop-blur-sm transition hover:bg-white md:left-4 md:size-14"
-        >
-          <ChevronLeft className="size-6 md:size-7" strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Next banner"
-          className="absolute top-1/2 right-2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#8b2e2e] shadow-md backdrop-blur-sm transition hover:bg-white md:right-4 md:size-14"
-        >
-          <ChevronRight className="size-6 md:size-7" strokeWidth={2} />
-        </button>
-
-        <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 sm:bottom-5">
-          {slides.map((slide, index) => (
-            <button
-              key={slide.id}
-              type="button"
-              aria-label={`Go to slide ${index + 1}`}
-              onClick={() => setActive(index)}
-              className={cn(
-                "h-2 rounded-full transition-all",
-                index === active
-                  ? "w-8 bg-white"
-                  : "w-2 bg-white/55 hover:bg-white/85",
-              )}
-            />
-          ))}
-        </div>
+        {slideCount > 1 ? (
+          <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 flex max-w-full -translate-x-1/2 items-center justify-center rounded-full bg-[#faf4ec]/90 px-2 py-1 sm:bottom-3 sm:bg-transparent">
+            {slides.map((slide, index) => (
+              <span
+                key={slide.id}
+                aria-hidden
+                className={cn(
+                  "mx-0.5 h-1.5 rounded-full transition-all sm:h-2",
+                  index === active
+                    ? "w-6 bg-brand sm:w-8 sm:bg-white"
+                    : "w-1.5 bg-brand/35 sm:w-2 sm:bg-white/55",
+                )}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );

@@ -139,6 +139,7 @@ export function AdminOperationsClient({
           Scheduled Festive &amp; Offer Campaigns
         </h2>
 
+        <p className="mb-3 text-xs text-neutral-500">Campaign times are in India Standard Time.</p>
         <form
           onSubmit={handleCreateCampaign}
           className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
@@ -160,6 +161,7 @@ export function AdminOperationsClient({
           />
           <input
             type="datetime-local"
+            aria-label="Campaign start (IST)"
             required
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
@@ -167,6 +169,7 @@ export function AdminOperationsClient({
           />
           <input
             type="datetime-local"
+            aria-label="Campaign end (IST)"
             required
             value={endsAt}
             onChange={(e) => setEndsAt(e.target.value)}
@@ -196,8 +199,8 @@ export function AdminOperationsClient({
                     </span>
                   ) : null}
                   <p className="text-xs text-muted-foreground">
-                    {new Date(c.startsAt).toLocaleString("en-IN")} →{" "}
-                    {new Date(c.endsAt).toLocaleString("en-IN")}
+                    {new Date(c.startsAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} →{" "}
+                    {new Date(c.endsAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
                   </p>
                 </div>
                 <span

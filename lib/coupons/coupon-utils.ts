@@ -1,5 +1,7 @@
 import type { Coupon } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { scheduledCouponExpiry } from "@/lib/content/campaign-window";
+import { getCouponCampaignWindows } from "@/lib/content/scheduled-campaigns";
 
 export type CouponDiscountResult = {
   coupon: Coupon;
@@ -91,6 +93,11 @@ export async function validateCouponForUser(
   }
   if (now > coupon.expiryDate) {
     return { ok: false, error: "This promo code has expired" };
+  }
+
+  const campaignWindows = await getCouponCampaignWindows([coupon.code]);
+  if (scheduledCouponExpiry(campaignWindows, coupon.code, now) === null) {
+    return { ok: false, error: "This promo code is outside its scheduled campaign" };
   }
 
   if (coupon.usageLimit != null && coupon.usageCount >= coupon.usageLimit) {

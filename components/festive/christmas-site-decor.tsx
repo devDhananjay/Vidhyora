@@ -114,7 +114,6 @@ export function ChristmasSiteDecor() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [show, setShow] = React.useState(false);
   const [animate, setAnimate] = React.useState(false);
-  const [isDesktop, setIsDesktop] = React.useState(true);
   const [jhalarTop, setJhalarTop] = React.useState<number | null>(null);
   const showHomeExtras = pathname === "/";
 
@@ -122,18 +121,9 @@ export function ChristmasSiteDecor() {
     if (!isChristmasSeason()) return;
     setShow(true);
     const reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const deskMq = window.matchMedia("(min-width: 768px)");
-    const sync = () => {
-      setAnimate(!reduceMq.matches);
-      setIsDesktop(deskMq.matches);
-    };
+    const sync = () => setAnimate(!reduceMq.matches);
     sync();
-    const offR = onMqChange(reduceMq, sync);
-    const offD = onMqChange(deskMq, sync);
-    return () => {
-      offR();
-      offD();
-    };
+    return onMqChange(reduceMq, sync);
   }, []);
 
   React.useEffect(() => {
@@ -252,14 +242,14 @@ export function ChristmasSiteDecor() {
       {/* Cord + baubles hang just under sticky header (measured), not buried under z-50 chrome */}
       <div
         className={cn(
-          "absolute left-0 right-0 transition-[opacity] duration-300",
+          "pointer-events-none absolute left-0 right-0 overflow-hidden transition-[opacity] duration-300 md:overflow-visible",
           jhalarTop == null && "opacity-0",
         )}
         style={{ top: jhalarTop ?? 0 }}
         data-vy-festive="christmas-jhalar"
       >
         <svg
-          className="h-[5rem] w-full drop-shadow-sm md:h-[5.5rem]"
+          className="h-5 w-full opacity-60 drop-shadow-sm md:h-[5.5rem] md:opacity-100"
           viewBox="0 0 1200 110"
           preserveAspectRatio="none"
         >
@@ -317,9 +307,8 @@ export function ChristmasSiteDecor() {
           <div
             key={i}
             className={cn(
-              "absolute top-7 md:top-8",
+              "absolute top-8 hidden md:block",
               animate && "vy-xmas-swing",
-              !isDesktop && i > 4 && "hidden",
             )}
             style={{
               left: b.left,
@@ -338,7 +327,7 @@ export function ChristmasSiteDecor() {
         <>
           <div
             className={cn(
-              "absolute bottom-[12%] right-[2%] sm:bottom-[14%] sm:right-[3%] md:right-[4%]",
+              "absolute right-[4%] bottom-[14%] hidden md:block",
               animate && "vy-xmas-santa-bob",
             )}
           >

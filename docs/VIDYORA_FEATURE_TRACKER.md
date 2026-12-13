@@ -34,3 +34,38 @@ Updated continuously after each phase/milestone so progress persists across sess
 | P5-03 | Phase 5 | Personalized Jewellery Builder | P3 | Done | `actions/products/customization.ts`, `components/products/custom-jewellery-builder.tsx`, `app/(storefront)/products/[slug]/page.tsx` |
 | P5-04 | Phase 5 | Enterprise Seller & Super Admin Expansion (Bulk Import, Staff Roles, Campaigns, Feature Flags, Audit Logs) | P2 | Done | `actions/seller/bulk-import.ts`, `actions/seller/staff.ts`, `actions/admin/operations.ts`, `app/seller/products/import/page.tsx`, `app/seller/staff/page.tsx`, `app/admin/operations/page.tsx`, `components/dashboard/dashboard-shell.tsx` |
 | P6-01 | Phase 6 | PWA Manifest, Service Worker, Offline Page & Final Verification | P1 | Done | `app/manifest.ts`, `public/sw.js`, `components/pwa/sw-register.tsx`, `app/(storefront)/offline/page.tsx`, `app/layout.tsx`, `tests/phase5-marketplace.test.ts`, `tests/phase6-pwa-security.test.ts` (live DB E2E & Lighthouse pending live Postgres start) |
+
+## Master checklist re-review · 13 December 2026
+
+See the [implementation review](VIDYORA_IMPLEMENTATION_REVIEW.md) for current acceptance status, verified checks and release blockers. The earlier “Done” entries record phase delivery. Master checklist acceptance is still open for modules with partial scope, missing local persistence or unverified provider workflows.
+
+## Search discovery follow-up · 13 December 2026
+
+| Checklist | Local implementation | Deployment acceptance |
+|---|---|---|
+| §5 Analytics-based trending searches | Mobile and desktop suggestions rank approved catalogue search topics from seven days of successful search activity. A topic needs at least three recorded events. Free-text queries and visitor identifiers are excluded from stored trend data. Cold-start chips use the “Suggested searches” label. | Requires the existing `SearchEvent` table from the expansion migration and sufficient activity after release. |
+| §10 Visual product search | Photo upload and camera matching use colour, edge and contrast embeddings from catalogue images. Results respect price, category and available stock. A scheduled refresh can pick up image changes and re-index same-URL images. | Apply the [additive embedding migration](../prisma/migrations/20261213_visual_search_embeddings/migration.sql) and schedule authenticated `POST /api/cron/visual-search-index` using `CRON_SECRET`. Initial batches must populate the index. This implementation uses a lightweight image descriptor and one reference image per product. Photo-match accuracy across real customer photos needs catalogue QA. |
+
+Local verification covered mobile trending chips, suppression of free-text entries, repeated-visit deduplication, photo ranking, available-stock and price filters, scheduled refresh after a catalogue image changed, and migration replay with cascading product deletion. All 28 automated tests passed.
+
+## Cart pricing follow-up
+
+| Checklist | Local implementation | Rollout status |
+|---|---|---|
+| §§11, 17 Complete curated sets | Checkout carries the server-confirmed set offer through the cart and order. Removing or saving a piece makes the offer ineligible while the set is incomplete. Swaps retain ordinary item pricing. | Production application and live payment acceptance remain open. |
+| §§15, 17 Personalized jewellery | The per-unit crafting fee appears in cart and checkout. Separate engravings on the same SKU keep separate records through order creation. Packing slips show the recorded request. | The [cart migration](../prisma/migrations/20261214_cart_offer_pricing/migration.sql) follows the expansion migration. It backfills existing personalized lines before adding the new uniqueness rule. |
+
+Local checks covered the mobile cart-to-checkout journey, exact set discount allocation, separate engravings and pricing, shared stock across lines, and order persistence in an isolated PostgreSQL transaction. Razorpay sandbox retry, delayed webhooks and reconciliation remain open.
+
+## Production release · 13 December 2026
+
+Release `vidyora-20261213T044554Z` deployed the mobile storefront refresh, Search Trending, Visual Search and both cart pricing fixes. PostgreSQL backups were verified before cutover. The two new migrations applied, all 23 existing cart rows remained, and all 47 eligible catalogue images were indexed. The authenticated image refresh runs every five minutes. The upload directory stayed in place on the production host and public image access was verified after restoring the application directory's original permissions.
+
+Public 390px browser checks passed for home, catalogue, Shop the Look, cart and Visual Search, including search, filter and photo matching interactions. AI Stylist, Mirror, Bridal Studio, Reels, Gift Finder and Tools returned HTTP 200. Production verification exercised the storefront without placing an order or making a payment.
+
+## Rewards and campaign follow-up · 13 December 2026
+
+- Checkout supports a signed-in shopper's eligible points, limited by the existing 25% rule. The wallet amount is held with stock during online payment, restored on an unused hold, recorded once on fulfillment, and restored on cancellation or full return. Coupon and points discounts are mutually exclusive. A late payment queued for refund cannot be converted into an order by a later retry.
+- Scheduled coupon windows now apply to the public offers list and server-side checkout validation. Campaigns without coupons appear as announcements on the offers page during their active window. Admin entry uses IST.
+- Isolated PostgreSQL verification used mocked Razorpay responses for successful fulfillment, repeated confirmations, released holds, a late refund decision, and cancellation. No gateway payment was made. The scheduled coupon was exercised before, within and after its window.
+- The production dependency lockfile remediation reduces the npm runtime audit from 38 findings to 15. The remaining 14 high and 1 moderate findings require further compatibility review. Separate Razorpay sandbox credentials are not configured on production.

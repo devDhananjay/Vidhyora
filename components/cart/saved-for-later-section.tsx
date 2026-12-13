@@ -93,7 +93,7 @@ export function SavedForLaterSection({ items }: SavedForLaterSectionProps) {
               ) : null}
 
               <div className="mb-3 font-semibold">
-                {formatCurrency(Number(item.variant.price))}
+                {formatCurrency(Number(item.variant.price) + Number(item.customization?.extraPrice ?? 0))}
               </div>
 
               <div className="flex gap-2">

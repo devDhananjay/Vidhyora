@@ -530,7 +530,7 @@ export function ProductGallery({
         </div>
       ) : null}
 
-      <div className="group relative aspect-square overflow-hidden rounded-[28px] border border-[#ead9c4]/70 bg-[#f4efea] shadow-[0_20px_50px_rgba(43,26,22,0.08)]">
+      <div className="group relative aspect-square overflow-hidden rounded-2xl border border-[#ead9c4]/70 bg-[#f4efea] shadow-[0_20px_50px_rgba(43,26,22,0.08)] sm:rounded-[28px]">
         <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_55%)]" />
 
         {filterEmpty ? (
@@ -630,7 +630,7 @@ export function ProductGallery({
       </div>
 
       {visibleGallery.length > 1 && !filterEmpty ? (
-        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
+        <div className="flex snap-x gap-2 overflow-x-auto overscroll-x-contain p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-2.5 sm:overflow-visible sm:p-0">
           {visibleGallery.slice(0, 6).map((item, index) => {
             const thumbIsVideo = item.kind === "video" || isVideoUrl(item.url);
             return (
@@ -638,8 +638,9 @@ export function ProductGallery({
                 key={item.id}
                 type="button"
                 onClick={() => setActive(index)}
+                aria-pressed={active === index}
                 className={cn(
-                  "relative aspect-square overflow-hidden rounded-2xl border bg-[#f4efea] transition duration-300",
+                  "relative aspect-square w-14 shrink-0 snap-start overflow-hidden rounded-xl border bg-[#f4efea] transition duration-300 sm:w-auto sm:rounded-2xl",
                   active === index
                     ? "border-[#8b2e2e] shadow-[0_0_0_1px_rgba(139,46,46,0.25)]"
                     : "border-neutral-100 hover:border-[#8b2e2e]/40",
@@ -678,7 +679,7 @@ export function ProductGallery({
                     alt={item.altText || name}
                     fill
                     className="object-cover transition duration-500 hover:scale-105"
-                    sizes="20vw"
+                    sizes="(max-width: 639px) 56px, 20vw"
                   />
                 )}
               </button>

@@ -68,15 +68,16 @@ export function ChooseYourLook({
             }
           }}
         >
-          <div className="relative mx-auto flex h-[340px] items-end justify-center md:h-[420px]">
+          <div className="relative mx-auto flex h-[300px] items-end justify-center md:h-[420px]">
             {looks.map((look, index) => {
               const offset = offsetFromCenter(index, active, looks.length);
               const abs = Math.abs(offset);
-              if (abs > (compactViewport ? 1 : 2)) return null;
+              // Mobile: only the active card — side cards look clipped/premium-breaking.
+              if (abs > (compactViewport ? 0 : 2)) return null;
 
               const scale = abs === 0 ? 1 : abs === 1 ? 0.82 : 0.68;
-              const step1 = compactViewport ? 112 : 168;
-              const step2 = compactViewport ? 190 : 290;
+              const step1 = 168;
+              const step2 = 290;
               const translateX = offset * (abs === 0 ? 0 : abs === 1 ? step1 : step2);
               const zIndex = 30 - abs * 10;
               const opacity = abs === 0 ? 1 : abs === 1 ? 0.92 : 0.78;
@@ -132,7 +133,7 @@ export function ChooseYourLook({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous look"
-            className="absolute left-1 top-1/2 z-40 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/55 text-[#5c1f1f] shadow-sm backdrop-blur-sm transition hover:bg-white/80 md:left-4 md:size-12"
+            className="absolute left-1 top-1/2 z-40 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-[#5c1f1f] shadow-sm backdrop-blur-sm transition hover:bg-white/90 md:left-4 md:size-12"
           >
             <ChevronLeft className="size-5 md:size-6" strokeWidth={1.5} />
           </button>
@@ -140,7 +141,7 @@ export function ChooseYourLook({
             type="button"
             onClick={() => go(1)}
             aria-label="Next look"
-            className="absolute right-1 top-1/2 z-40 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/55 text-[#5c1f1f] shadow-sm backdrop-blur-sm transition hover:bg-white/80 md:right-4 md:size-12"
+            className="absolute right-1 top-1/2 z-40 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-[#5c1f1f] shadow-sm backdrop-blur-sm transition hover:bg-white/90 md:right-4 md:size-12"
           >
             <ChevronRight className="size-5 md:size-6" strokeWidth={1.5} />
           </button>

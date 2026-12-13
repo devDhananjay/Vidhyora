@@ -137,8 +137,8 @@ export function MegaNav({
   }, [openId]);
 
   const mobileStrip = (
-    <div className="border-t border-neutral-100">
-      <div className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="Jewellery categories" className="border-t border-border/60 bg-background">
+      <div className="flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-4 py-2 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {menu.map((item) => {
           const Icon =
             NAV_ICONS[item.id as keyof typeof NAV_ICONS] ?? IconNecklace;
@@ -147,6 +147,7 @@ export function MegaNav({
             <button
               key={item.id}
               type="button"
+              aria-expanded={selected}
               onClick={() => {
                 if (mobileOpenId === item.id) {
                   setMobileOpenId(null);
@@ -156,14 +157,14 @@ export function MegaNav({
                 setMobileOpenId(item.id);
               }}
               className={cn(
-                "flex min-w-[72px] shrink-0 flex-col items-center gap-1 rounded-xl px-2 py-2 transition sm:min-w-[76px]",
+                "flex min-h-11 min-w-[4.25rem] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 transition",
                 selected
-                  ? "bg-[#8b2e2e]/10 text-[#8b2e2e]"
-                  : "text-[#8b2e2e] hover:bg-[#8b2e2e]/5",
+                  ? "border-brand/25 bg-accent text-brand"
+                  : "border-transparent text-brand hover:bg-secondary",
               )}
             >
-              <Icon className="size-5 text-[#8b2e2e]" />
-              <span className="max-w-[4.75rem] truncate text-center text-[10px] font-semibold tracking-[0.04em] text-[#8b2e2e] uppercase sm:max-w-none sm:text-[10px] sm:tracking-[0.06em]">
+              <Icon className="size-5" />
+              <span className="text-center text-[11px] font-medium whitespace-nowrap">
                 {item.label}
               </span>
             </button>
@@ -172,7 +173,7 @@ export function MegaNav({
       </div>
 
       {mobileActive ? (
-        <div className="border-t border-border bg-background px-3 pb-4 pt-2">
+        <div className="max-h-[55dvh] overflow-y-auto overscroll-contain border-t border-border bg-background px-4 pb-4 pt-3">
           <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {mobileActive.sidebar.map((tab) => {
               const selected = mobileSidebar === tab;
@@ -208,7 +209,7 @@ export function MegaNav({
           </Link>
         </div>
       ) : null}
-    </div>
+    </nav>
   );
 
   if (mobileOnly) return mobileStrip;

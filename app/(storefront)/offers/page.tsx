@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Tag } from "lucide-react";
+import { getLiveCampaignAnnouncements } from "@/lib/content/scheduled-campaigns";
 import { getPublicOffers } from "@/actions/content/get-offers";
 import { CONTESTS } from "@/lib/content/contests";
 import { getSiteSettings } from "@/lib/content/get-site-settings";
@@ -31,9 +32,10 @@ const STATUS_CLASS = {
 } as const;
 
 export default async function OffersPage() {
-  const [offers, siteSettings] = await Promise.all([
+  const [offers, siteSettings, campaigns] = await Promise.all([
     getPublicOffers(),
     getSiteSettings(),
+    getLiveCampaignAnnouncements(new Date()),
   ]);
   const { supportEmail } = siteSettings.contact;
 
@@ -51,6 +53,22 @@ export default async function OffersPage() {
           style contests on 316L stainless steel jewellery. Sign in to apply
           codes — limits are capped so savings stay fair.
         </p>
+
+        {campaigns.length > 0 ? (
+          <section aria-label="Live campaigns" className="mt-8 grid gap-3 sm:grid-cols-2">
+            {campaigns.map((campaign) => (
+              <article key={campaign.id} className="rounded-xl border border-border bg-white p-4">
+                <h2 className="font-serif text-lg text-brand">{campaign.title}</h2>
+                {campaign.description ? <p className="mt-1 text-sm text-neutral-600">{campaign.description}</p> : null}
+                <p className="mt-2 text-xs text-neutral-600">
+                  Ends {new Intl.DateTimeFormat("en-IN", {
+                    dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
+                  }).format(campaign.endsAt)} IST
+                </p>
+              </article>
+            ))}
+          </section>
+        ) : null}
 
         <h2 className="mt-12 font-serif text-3xl text-brand">
           Live coupon codes

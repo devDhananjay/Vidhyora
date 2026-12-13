@@ -216,7 +216,7 @@ export function StyleStories({
             <p className="text-xs tracking-[0.2em] text-primary uppercase">
               {eyebrow}
             </p>
-            <h2 className="mt-2 font-serif text-4xl text-primary md:text-5xl">
+            <h2 className="mt-2 font-serif text-[clamp(1.75rem,7vw,2.25rem)] text-primary md:text-5xl">
               {title}
             </h2>
             <span className="mx-auto mt-4 block h-px w-12 bg-primary/35" />
@@ -225,7 +225,7 @@ export function StyleStories({
             </p>
           </div>
 
-          <div className="relative mx-auto mt-8 h-[360px] max-w-5xl md:mt-10 md:h-[440px]">
+          <div className="relative mx-auto mt-8 h-[320px] max-w-5xl md:mt-10 md:h-[440px]">
             <StoryCard
               story={prev}
               isActive={false}
@@ -240,7 +240,7 @@ export function StyleStories({
               <StoryCard
                 story={active}
                 isActive
-                positionClassName="relative h-[320px] w-full md:h-[400px]"
+                positionClassName="relative h-[280px] w-full md:h-[400px]"
                 onSelect={() => setOpen(true)}
               />
             </div>
@@ -259,7 +259,7 @@ export function StyleStories({
               <button
                 type="button"
                 onClick={() => go(-1)}
-                className="rounded-full border border-neutral-200 bg-white/90 p-2 shadow-sm"
+                className="flex size-11 items-center justify-center rounded-full border border-neutral-200 bg-white/90 shadow-sm"
                 aria-label="Previous story"
               >
                 <ChevronLeft className="size-5 text-primary" />
@@ -267,7 +267,7 @@ export function StyleStories({
               <button
                 type="button"
                 onClick={() => go(1)}
-                className="rounded-full border border-neutral-200 bg-white/90 p-2 shadow-sm"
+                className="flex size-11 items-center justify-center rounded-full border border-neutral-200 bg-white/90 shadow-sm"
                 aria-label="Next story"
               >
                 <ChevronRight className="size-5 text-primary" />

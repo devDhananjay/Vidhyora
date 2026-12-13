@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
+import type { CheckoutReward } from "@/lib/loyalty/checkout-rewards";
 import type { CartSummary } from "@/types/cart";
 import { ShieldCheck, Zap } from "lucide-react";
 import {
@@ -24,6 +25,7 @@ type AddressLite = {
 
 type CheckoutSummaryProps = {
   summary: CartSummary;
+  reward?: CheckoutReward | null;
   cart?: CartWithItems;
   itemCount: number;
   selectedAddressId?: string;
@@ -73,6 +75,7 @@ function loadRazorpayScript(): Promise<void> {
 
 export function CheckoutSummary({
   summary: initialSummary,
+  reward,
   cart,
   itemCount,
   selectedAddressId,
@@ -86,11 +89,13 @@ export function CheckoutSummary({
   const [giftMessage, setGiftMessage] = useState("");
   const [occasionNote, setOccasionNote] = useState("");
   const [fastDelivery, setFastDelivery] = useState(false);
+  const [useRewards, setUseRewards] = useState(false);
+  const activeReward = useRewards && !initialSummary.couponCode ? reward : null;
 
   const summary = useMemo(() => {
     if (!cart) return initialSummary;
     return calculateCartSummary(cart, {
-      discount: initialSummary.discount,
+      discount: activeReward?.discountInr ?? initialSummary.discount,
       couponCode: initialSummary.couponCode,
       freeShippingThreshold: initialSummary.freeShippingThreshold,
       shippingFee: initialSummary.shippingFee,
@@ -99,7 +104,7 @@ export function CheckoutSummary({
       useFastDelivery: fastDelivery,
       gstPercent: initialSummary.gstPercent,
     });
-  }, [cart, initialSummary, fastDelivery]);
+  }, [cart, initialSummary, fastDelivery, activeReward]);
 
   const handlePlaceOrder = async () => {
     const usingGuest = Boolean(guestAddress);
@@ -149,6 +154,10 @@ export function CheckoutSummary({
       }
       if (occasionNote.trim()) {
         formData.append("occasionNote", occasionNote.trim());
+      }
+      if (activeReward) {
+        formData.append("rewardPoints", String(activeReward.pointsUsed));
+        formData.append("rewardDiscountPaise", String(Math.round(activeReward.discountInr * 100)));
       }
       if (buyNowItemId) {
         formData.append("buyNowItemId", buyNowItemId);
@@ -276,10 +285,18 @@ export function CheckoutSummary({
           </div>
         ) : null}
 
+        {reward ? (
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-white p-2 text-sm">
+            <input type="checkbox" checked={useRewards} disabled={isPending}
+              onChange={(event) => setUseRewards(event.target.checked)} />
+            Use {reward.pointsUsed} Vidyora Points for {formatCurrency(reward.discountInr)} off
+          </label>
+        ) : null}
+
         {summary.discount > 0 ? (
           <div className="flex justify-between text-green-700">
             <span>
-              Coupon
+              {activeReward ? "Vidyora Points" : "Coupon"}
               {summary.couponCode ? (
                 <span className="ml-1 font-mono text-xs">
                   ({summary.couponCode})

@@ -105,6 +105,11 @@ export default async function PackingSlipPage({
                   <p className="text-sm text-neutral-700">
                     Qty: {slip.quantity}
                   </p>
+                  {slip.customization ? (
+                    <p className="mt-2 rounded bg-neutral-50 p-2 text-sm">
+                      {slip.customization}
+                    </p>
+                  ) : null}
                   {slip.giftMessage ? (
                     <p className="mt-2 rounded bg-neutral-50 p-2 text-sm italic">
                       Gift note: {slip.giftMessage}

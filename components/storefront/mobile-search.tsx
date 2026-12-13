@@ -13,10 +13,10 @@ import {
   readRecentSearches,
   saveRecentSearch,
   splitHighlightSegments,
-  TRENDING_SEARCH_CHIPS,
 } from "@/lib/search/recent-searches";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { useSearchTopics } from "@/lib/hooks/use-search-topics";
 
 type SuggestItem = {
   id: string;
@@ -39,24 +39,29 @@ const POPULAR: Array<
   { label: "Wedding", href: "/collections/wedding" },
 ];
 
-export function MobileSearchButton({ className }: { className?: string }) {
+export function MobileSearchButton() {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         aria-label="Search jewellery"
-        className={cn(
-          "rounded-full p-2 text-brand hover:bg-brand/5 md:hidden",
-          className,
-        )}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-white px-3.5 text-left text-sm text-[#6b625c]"
         onClick={() => setOpen(true)}
       >
-        <Search className="size-5" strokeWidth={1.5} />
+        <Search className="size-[18px] shrink-0 text-brand" strokeWidth={1.5} />
+        <span className="truncate">Search jewellery</span>
       </button>
       {open ? (
-        <MobileSearchOverlay onClose={() => setOpen(false)} />
+        <MobileSearchOverlay onClose={() => {
+          setOpen(false);
+          triggerRef.current?.focus();
+        }} />
       ) : null}
     </>
   );
@@ -64,6 +69,7 @@ export function MobileSearchButton({ className }: { className?: string }) {
 
 function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const { chips, trending } = useSearchTopics(true);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -149,11 +155,6 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
     router.push(`${ROUTES.search}?q=${encodeURIComponent(q)}`);
   }
 
-  function goProduct(slug: string) {
-    onClose();
-    router.push(`/products/${slug}`);
-  }
-
   if (!mounted) return null;
 
   const trimmed = query.trim();
@@ -190,7 +191,7 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             value={voice.listening && voice.interim ? voice.interim : query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={
-              voice.listening ? "Listening… speak now" : "Search gold, diamond, rings…"
+              voice.listening ? "Listening… speak now" : "Search jewellery"
             }
             autoComplete="off"
             enterKeyHint="search"
@@ -198,13 +199,11 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-label="Search jewellery"
             className={cn(
-              "h-11 w-full rounded-full border border-border bg-[#faf8f6] py-2 pr-28 pl-11 text-base text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              "h-11 w-full rounded-xl border border-border bg-[#faf8f6] py-2 pr-18 pl-3 text-base text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              trimmed && "pr-24",
               voice.listening && "border-brand ring-2 ring-brand/15",
             )}
           />
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-brand">
-            <Search className="size-4" strokeWidth={1.75} />
-          </span>
           <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
             {trimmed ? (
               <button
@@ -238,13 +237,6 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             />
           </div>
         </form>
-        <button
-          type="button"
-          onClick={onClose}
-          className="shrink-0 px-1.5 text-sm font-medium text-[#8b2e2e]"
-        >
-          Cancel
-        </button>
       </div>
       {voice.error ? (
         <p className="border-b border-border bg-white px-4 py-2 text-xs text-[#8b2e2e]">
@@ -298,10 +290,10 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
 
             <div>
               <p className="mb-3 text-[11px] tracking-[0.18em] text-[#c4a574] uppercase">
-                Trending searches
+                {trending ? "Trending searches" : "Suggested searches"}
               </p>
               <div className="flex flex-wrap gap-2">
-                {TRENDING_SEARCH_CHIPS.map((chip) => (
+                {chips.map((chip) => (
                   <button
                     key={chip.label}
                     type="button"

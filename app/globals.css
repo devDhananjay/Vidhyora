@@ -45,6 +45,18 @@
   color: var(--brand);
 }
 
+/* Mobile polish: kill sideways bleed without changing desktop layout */
+.storefront-main {
+  overflow-x: clip;
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .storefront-main {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
 .dark {
   /* Warm jewellery dark — not cold grey / purple */
   --background: #140e0c;

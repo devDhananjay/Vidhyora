@@ -8,7 +8,7 @@ export function FooterLiveChatButton() {
       onClick={() => {
         window.dispatchEvent(new CustomEvent("vidyora:open-support-chat"));
       }}
-      className="flex size-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+      className="flex size-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
     >
       <svg
         viewBox="0 0 24 24"

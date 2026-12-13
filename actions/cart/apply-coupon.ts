@@ -2,17 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { cartLineSubtotal } from "@/lib/cart/line-pricing";
 import { getOrCreateCartSession } from "@/lib/cart/cart-session";
 import { validateCouponForUser } from "@/lib/coupons/coupon-utils";
 import type { ActionResult } from "@/lib/utils";
-
-function cartSubtotal(
-  items: Array<{ quantity: number; variant: { price: unknown } }>,
-) {
-  return items.reduce((sum, item) => {
-    return sum + Number(item.variant.price) * item.quantity;
-  }, 0);
-}
 
 export async function applyCoupon(
   formData: FormData,
@@ -26,7 +19,7 @@ export async function applyCoupon(
       include: {
         items: {
           where: { savedForLater: false },
-          include: { variant: true },
+          include: { variant: true, customization: true },
         },
       },
     });
@@ -35,7 +28,7 @@ export async function applyCoupon(
       return { success: false, error: "Your cart is empty" };
     }
 
-    const subtotal = cartSubtotal(cart.items);
+    const subtotal = cartLineSubtotal(cart.items);
     const validated = await validateCouponForUser(
       code,
       owner.userId,

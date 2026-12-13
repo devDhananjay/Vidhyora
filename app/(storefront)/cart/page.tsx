@@ -1,3 +1,4 @@
+import { cartUnitPrices } from "@/lib/cart/line-pricing";
 import type { Metadata } from "next";
 import { getCart } from "@/actions/cart/get-cart";
 import { getPublicOffers } from "@/actions/content/get-offers";
@@ -38,6 +39,7 @@ export default async function CartPage({
     return <EmptyCart />;
   }
 
+  const unitPrices = cartUnitPrices(activeItems);
   const subtotal = calculateCartSubtotal(cart);
   const [applied, offers, commerce] = await Promise.all([
     resolveCartCouponDiscount(cart.couponCode, cart.userId, subtotal),
@@ -98,7 +100,7 @@ export default async function CartPage({
             </div>
             <div className="space-y-4">
               {activeItems.map((item) => (
-                <CartItemCard key={item.id} item={item} />
+                <CartItemCard key={item.id} item={item} unitPrice={unitPrices.get(item.id)! / 100} />
               ))}
             </div>
           </div>

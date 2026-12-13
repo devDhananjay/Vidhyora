@@ -90,6 +90,7 @@ export async function getPackingSlipData(orderItemIds: string[]) {
       },
       product: { select: { name: true, thumbnail: true } },
       variant: { select: { sku: true, attributes: true } },
+      customization: { select: { specSummary: true } },
     },
     orderBy: { order: { createdAt: "asc" } },
   });
@@ -105,5 +106,6 @@ export async function getPackingSlipData(orderItemIds: string[]) {
     customerPhone: item.order.user.phone,
     sku: item.variant.sku,
     giftMessage: item.order.giftMessage,
+    customization: item.customization?.specSummary ?? null,
   }));
 }

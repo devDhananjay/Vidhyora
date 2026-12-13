@@ -1,15 +1,11 @@
+import { cartLineSubtotal, cartUnitPrices } from "@/lib/cart/line-pricing";
 import { giftPackagingFeeForItems } from "@/lib/cart/gift-packaging";
 import { taxAmountFromGross } from "@/lib/tax/jewellery-gst";
 import { DEFAULT_COMMERCE_SETTINGS } from "@/lib/validations/site-settings";
 import type { CartWithItems, CartSummary } from "@/types/cart";
 
 export function calculateCartSubtotal(cart: CartWithItems): number {
-  const items = cart.items.filter((item) => !item.savedForLater);
-
-  return items.reduce((sum, item) => {
-    const price = Number(item.variant.price);
-    return sum + price * item.quantity;
-  }, 0);
+  return cartLineSubtotal(cart.items);
 }
 
 export function calculateCartMrpTotal(cart: CartWithItems): number {
@@ -22,7 +18,7 @@ export function calculateCartMrpTotal(cart: CartWithItems): number {
         item.product.compareAtPrice ??
         selling,
     );
-    return sum + Math.max(mrp, selling) * item.quantity;
+    return sum + (Math.max(mrp, selling) + Number(item.customization?.extraPrice ?? 0)) * item.quantity;
   }, 0);
 }
 
@@ -58,8 +54,9 @@ export function calculateCartSummary(
   const productDiscount = Math.max(0, mrpTotal - subtotal);
   const discount = Math.min(Math.max(0, options?.discount ?? 0), subtotal);
   const taxable = Math.max(0, subtotal - discount);
+  const unitPrices = cartUnitPrices(items);
   const tax = items.reduce((sum, item) => {
-    const lineGross = Number(item.variant.price) * item.quantity;
+    const lineGross = unitPrices.get(item.id)! * item.quantity / 100;
     const share = subtotal > 0 ? lineGross / subtotal : 0;
     const lineTaxable = Math.max(0, lineGross - discount * share);
     return sum + taxAmountFromGross(lineTaxable, Number(item.product.tax));
@@ -104,21 +101,19 @@ export function getCartItemCount(cart: CartWithItems): number {
 
 /** True when any active line exceeds available stock (including fully OOS). */
 export function cartHasStockIssue(cart: CartWithItems): boolean {
-  return cart.items
-    .filter((item) => !item.savedForLater)
-    .some((item) => {
-      const available = item.variant.stock - item.variant.reservedStock;
-      return available < item.quantity;
-    });
+  return cartStockIssueMessage(cart) !== null;
 }
 
 export function cartStockIssueMessage(cart: CartWithItems): string | null {
+  const quantities = new Map<string, number>();
   for (const item of cart.items.filter((i) => !i.savedForLater)) {
     const available = item.variant.stock - item.variant.reservedStock;
+    const quantity = (quantities.get(item.variantId) ?? 0) + item.quantity;
+    quantities.set(item.variantId, quantity);
     if (available <= 0) {
       return `Remove out-of-stock items to checkout (${item.product.name})`;
     }
-    if (available < item.quantity) {
+    if (available < quantity) {
       return `${item.product.name} — only ${available} left. Update quantity to continue.`;
     }
   }

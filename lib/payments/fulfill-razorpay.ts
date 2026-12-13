@@ -1,4 +1,6 @@
 import prisma from "@/lib/prisma";
+import { RewardBalanceChangedError } from "@/lib/loyalty/checkout-rewards";
+import { cartLineInclude } from "@/lib/cart/cart-lines";
 import { recordEarningsForOrder } from "@/lib/payouts/record-earnings";
 import { creditPurchaseRewards } from "@/lib/loyalty/loyalty-engine";
 import {
@@ -12,6 +14,7 @@ import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { razorpayService } from "@/lib/payments/razorpay-service";
 import {
   consumeCheckoutStockHold,
+  parseHoldSnapshot,
   type CheckoutSnapshot,
 } from "@/lib/orders/checkout-stock-hold";
 import { refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
@@ -45,6 +48,7 @@ function buildSnapshotOrderLines(snapshot: CheckoutSnapshot): PlaceOrderLine[] {
     variantId: item.variantId,
     quantity: item.quantity,
     giftPackaging: item.giftPackaging,
+    customization: item.customization,
     product: {
       name: item.productName,
       sellerId: item.sellerId,
@@ -174,7 +178,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
           };
         }
 
-        const { snapshot } = await consumeCheckoutStockHold(
+        const { snapshot, consumed } = await consumeCheckoutStockHold(
           tx,
           input.razorpayOrderId,
         );
@@ -187,6 +191,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
         }
 
         if (snapshot) {
+          if (snapshot.rewardRefundRequired) throw new RewardBalanceChangedError();
           if (snapshot.expectedTotalPaise !== paidPaise) {
             throw new Error(
               "Payment total mismatch against checkout snapshot.",
@@ -210,6 +215,8 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
             discount: snapshot.discount,
             couponCode: snapshot.couponCode,
             couponId: snapshot.couponId,
+            reward: snapshot.reward,
+            rewardAlreadyReserved: consumed,
           });
 
           await tx.payment.create({
@@ -269,7 +276,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
           include: {
             items: {
               where: { savedForLater: false },
-              include: { product: true, variant: true },
+              include: cartLineInclude,
             },
           },
         });
@@ -386,15 +393,44 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
       }
     }
 
+    if (error instanceof RewardBalanceChangedError) {
+      // Once a late payment is queued for refund, a later retry must not create an order.
+      const completed = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`
+          SELECT pg_advisory_xact_lock(88442201, hashtext(${input.razorpayOrderId}))
+        `;
+        const existingPayment = await tx.payment.findUnique({
+          where: { transactionId: input.razorpayOrderId },
+          select: { orderId: true, order: { select: { orderNumber: true } } },
+        });
+        if (existingPayment) {
+          return { orderId: existingPayment.orderId, orderNumber: existingPayment.order.orderNumber, created: false };
+        }
+        const hold = await tx.checkoutStockHold.findUnique({ where: { razorpayOrderId: input.razorpayOrderId } });
+        const saved = parseHoldSnapshot(hold?.lines);
+        if (hold && saved?.reward && !saved.rewardRefundRequired) {
+          if (typeof hold.lines !== "object" || !hold.lines || Array.isArray(hold.lines)) throw error;
+          await tx.checkoutStockHold.update({
+            where: { id: hold.id },
+            data: { lines: { ...hold.lines, snapshot: { ...(hold.lines.snapshot as import("@prisma/client").Prisma.InputJsonObject), rewardRefundRequired: true } } },
+          });
+        }
+        return null;
+      });
+      if (completed) return completed;
+    }
+
     if (
-      error instanceof Error &&
-      error.message.includes("enough available stock")
+      error instanceof RewardBalanceChangedError ||
+      (error instanceof Error && error.message.includes("enough available stock"))
     ) {
       try {
-        await refundRazorpayIfNeeded(input.razorpayPaymentId, paidPaise / 100);
-        throw new Error(
-          "An item sold out after your payment session expired. An automatic refund has been initiated.",
-        );
+        const refund = await refundRazorpayIfNeeded(input.razorpayPaymentId, paidPaise / 100);
+        if (!refund.skipped) {
+          throw new Error(
+            "Availability changed after your payment session expired. An automatic refund has been initiated.",
+          );
+        }
       } catch (refundError) {
         if (
           refundError instanceof Error &&

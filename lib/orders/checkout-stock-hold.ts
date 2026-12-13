@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { debitCheckoutPoints, releaseCheckoutPoints, type CheckoutReward } from "@/lib/loyalty/checkout-rewards";
 
 export const CHECKOUT_HOLD_TTL_MS = 30 * 60 * 1000;
 
@@ -15,6 +16,7 @@ export type CheckoutSnapshotLine = {
   sellerId: string;
   quantity: number;
   price: number;
+  customization?: { specSummary: string; extraPrice: number; customData: Prisma.JsonValue } | null;
   taxPercent: number;
   productName: string;
   sku: string;
@@ -41,6 +43,8 @@ export type CheckoutSnapshot = {
     fastDeliveryFee: number;
   };
   expectedTotalPaise: number;
+  reward?: CheckoutReward;
+  rewardRefundRequired?: boolean;
   items: CheckoutSnapshotLine[];
 };
 
@@ -116,12 +120,14 @@ async function releaseCheckoutHoldById(holdId: string) {
 
     const hold = await tx.checkoutStockHold.findUnique({
       where: { id: holdId },
-      select: { lines: true },
+      select: { lines: true, userId: true },
     });
     if (!hold) return;
 
     const lines = parseLines(hold.lines);
     await applyReservedDelta(tx, lines, "decrement");
+    const reward = parseHoldSnapshot(hold.lines)?.reward;
+    if (reward) await releaseCheckoutPoints(tx, hold.userId, reward.pointsUsed);
   });
 }
 
@@ -213,6 +219,7 @@ export async function createCheckoutStockHold(input: {
 
   await prisma.$transaction(async (tx) => {
     await applyReservedDelta(tx, lines, "increment");
+    if (input.snapshot?.reward) await debitCheckoutPoints(tx, input.userId, input.snapshot.reward.pointsUsed);
     await tx.checkoutStockHold.create({
       data: {
         razorpayOrderId: input.razorpayOrderId,

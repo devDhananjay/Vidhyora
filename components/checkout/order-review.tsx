@@ -1,3 +1,4 @@
+import { cartUnitPrices } from "@/lib/cart/line-pricing";
 import Image from "next/image";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils";
@@ -10,6 +11,7 @@ type OrderReviewProps = {
 };
 
 export function OrderReview({ items }: OrderReviewProps) {
+  const unitPrices = cartUnitPrices(items);
   return (
     <div className="rounded-xl border p-4 sm:p-6">
       <div className="mb-4 flex items-center gap-2">
@@ -19,6 +21,7 @@ export function OrderReview({ items }: OrderReviewProps) {
 
       <div className="space-y-4">
         {items.map((item) => {
+          const price = unitPrices.get(item.id)! / 100;
           const attributes = item.variant.attributes as Record<
             string,
             string
@@ -63,12 +66,15 @@ export function OrderReview({ items }: OrderReviewProps) {
 
                 <div className="flex items-center gap-3 text-sm">
                   <span className="font-medium">
-                    {formatCurrency(Number(item.variant.price))}
+                    {formatCurrency(price)}
                   </span>
                   <span className="text-muted-foreground">
                     Qty: {item.quantity}
                   </span>
                 </div>
+                {item.customization ? (
+                  <p className="text-xs text-muted-foreground">{item.customization.specSummary} · Crafting fee included</p>
+                ) : null}
                 {item.giftPackaging ? (
                   <p className="text-xs font-medium text-[#2f6b4f]">
                     Gift packaging included
@@ -80,7 +86,7 @@ export function OrderReview({ items }: OrderReviewProps) {
                 <span className="text-sm font-normal text-muted-foreground sm:hidden">
                   Line total
                 </span>
-                {formatCurrency(Number(item.variant.price) * item.quantity)}
+                {formatCurrency(price * item.quantity)}
               </div>
             </div>
           );

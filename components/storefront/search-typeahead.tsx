@@ -13,10 +13,10 @@ import {
   removeRecentSearch,
   saveRecentSearch,
   splitHighlightSegments,
-  TRENDING_SEARCH_CHIPS,
 } from "@/lib/search/recent-searches";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { useSearchTopics } from "@/lib/hooks/use-search-topics";
 
 type SuggestItem = {
   id: string;
@@ -80,6 +80,7 @@ export function SearchTypeahead({
   const [collections, setCollections] = useState<SuggestCollection[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const { chips, trending } = useSearchTopics(open);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -371,10 +372,10 @@ export function SearchTypeahead({
               <div>
                 <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-[#b08d57] uppercase">
                   <TrendingUp className="size-3" />
-                  Trending searches
+                  {trending ? "Trending searches" : "Suggested searches"}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {TRENDING_SEARCH_CHIPS.map((chip) => (
+                  {chips.map((chip) => (
                     <button
                       key={chip.label}
                       type="button"

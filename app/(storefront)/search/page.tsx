@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import prisma from "@/lib/prisma";
+import { SearchImpression } from "@/components/search/search-impression";
 import { ProductGrid } from "@/components/products/product-grid";
 import { ProductCard } from "@/components/products/product-card";
 import { TanishqFilterBar } from "@/components/products/tanishq-filter-bar";
@@ -113,6 +114,7 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <SearchImpression query={query} resultCount={total} />
       <h1 className="mb-3 font-serif text-3xl text-brand sm:text-4xl">
         {title}{" "}
         <span className="text-base font-sans text-neutral-400 sm:text-lg">

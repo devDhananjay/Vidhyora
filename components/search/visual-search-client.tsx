@@ -15,6 +15,7 @@ import { formatCurrency } from "@/lib/utils";
 const CATEGORIES = ["", "Earrings", "Necklaces", "Rings", "Bangles", "Bracelets", "Mangalsutra"];
 
 export function VisualSearchClient() {
+  const cameraRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string>("");
@@ -82,8 +83,7 @@ export function VisualSearchClient() {
               Search Jewellery by Photo
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-neutral-600">
-              Snap or upload any jewellery inspiration photo to discover visually similar
-              anti-tarnish, gold-finish, and ethnic designs in stock on Vidyora.
+              Upload a reference photo to compare it with in-stock jewellery images from Vidyora.
             </p>
           </div>
           <Link
@@ -100,10 +100,17 @@ export function VisualSearchClient() {
               ref={inputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              capture="environment"
               onChange={handleSelectFile}
               className="hidden"
               id="visual-search-file"
+            />
+            <input
+              ref={cameraRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              onChange={handleSelectFile}
+              className="hidden"
             />
             {preview ? (
               <div className="relative h-60 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#faf8f6]">
@@ -117,11 +124,13 @@ export function VisualSearchClient() {
                 <button
                   type="button"
                   aria-label="Remove image"
+                  disabled={pending}
                   onClick={() => {
                     setPreview(null);
                     setImageBase64("");
                     setOutput(null);
                     if (inputRef.current) inputRef.current.value = "";
+                    if (cameraRef.current) cameraRef.current.value = "";
                   }}
                   className="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full bg-white shadow"
                 >
@@ -129,25 +138,37 @@ export function VisualSearchClient() {
                 </button>
               </div>
             ) : (
-              <label
-                htmlFor="visual-search-file"
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
                 className="flex h-60 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#d8c8b6] bg-[#faf8f6] p-6 text-center transition hover:border-[#8b2e2e]"
               >
                 <Upload className="size-8 text-[#8b2e2e]" />
                 <span className="mt-3 text-sm font-semibold text-[#2b1a16]">
-                  Take Photo or Upload Jewellery Image
+                  Upload a jewellery photo
                 </span>
                 <span className="mt-1 text-xs text-neutral-500">
                   JPG, PNG, or WebP up to 5 MB · Processed securely without public retention
                 </span>
-              </label>
+              </button>
             )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => cameraRef.current?.click()}
+              className="w-full"
+            >
+              <Camera className="size-4" />
+              Take a photo
+            </Button>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+              <label htmlFor="visual-search-category" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                 Optional Category Filter
               </label>
               <select
+                id="visual-search-category"
                 value={categoryHint}
                 onChange={(e) => setCategoryHint(e.target.value)}
                 className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm"
@@ -161,12 +182,14 @@ export function VisualSearchClient() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+              <label htmlFor="visual-search-price" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                 Max Price (₹, optional)
               </label>
               <input
+                id="visual-search-price"
                 type="number"
                 min={100}
+                max={500000}
                 placeholder="e.g. 1500"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
@@ -197,30 +220,28 @@ export function VisualSearchClient() {
           <div className="lg:col-span-8">
             {output ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#faf8f6] px-4 py-3 text-xs text-neutral-700">
-                  <span>
-                    Detected finish tone:{" "}
-                    <strong className="text-[#8b2e2e]">{output.detectedTone}</strong>
-                    {output.detectedCategoryHint
-                      ? ` · Filter: ${output.detectedCategoryHint}`
-                      : ""}
-                  </span>
-                  <span className="text-neutral-500">
-                    Showing visually similar active pieces (not guaranteed exact replicas)
-                  </span>
-                </div>
-
                 {output.matches.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-neutral-200 p-10 text-center">
+                  <div className="rounded-2xl border border-dashed border-neutral-200 p-10 text-center" role="status">
                     <p className="font-medium text-[#2b1a16]">
-                      No visually similar in-stock items matched your filters
+                      {output.indexReady
+                        ? "No in-stock catalogue images matched these filters."
+                        : "Photo matching is temporarily unavailable."}
                     </p>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      Try clearing the max price or category filter to explore more styles.
-                    </p>
+                    {output.indexReady ? (
+                      <p className="mt-1 text-xs text-neutral-500">
+                        Try clearing the max price or category filter.
+                      </p>
+                    ) : (
+                      <Link href="/products" className="mt-2 inline-block text-sm text-brand underline">
+                        Browse jewellery
+                      </Link>
+                    )}
                   </div>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <h2 className="font-serif text-lg text-brand sm:col-span-2 lg:col-span-3">
+                      Closest catalogue images{output.category ? ` in ${output.category}` : ""}
+                    </h2>
                     {output.matches.map((item) => (
                       <Link
                         key={item.id}
@@ -228,17 +249,16 @@ export function VisualSearchClient() {
                         className="group rounded-2xl border border-neutral-200 bg-white p-3 transition hover:border-[#8b2e2e]/50"
                       >
                         <div className="relative aspect-square overflow-hidden rounded-xl bg-[#faf8f6]">
-                          {item.image ? (
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              className="object-cover transition group-hover:scale-105"
-                            />
-                          ) : null}
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            fill
+                            sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+                            className="object-cover transition group-hover:scale-105"
+                          />
                         </div>
                         <p className="mt-2.5 text-[11px] font-medium text-[#8b2e2e]">
-                          {item.similarityReason}
+                          {item.categoryName}
                         </p>
                         <h3 className="mt-0.5 line-clamp-1 text-sm font-semibold text-[#2b1a16]">
                           {item.name}
@@ -258,8 +278,8 @@ export function VisualSearchClient() {
                   Upload a Reference Photo to Start
                 </h2>
                 <p className="mt-1.5 max-w-md text-xs text-neutral-500">
-                  We analyze dominant metal tones and silhouettes to match real Vidyora
-                  catalogue pieces that are currently in stock.
+                  We compare colour, edges and contrast with indexed catalogue images.
+                  Results are approximate and depend on the photo.
                 </p>
               </div>
             )}

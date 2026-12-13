@@ -72,7 +72,7 @@ export function ExploreTraditions({
         </h2>
 
         <div className="mt-10 grid gap-4 lg:grid-cols-[1.55fr_1fr] lg:gap-5">
-          <div className="relative min-h-[420px] overflow-hidden rounded-[22px] border border-[#e8d9c8] bg-[#fffaf4] shadow-[0_20px_50px_rgba(60,35,25,0.1)] md:min-h-[520px]">
+          <div className="relative min-h-[320px] overflow-hidden rounded-[22px] border border-[#e8d9c8] bg-[#fffaf4] shadow-[0_20px_50px_rgba(60,35,25,0.1)] md:min-h-[520px]">
             <div className="absolute inset-0">
               <MediaFill
                 key={current.id}
@@ -140,7 +140,7 @@ export function ExploreTraditions({
             </div>
           </div>
 
-          <div className="flex min-h-[420px] gap-2 md:min-h-[520px] md:gap-3">
+          <div className="hidden min-h-[420px] gap-2 lg:flex md:min-h-[520px] md:gap-3">
             {sideCards.map((tradition, index) => {
               const realIndex = traditions.findIndex(
                 (item) => item.id === tradition.id,
@@ -187,29 +187,33 @@ export function ExploreTraditions({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous tradition"
-            className="flex size-10 items-center justify-center rounded-full border border-[#dcc9b4] bg-white text-[#8b2e2e] transition hover:border-[#8b2e2e]"
+            className="flex size-11 items-center justify-center rounded-full border border-[#dcc9b4] bg-white text-[#8b2e2e] transition hover:border-[#8b2e2e]"
           >
             <ChevronLeft className="size-4" strokeWidth={1.8} />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {traditions.map((item, index) => (
               <button
                 key={item.id}
                 type="button"
                 aria-label={`Show ${item.title}`}
                 onClick={() => setActive(index)}
-                className={cn(
-                  "size-2 rounded-full transition",
-                  index === active ? "bg-[#8b2e2e]" : "bg-[#dcc9b4]",
-                )}
-              />
+                className="flex size-11 items-center justify-center"
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full transition",
+                    index === active ? "bg-[#8b2e2e]" : "bg-[#dcc9b4]",
+                  )}
+                />
+              </button>
             ))}
           </div>
           <button
             type="button"
             onClick={() => go(1)}
             aria-label="Next tradition"
-            className="flex size-10 items-center justify-center rounded-full border border-[#dcc9b4] bg-white text-[#8b2e2e] transition hover:border-[#8b2e2e]"
+            className="flex size-11 items-center justify-center rounded-full border border-[#dcc9b4] bg-white text-[#8b2e2e] transition hover:border-[#8b2e2e]"
           >
             <ChevronRight className="size-4" strokeWidth={1.8} />
           </button>

@@ -203,8 +203,7 @@ function useIosKeyboardSheetLock(
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
       body.style.overscrollBehavior = prevBodyOverscroll;
-      const el = sheetRef.current;
-      if (el) clearSheetViewportStyles(el);
+      if (sheet) clearSheetViewportStyles(sheet);
       window.scrollTo(0, scrollY);
     };
   }, [enabled, sheetRef]);
@@ -450,11 +449,13 @@ export function SupportChatWidget() {
             <div
               className={cn(
                 "pointer-events-none fixed z-[10040] flex flex-col items-end print:hidden",
-                "right-3 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]",
+                "right-3 bottom-[max(1rem,env(safe-area-inset-bottom))]",
+                pathname.startsWith("/products/") &&
+                  "bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]",
               )}
             >
               <Launcher
-                bubbleVisible={bubbleVisible}
+                bubbleVisible={false}
                 onOpen={openPanel}
                 onDismiss={dismissBubble}
                 compact
@@ -541,8 +542,10 @@ function Launcher({
         aria-label={open ? "Minimize chat" : "Chat with VIDYORA"}
         onClick={onOpen}
         className={cn(
-          "pointer-events-auto relative size-[4.2rem] shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#f6ead7] shadow-[0_12px_32px_rgba(43,26,22,0.28)] ring-1 ring-[#8b2e2e]/20 active:scale-[0.98]",
-          !compact && "transition hover:scale-[1.03] sm:size-[4.8rem]",
+          "pointer-events-auto relative shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#f6ead7] shadow-[0_8px_24px_rgba(43,26,22,0.22)] ring-1 ring-[#8b2e2e]/20 active:scale-[0.98]",
+          compact
+            ? "size-12"
+            : "size-12 transition hover:scale-[1.03] sm:size-[4.2rem] md:size-[4.8rem]",
         )}
       >
         <Image
@@ -550,7 +553,7 @@ function Launcher({
           alt=""
           fill
           className="object-cover object-[center_18%]"
-          sizes="77px"
+          sizes={compact ? "48px" : "(max-width: 640px) 48px, 77px"}
           priority={compact}
         />
       </button>

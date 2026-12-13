@@ -1,3 +1,4 @@
+import { debitCheckoutPoints, recordRedeemedPoints, type CheckoutReward } from "@/lib/loyalty/checkout-rewards";
 import type { Address, Prisma } from "@prisma/client";
 import { calculateOrderTotals, generateOrderNumber } from "@/lib/orders/order-utils";
 import { giftPackagingFeeForItems } from "@/lib/cart/gift-packaging";
@@ -12,6 +13,7 @@ export type PlaceOrderLine = {
   variantId: string;
   quantity: number;
   giftPackaging: boolean;
+  customization?: { specSummary: string; extraPrice: unknown; customData: Prisma.JsonValue } | null;
   product: {
     name: string;
     sellerId: string;
@@ -81,12 +83,15 @@ export function cartTotals(
 }
 
 export function stockError(items: PlaceOrderLine[]): string | null {
+  const quantities = new Map<string, number>();
   for (const item of items) {
+    const quantity = (quantities.get(item.variantId) ?? 0) + item.quantity;
+    quantities.set(item.variantId, quantity);
     const available = item.variant.stock - item.variant.reservedStock;
     if (available <= 0) {
       return `${item.product.name} is out of stock. Please remove it from your cart.`;
     }
-    if (available < item.quantity) {
+    if (available < quantity) {
       return `${item.product.name} — only ${available} available. Please update quantity.`;
     }
   }
@@ -106,6 +111,8 @@ export async function createShopOrder(
     discount?: number;
     couponCode?: string | null;
     couponId?: string | null;
+    reward?: CheckoutReward;
+    rewardAlreadyReserved?: boolean;
     hidePriceOnInvoice?: boolean;
     notes?: string | null;
     giftMessage?: string | null;
@@ -160,6 +167,10 @@ export async function createShopOrder(
     }
   }
 
+  if (options.reward && !options.rewardAlreadyReserved) {
+    await debitCheckoutPoints(tx, options.userId, options.reward.pointsUsed);
+  }
+
   if (options.couponId && options.couponCode && totals.discount > 0) {
     const couponUpdated = await tx.$executeRaw`
       UPDATE "Coupon"
@@ -176,6 +187,19 @@ export async function createShopOrder(
   const fastNote =
     commerce.fastDeliveryFee > 0 ? "Fast delivery selected." : null;
   const notes = [options.notes, fastNote].filter(Boolean).join(" ") || null;
+
+  const legacyLineIds = options.items.filter((item) => item.customization === undefined).map((item) => item.id);
+  const legacyCustomizations = new Map<string, NonNullable<PlaceOrderLine["customization"]>>();
+  if (legacyLineIds.length) {
+    const tables = await tx.$queryRaw<Array<{ exists: boolean }>>`
+      SELECT (to_regclass('public."CartItemCustomization"') IS NOT NULL
+        AND to_regclass('public."OrderItemCustomization"') IS NOT NULL) AS "exists"
+    `;
+    if (tables[0]?.exists) {
+      const rows = await tx.cartItemCustomization.findMany({ where: { cartItemId: { in: legacyLineIds } } });
+      for (const row of rows) legacyCustomizations.set(row.cartItemId, row);
+    }
+  }
 
   const order = await tx.order.create({
     data: {
@@ -199,6 +223,7 @@ export async function createShopOrder(
       items: {
         create: options.items.map((item) => {
           const unitPrice = Number(item.variant.price);
+          const customization = item.customization === undefined ? legacyCustomizations.get(item.id) : item.customization;
           const jewelleryBreakup = buildJewelleryBreakup({
             unitPrice,
             quantity: item.quantity,
@@ -221,6 +246,13 @@ export async function createShopOrder(
             certificateNumber: item.product.certificateNumber || null,
             giftPackaging: item.giftPackaging,
             jewelleryBreakup,
+            ...(customization ? {
+              customization: { create: {
+                specSummary: customization.specSummary,
+                extraPrice: Number(customization.extraPrice),
+                customData: customization.customData ?? {},
+              } },
+            } : {}),
           };
         }),
       },
@@ -228,38 +260,10 @@ export async function createShopOrder(
     include: { items: { select: { id: true, productId: true, variantId: true } } },
   });
 
-  // Preserve custom engraving/initials/birthstone specs onto OrderItemCustomization if migration is applied
   const cartItemIds = options.items.map((item) => item.id).filter(Boolean);
-  if (cartItemIds.length > 0) {
-    const hasCustomTables = await tx.$queryRaw<Array<{ exists: boolean }>>`
-      SELECT (
-        to_regclass('public."CartItemCustomization"') IS NOT NULL
-        AND to_regclass('public."OrderItemCustomization"') IS NOT NULL
-      ) AS "exists"
-    `;
-    if (hasCustomTables[0]?.exists) {
-      const cartCustoms = await tx.cartItemCustomization.findMany({
-        where: { cartItemId: { in: cartItemIds } },
-        include: { cartItem: { select: { productId: true, variantId: true } } },
-      });
-      for (const cc of cartCustoms) {
-        const targetOrderItem = order.items.find(
-          (oi) =>
-            oi.productId === cc.cartItem.productId &&
-            oi.variantId === cc.cartItem.variantId,
-        );
-        if (targetOrderItem) {
-          await tx.orderItemCustomization.create({
-            data: {
-              orderItemId: targetOrderItem.id,
-              specSummary: cc.specSummary,
-              extraPrice: cc.extraPrice,
-              customData: cc.customData ?? {},
-            },
-          });
-        }
-      }
-    }
+
+  if (options.reward) {
+    await recordRedeemedPoints(tx, options.userId, order.id, orderNumber, options.reward);
   }
 
   if (options.couponId && options.couponCode && totals.discount > 0) {

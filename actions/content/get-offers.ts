@@ -1,11 +1,13 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { scheduledCouponExpiry } from "@/lib/content/campaign-window";
+import { getCouponCampaignWindows } from "@/lib/content/scheduled-campaigns";
 
 export async function getPublicOffers() {
   const now = new Date();
 
-  return prisma.coupon.findMany({
+  const offers = await prisma.coupon.findMany({
     where: {
       isActive: true,
       startDate: { lte: now },
@@ -23,5 +25,11 @@ export async function getPublicOffers() {
       expiryDate: true,
       perUserLimit: true,
     },
+  });
+  const windows = await getCouponCampaignWindows(offers.map((offer) => offer.code));
+  return offers.flatMap((offer) => {
+    const expiry = scheduledCouponExpiry(windows, offer.code, now);
+    if (expiry === null) return [];
+    return [{ ...offer, expiryDate: expiry && expiry < offer.expiryDate ? expiry : offer.expiryDate }];
   });
 }

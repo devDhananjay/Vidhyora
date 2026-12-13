@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Handshake, Heart, MapPin, User } from "lucide-react";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -66,16 +67,34 @@ export function StorefrontHeader({
     <header
       data-storefront-header
       className={cn(
-        "sticky top-0 z-50 overflow-visible border-b border-border bg-background/95 backdrop-blur-sm transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden",
+        "relative z-50 overflow-visible border-b border-border bg-[#fffaf6] transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:bg-background/95 md:backdrop-blur-sm print:hidden",
         compact &&
-          "shadow-[0_4px_18px_rgba(43,26,22,0.08)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]",
+          "md:shadow-[0_4px_18px_rgba(43,26,22,0.08)] md:dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]",
       )}
     >
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-1 sm:gap-6 sm:px-4 md:py-1.5">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-6 md:py-1.5">
+        <Link
+          href={ROUTES.home}
+          aria-label="VIDYORA home"
+          className="inline-flex shrink-0 items-center gap-2 text-brand md:hidden"
+        >
+          <Image
+            src="/brand/vidyora-monogram-clear.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="size-9 object-contain"
+          />
+          <span className="flex flex-col">
+            <span className="font-serif text-lg leading-none tracking-[0.14em]">VIDYORA</span>
+            <span className="mt-0.5 font-script text-sm leading-none text-[#805939]">by Vidushi</span>
+          </span>
+        </Link>
         <Link
           href={ROUTES.home}
           className={cn(
-            "flex shrink-0 items-end gap-0.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-1",
+            "hidden shrink-0 items-end gap-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex",
             compact && "scale-[0.92] gap-0.5 md:scale-[0.9]",
           )}
           aria-label="VIDYORA home"
@@ -106,24 +125,20 @@ export function StorefrontHeader({
           />
         </div>
 
-        {/* Push icons right on mobile (search lives in the icon row) */}
-        <div className="min-w-0 flex-1 md:hidden" aria-hidden />
-
-        <nav className="ml-auto flex items-center gap-0.5 text-brand sm:gap-1">
+        <nav aria-label="Shopping shortcuts" className="ml-auto flex items-center text-brand max-md:[&>:is(a,button):not(.hidden)]:grid max-md:[&>:is(a,button):not(.hidden)]:size-11 max-md:[&>:is(a,button):not(.hidden)]:place-items-center sm:gap-1">
           {/* Dark / light mode — on hold for now
           <ThemeToggle />
           */}
-          <MobileSearchButton />
           <Link
             href={ROUTES.partner}
-            className="relative z-20 mr-1 hidden items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-3 py-1.5 text-[12px] font-medium text-brand transition duration-500 hover:bg-brand hover:text-primary-foreground sm:inline-flex"
+            className="relative z-20 mr-1 hidden items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-3 py-1.5 text-[12px] font-medium text-brand transition duration-500 hover:bg-brand hover:text-primary-foreground md:inline-flex"
           >
             <Handshake className="size-3.5" strokeWidth={1.75} />
             <span className="hidden md:inline">Partner with Us</span>
           </Link>
           <Link
             href={ROUTES.storeLocator}
-            className="rounded-full p-2 text-brand hover:bg-brand/5"
+            className="hidden rounded-full p-2 text-brand hover:bg-brand/5 md:block"
             aria-label="Store locator"
           >
             <MapPin className="size-5" strokeWidth={1.5} />
@@ -156,6 +171,17 @@ export function StorefrontHeader({
             </>
           )}
         </nav>
+      </div>
+
+      <div className="flex gap-2 px-4 pb-2 md:hidden">
+        <MobileSearchButton />
+        <Link
+          href={ROUTES.storeLocator}
+          aria-label="Store locator"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand"
+        >
+          <MapPin className="size-5" strokeWidth={1.5} />
+        </Link>
       </div>
 
       {/* Desktop mega nav — soft collapse (grid rows) to avoid sticky blink */}

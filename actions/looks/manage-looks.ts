@@ -95,6 +95,8 @@ export async function getShoppableLooks(): Promise<{
       .map((id) => pieceByProductId.get(id))
       .filter((p): p is LookPiece => Boolean(p));
     if (pieces.length < 2) continue;
+    const eligibleForOffer = pieces.length === ids.length && new Set(ids).size === ids.length &&
+      (!row.sellerId || ids.every((id) => products.some((product) => product.id === id && product.sellerId === row.sellerId)));
 
     curatedViews.push({
       id: row.id,
@@ -102,7 +104,7 @@ export async function getShoppableLooks(): Promise<{
       title: row.title,
       subtitle: row.subtitle || "Curated jewellery set from active Vidyora sellers",
       occasion: row.occasion || "Curated",
-      bundleDiscountPercent: Number(row.bundleDiscountPercent),
+      bundleDiscountPercent: eligibleForOffer ? Math.min(25, Number(row.bundleDiscountPercent)) : 0,
       pieces,
       isDynamic: false,
     });

@@ -7,7 +7,10 @@ import os from "os";
 import { requireAdmin } from "@/lib/auth-helpers";
 import type { ActionResult } from "@/lib/utils";
 import {
+  HERO_IMAGE_SIZE,
   HOMEPAGE_MEDIA_FITS,
+  heroImageSizeError,
+  requiresExactHeroImageSize,
   type HomepageMediaFit,
 } from "@/lib/media/homepage-media-fit";
 
@@ -115,7 +118,7 @@ async function fitVideo(
 
 /**
  * Admin homepage media upload (image or video).
- * Optional `fit` crops/resizes to the homepage slot canvas.
+ * Hero images require exact dimensions. Other fitted media can be cropped.
  */
 export async function uploadHomepageMedia(
   formData: FormData,
@@ -131,10 +134,10 @@ export async function uploadHomepageMedia(
     }
 
     const fitRaw = String(formData.get("fit") || "").trim();
-    const fit =
-      fitRaw && fitRaw in HOMEPAGE_MEDIA_FITS
-        ? (fitRaw as HomepageMediaFit)
-        : null;
+    if (fitRaw && !Object.hasOwn(HOMEPAGE_MEDIA_FITS, fitRaw)) {
+      return { success: false, error: "Invalid homepage media slot" };
+    }
+    const fit = fitRaw ? (fitRaw as HomepageMediaFit) : null;
 
     const imageExt = IMAGE_TYPES.get(file.type);
     const videoExt = VIDEO_TYPES.get(file.type);
@@ -162,7 +165,23 @@ export async function uploadHomepageMedia(
     let buffer: Buffer = Buffer.from(await file.arrayBuffer());
     let fitted = false;
 
-    if (fit && kind === "image") {
+    if (kind === "image" && requiresExactHeroImageSize(fit)) {
+      try {
+        const sharp = (await import("sharp")).default;
+        const { autoOrient, format } = await sharp(buffer).metadata();
+        const expectedFormat = imageExt === "jpg" ? "jpeg" : imageExt;
+        if (format !== expectedFormat) {
+          return { success: false, error: "Choose a valid JPG, PNG or WebP image." };
+        }
+        const { width, height } = autoOrient;
+        if (width !== HERO_IMAGE_SIZE.width || height !== HERO_IMAGE_SIZE.height) {
+          return { success: false, error: heroImageSizeError(width, height) };
+        }
+      } catch (error) {
+        console.warn("Could not validate banner image:", error);
+        return { success: false, error: "Could not read the banner image. Choose a valid JPG, PNG or WebP image." };
+      }
+    } else if (fit && kind === "image") {
       const result = await fitImage(buffer, fit);
       if (result) {
         buffer = result.buffer;

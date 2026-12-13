@@ -14,6 +14,7 @@ import { DEFAULT_HOMEPAGE_CONFIG } from "@/lib/content/homepage-defaults";
 import type { HomepageHeroSlide } from "@/lib/validations/homepage";
 import { BRAND_DISPLAY_NAME } from "@/lib/constants";
 import { ResponsiveHeroMedia } from "@/components/storefront/responsive-hero-media";
+import { ChristmasFireworks } from "@/components/festive/christmas-fireworks";
 import { isVideoUrl } from "@/lib/media/is-video-url";
 import {
   HERO_CONTENT_CLASS,
@@ -90,10 +91,12 @@ function subscribeToMobileViewport(callback: () => void) {
 
 type HeroBannerSliderProps = {
   slides?: HomepageHeroSlide[];
+  christmas?: boolean;
 };
 
 export function HeroBannerSlider({
   slides = DEFAULT_HOMEPAGE_CONFIG.hero.slides,
+  christmas = false,
 }: HeroBannerSliderProps) {
   const [active, setActive] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -216,12 +219,7 @@ export function HeroBannerSlider({
                       />
                     )}
 
-                    <div
-                      className={cn(
-                        HERO_CONTENT_CLASS,
-                        slideCount > 1 ? "max-md:pb-10" : null,
-                      )}
-                    >
+                    <div className={HERO_CONTENT_CLASS}>
                       <div className="flex max-w-md flex-col items-center text-center">
                         <Image
                           src="/brand/vidyora-monogram-clear.png"
@@ -266,23 +264,40 @@ export function HeroBannerSlider({
           })}
         </div>
 
+        {christmas ? <ChristmasFireworks homepage /> : null}
         {slideCount > 1 ? (
-          <div className="flex justify-center bg-[#faf4ec] md:absolute md:bottom-3 md:left-1/2 md:z-20 md:-translate-x-1/2 md:rounded-full md:bg-black/35">
-            {slides.map((slide, index) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Go to slide ${index + 1}`}
-                aria-current={index === active ? "true" : undefined}
-                onClick={() => setActive(index)}
-                className="flex min-h-10 min-w-8 items-center justify-center px-1 md:min-h-7"
-              >
-                <span className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  index === active ? "w-6 bg-brand md:bg-white" : "w-1.5 bg-brand/40 md:bg-white/55",
-                )} />
-              </button>
-            ))}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-1.5 md:pb-2">
+            <div
+              role="group"
+              aria-label="Banner slides"
+              className={cn(
+                "pointer-events-auto flex w-max max-w-full items-center rounded-full",
+                "border border-white/40 bg-white/20 px-1 py-0.5",
+                "shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
+                "backdrop-blur-md backdrop-saturate-150",
+                "supports-[backdrop-filter]:bg-white/15",
+              )}
+            >
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-label={`Go to slide ${index + 1}`}
+                  aria-current={index === active ? "true" : undefined}
+                  onClick={() => setActive(index)}
+                  className="flex h-5 w-7 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+                >
+                  <span
+                    className={cn(
+                      "h-1.5 rounded-full transition-all motion-reduce:transition-none",
+                      index === active
+                        ? "w-4 bg-brand shadow-[0_0_0_1px_rgb(255_255_255/0.35)]"
+                        : "w-1.5 bg-white/70",
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
       </div>

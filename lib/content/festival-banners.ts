@@ -25,6 +25,7 @@ export type FestivalCampaign = {
   festival: string;
   visibleFrom: string; // ISO with offset
   visibleUntil: string;
+  couponStartsAt?: string;
   coupon: FestivalCouponDef;
   slide: HomepageHeroSlide;
 };
@@ -181,6 +182,7 @@ export const FESTIVAL_CAMPAIGNS: FestivalCampaign[] = [
   {
     id: "christmas-2026",
     festival: "Christmas",
+    couponStartsAt: "2026-12-13T00:00:00+05:30",
     visibleFrom: "2026-12-15T00:00:00+05:30",
     visibleUntil: "2026-12-26T23:59:59+05:30",
     coupon: {
@@ -303,6 +305,14 @@ export function getActiveFestivalCampaigns(now: Date = new Date()) {
 }
 
 export type FestivalCampaignStatus = "live" | "upcoming" | "ended";
+
+export function getActiveFestivalCouponCampaigns(now: Date = new Date()) {
+  const t = now.getTime();
+  return FESTIVAL_CAMPAIGNS.filter(({ couponStartsAt, visibleFrom, visibleUntil }) =>
+    t >= new Date(couponStartsAt ?? visibleFrom).getTime() &&
+    t <= new Date(visibleUntil).getTime(),
+  );
+}
 
 export function getFestivalCampaignStatus(
   campaign: Pick<FestivalCampaign, "visibleFrom" | "visibleUntil">,

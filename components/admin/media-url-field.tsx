@@ -9,7 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isVideoUrl } from "@/lib/media/is-video-url";
 import {
+  HERO_IMAGE_SIZE,
   HOMEPAGE_MEDIA_FITS,
+  heroImageSizeError,
+  requiresExactHeroImageSize,
   type HomepageMediaFit,
 } from "@/lib/media/homepage-media-fit";
 import { cn } from "@/lib/utils";
@@ -21,10 +24,6 @@ type MediaUrlFieldProps = {
   hint?: string;
   className?: string;
   previewClassName?: string;
-  /**
-   * When set, uploads are auto-cropped/resized to the homepage canvas
-   * (hero = 1920×576 10:3, square = 1200×1200, etc.).
-   */
   fit?: HomepageMediaFit;
 };
 
@@ -47,6 +46,7 @@ export function MediaUrlField({
   const [fittedNote, setFittedNote] = useState<string | null>(null);
   const isVideo = isVideoUrl(value);
   const fitMeta = fit ? HOMEPAGE_MEDIA_FITS[fit] : null;
+  const exactHeroImage = requiresExactHeroImageSize(fit);
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -57,6 +57,20 @@ export function MediaUrlField({
     setFittedNote(null);
     setUploading(true);
     try {
+      if (exactHeroImage && file.type.startsWith("image/")) {
+        const bitmap = await createImageBitmap(file).catch(() => null);
+        if (!bitmap) {
+          setError("Could not read the banner image. Choose a valid JPG, PNG or WebP image.");
+          return;
+        }
+        const { width, height } = bitmap;
+        bitmap.close();
+        if (width !== HERO_IMAGE_SIZE.width || height !== HERO_IMAGE_SIZE.height) {
+          setError(heroImageSizeError(width, height));
+          return;
+        }
+      }
+
       const formData = new FormData();
       formData.append("file", file);
       if (fit) formData.append("fit", fit);
@@ -89,7 +103,11 @@ export function MediaUrlField({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label>{label}</Label>
         <div className="flex flex-wrap items-center gap-2">
-          {fitMeta ? (
+          {exactHeroImage ? (
+            <span className="rounded-md bg-[#8b2e2e]/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#8b2e2e]">
+              Images require {HERO_IMAGE_SIZE.label}
+            </span>
+          ) : fitMeta ? (
             <span className="rounded-md bg-[#8b2e2e]/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#8b2e2e]">
               Size: {fitMeta.width}×{fitMeta.height}px
             </span>
@@ -109,7 +127,7 @@ export function MediaUrlField({
           ) : null}
         </div>
       </div>
-      {fitMeta ? (
+      {fitMeta && "hint" in fitMeta ? (
         <div className="rounded-lg border border-[#ead9c4] bg-[#faf7f5] px-3 py-2 text-xs text-neutral-700">
           <p className="font-semibold text-[#8b2e2e]">
             Banner size: {fitMeta.aspectLabel}
@@ -143,15 +161,15 @@ export function MediaUrlField({
           ) : (
             <Upload className="size-4" />
           )}
-          {uploading
-            ? fit
-              ? "Fitting…"
-              : "Uploading…"
-            : "Upload"}
+          {uploading ? "Uploading…" : "Upload"}
         </Button>
       </div>
       {hint ? (
         <p className="text-xs text-muted-foreground">{hint}</p>
+      ) : exactHeroImage ? (
+        <p className="text-xs text-muted-foreground">
+          JPG, PNG or WebP up to 8 MB. Videos up to 40 MB.
+        </p>
       ) : !fitMeta ? (
         <p className="text-xs text-muted-foreground">
           Upload image (JPG/PNG/WEBP ≤8 MB) or video (MP4/WEBM ≤40 MB), or paste a
@@ -167,12 +185,14 @@ export function MediaUrlField({
       {fittedNote ? (
         <p className="text-xs font-medium text-[#8b2e2e]">{fittedNote}</p>
       ) : null}
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-red-600">{error}</p> : null}
       {value ? (
         <div
           className={cn(
             "relative mt-1 w-full overflow-hidden rounded-lg bg-muted",
-            fit === "hero"
+            exactHeroImage && !isVideo
+              ? "aspect-video sm:max-w-xl"
+              : fit === "hero"
               ? "aspect-[10/3] sm:max-w-xl"
               : fit === "heroMobile"
                 ? "aspect-[4/5] sm:w-40"
@@ -196,7 +216,7 @@ export function MediaUrlField({
               src={value}
               alt=""
               fill
-              className="object-cover"
+              className={exactHeroImage ? "object-contain" : "object-cover"}
               unoptimized
             />
           )}

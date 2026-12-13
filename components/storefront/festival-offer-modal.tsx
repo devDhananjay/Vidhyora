@@ -102,6 +102,7 @@ export function FestivalOfferModal({
     setMounted(true);
     if (wasDismissed(offer)) return;
     const timer = window.setTimeout(() => {
+      if (document.querySelector('[data-vy-festive="christmas-offer-dialog"]')) return;
       setOpen(true);
       requestAnimationFrame(() => setVisible(true));
       window.dispatchEvent(

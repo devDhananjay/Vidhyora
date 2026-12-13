@@ -1,7 +1,7 @@
 import prisma from "@/lib/prisma";
 import {
   assertMarginSafeCoupon,
-  getActiveFestivalCampaigns,
+  getActiveFestivalCouponCampaigns,
   type FestivalCouponDef,
 } from "@/lib/content/festival-banners";
 
@@ -42,11 +42,10 @@ async function upsertCoupon(
 }
 
 /**
- * Upsert coupons for currently-active festival banners so codes on the hero
- * are always valid. Safe to call on homepage render (idempotent).
+ * Upsert coupons whose redemption window is open.
  */
 export async function ensureActiveFestivalCoupons(now: Date = new Date()) {
-  const active = getActiveFestivalCampaigns(now);
+  const active = getActiveFestivalCouponCampaigns(now);
   if (active.length === 0) return { upserted: [] as string[] };
 
   const upserted: string[] = [];
@@ -54,7 +53,7 @@ export async function ensureActiveFestivalCoupons(now: Date = new Date()) {
     try {
       await upsertCoupon(
         campaign.coupon,
-        new Date(campaign.visibleFrom),
+        new Date(campaign.couponStartsAt ?? campaign.visibleFrom),
         new Date(campaign.visibleUntil),
       );
       upserted.push(campaign.coupon.code);

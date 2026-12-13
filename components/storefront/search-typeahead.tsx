@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Clock, Search, Sparkles, TrendingUp, X } from "lucide-react";
-import { VoiceSearchButton } from "@/components/storefront/voice-search-button";
+import { SEARCH_ICON_BUTTON_CLASS, VoiceSearchButton } from "@/components/storefront/voice-search-button";
 import { useVoiceSearch } from "@/lib/hooks/use-voice-search";
 import {
   clearRecentSearches,
@@ -73,6 +73,7 @@ export function SearchTypeahead({
   const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const suppressSuggestionsRef = useRef(false);
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<SuggestItem[]>([]);
@@ -243,6 +244,7 @@ export function SearchTypeahead({
         role="search"
       >
         <input
+          ref={inputRef}
           type="search"
           name="q"
           value={displayValue}
@@ -265,7 +267,7 @@ export function SearchTypeahead({
           aria-label="Search jewellery"
           className={cn(
             "h-10 w-full rounded-full border border-border bg-card py-2 pl-11 pr-20 text-sm text-foreground outline-none placeholder:text-muted-foreground transition-[padding,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
-            compact && "h-9 pl-10 pr-16 shadow-sm",
+            compact && "h-9 pl-10 shadow-sm",
             voice.listening && "border-brand ring-2 ring-brand/15",
             inputClassName,
           )}
@@ -290,12 +292,11 @@ export function SearchTypeahead({
             href="/visual-search"
             aria-label="Search by photo"
             title="Search by photo"
-            className="inline-flex size-7 items-center justify-center rounded-full text-brand/80 transition hover:bg-brand/10 hover:text-brand"
+            className={SEARCH_ICON_BUTTON_CLASS}
           >
-            <Camera className="size-4" strokeWidth={1.75} />
+            <Camera className="size-[18px]" strokeWidth={1.75} />
           </Link>
           <VoiceSearchButton
-            supported={voice.supported}
             listening={voice.listening}
             onToggle={() => {
               if (voice.listening) {
@@ -304,16 +305,15 @@ export function SearchTypeahead({
                 suppressSuggestionsRef.current = true;
                 setOpen(false);
                 setItems([]);
-                voice.start();
+                if (!voice.start()) inputRef.current?.focus();
               }
             }}
-            size="sm"
           />
         </div>
       </form>
 
       {voice.error ? (
-        <p className="mt-1.5 px-1 text-[11px] text-[#8b2e2e]">{voice.error}</p>
+        <p role="status" className="mt-1.5 px-1 text-[11px] text-[#8b2e2e]">{voice.error}</p>
       ) : null}
 
       {showPanel ? (

@@ -563,8 +563,8 @@ function Launcher({
       ) : null}
       <div className="relative flex flex-col items-center gap-1.5">
         {showSanta ? (
-          <div className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2">
-            <ChristmasSantaLauncher onOpen={onOpen} />
+          <div className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 sm:mb-3">
+            <ChristmasSantaLauncher />
           </div>
         ) : null}
         <button
@@ -574,7 +574,7 @@ function Launcher({
           className={cn(
             "pointer-events-auto relative shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#f6ead7] shadow-[0_8px_24px_rgba(43,26,22,0.22)] ring-1 ring-[#8b2e2e]/20 active:scale-[0.98]",
             compact
-              ? "size-11"
+              ? "size-[3.625rem]"
               : "size-12 transition hover:scale-[1.03] sm:size-[4.2rem] md:size-[4.8rem]",
           )}
         >
@@ -583,7 +583,7 @@ function Launcher({
             alt=""
             fill
             className="object-cover object-[center_18%]"
-            sizes={compact ? "44px" : "(max-width: 640px) 48px, 77px"}
+            sizes={compact ? "58px" : "(max-width: 640px) 48px, 77px"}
             priority={compact}
           />
         </button>

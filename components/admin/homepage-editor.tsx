@@ -28,6 +28,7 @@ import type {
 import { appConfirm } from "@/components/shared/app-dialog";
 import { DEFAULT_HOMEPAGE_CONFIG } from "@/lib/content/homepage-defaults";
 import { FestivalHeroBannersPanel } from "@/components/admin/festival-hero-banners-panel";
+import { HERO_IMAGE_SIZE } from "@/lib/media/homepage-media-fit";
 import {
   DEFAULT_HOMEPAGE_SECTION_ORDER,
   DEFAULT_HOMEPAGE_VISIBILITY,
@@ -1407,12 +1408,12 @@ function HeroForm({ data, setData }: FormProps) {
           </p>
           <div className="mt-3 rounded-lg border border-[#ead9c4] bg-[#faf7f5] px-3 py-2.5 text-sm">
             <p className="font-semibold text-[#8b2e2e]">
-              Banner media size: 1920 × 576 px (ratio 10:3)
+              Required banner image size · {HERO_IMAGE_SIZE.label} (16:9)
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Design image/video at this size for a perfect edge-to-edge fit.
-              Upload also auto-crops to 1920×576. Keep important faces in the
-              center — top/bottom edges may crop slightly on mobile.
+              Banner images, mobile images and poster stills must match these
+              dimensions to upload. Keep text and jewellery centered for the
+              desktop crop.
             </p>
           </div>
         </div>
@@ -1562,7 +1563,7 @@ function HeroForm({ data, setData }: FormProps) {
               />
               <MediaUrlField
                 className="sm:col-span-2"
-                label="Desktop media (image or video)"
+                label="Main banner media (image or video)"
                 fit="hero"
                 value={slide.image}
                 onChange={(image) =>
@@ -1579,7 +1580,7 @@ function HeroForm({ data, setData }: FormProps) {
               />
               <MediaUrlField
                 className="sm:col-span-2"
-                label="Mobile media (optional 4:5 art)"
+                label="Mobile banner media (optional)"
                 fit="heroMobile"
                 value={slide.imageMobile ?? ""}
                 onChange={(imageMobile) =>

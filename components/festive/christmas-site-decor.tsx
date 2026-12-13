@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { isChristmasSeason } from "@/lib/season/festive";
+import { ChristmasOfferDialog } from "@/components/festive/christmas-offer-dialog";
 import { cn } from "@/lib/utils";
 
 type Flake = {
@@ -35,6 +36,13 @@ const LIGHT_COLORS = ["#c5a46e", "#8b2e2e", "#d4af37", "#a34444", "#ead9c4", "#f
 
 /** Even spacing along the continuous scalloped cord (viewBox 0–1200). */
 const LIGHT_XS = [40, 115, 190, 265, 340, 415, 490, 565, 640, 715, 790, 865, 940, 1015, 1090, 1165];
+const MOBILE_CORD_HEIGHT = 44;
+const MOBILE_BAUBLES = [
+  { x: 115, color: "#c5a46e", gloss: "#fff4d6", size: "w-5" },
+  { x: 415, color: "#8b2e2e", gloss: "#f6ebe8", size: "w-[1.125rem]" },
+  { x: 715, color: "#d4af37", gloss: "#fff8e1", size: "w-5" },
+  { x: 1015, color: "#a34444", gloss: "#f6ebe8", size: "w-[1.125rem]" },
+];
 
 /** Cord baseline / amplitude — peaks stay below sticky header. */
 const CORD_Y = 24;
@@ -249,7 +257,8 @@ export function ChristmasSiteDecor() {
         data-vy-festive="christmas-jhalar"
       >
         <svg
-          className="h-5 w-full opacity-75 drop-shadow-sm md:h-[5.75rem] md:opacity-100"
+          className="block w-full drop-shadow-sm max-md:h-[var(--mobile-cord-height)] md:h-[5.75rem]"
+          style={{ "--mobile-cord-height": `${MOBILE_CORD_HEIGHT}px` } as React.CSSProperties}
           viewBox="0 0 1200 110"
           preserveAspectRatio="none"
         >
@@ -259,6 +268,7 @@ export function ChristmasSiteDecor() {
             fill="none"
             stroke="rgba(139,46,46,0.88)"
             strokeWidth="3.2"
+            className="max-md:[vector-effect:non-scaling-stroke] max-md:[stroke-width:1.4px]"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -267,6 +277,7 @@ export function ChristmasSiteDecor() {
             fill="none"
             stroke="rgba(197,164,110,0.55)"
             strokeWidth="1.35"
+            className="max-md:[vector-effect:non-scaling-stroke] max-md:[stroke-width:0.7px]"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -274,7 +285,7 @@ export function ChristmasSiteDecor() {
             const yWave = cordYAt(x);
             const hang = i % 2 === 0 ? 22 : 32;
             return (
-              <g key={x}>
+              <g key={x} className={i % 2 === 1 ? "hidden md:inline" : undefined}>
                 <line
                   x1={x}
                   y1={yWave}
@@ -284,7 +295,7 @@ export function ChristmasSiteDecor() {
                   strokeWidth="2"
                 />
                 <circle
-                  className={animate ? "vy-xmas-glow" : undefined}
+                  className={cn("max-md:[r:12px]", animate && "vy-xmas-glow")}
                   style={{ animationDelay: `${(i % 6) * 0.28}s` }}
                   cx={x}
                   cy={yWave + hang + 9}
@@ -303,11 +314,29 @@ export function ChristmasSiteDecor() {
           })}
         </svg>
 
+        {MOBILE_BAUBLES.map(({ x, color, gloss, size }, index) => (
+          <div
+            key={x}
+            className="absolute -translate-x-1/2 md:hidden"
+            style={{
+              left: `${(x / 1200) * 100}%`,
+              top: (cordYAt(x) / 110) * MOBILE_CORD_HEIGHT,
+            }}
+          >
+            <div
+              className={cn(size, animate && "vy-xmas-swing")}
+              style={{ animationDelay: `${index * 0.35}s` }}
+            >
+              <span className="mx-auto block h-2 w-px bg-[#c5a46e]" />
+              <SiteBauble color={color} gloss={gloss} />
+            </div>
+          </div>
+        ))}
+
         {BAUBLES.map((b) => (
           <div
             key={b.left}
             className={cn(
-              // Fewer / smaller baubles on phone so the cord reads clearly without clutter.
               "absolute top-9 hidden md:block",
               animate && "vy-xmas-swing",
             )}
@@ -338,17 +367,20 @@ export function ChristmasSiteDecor() {
   );
 }
 
-export function ChristmasSantaLauncher({ onOpen }: { onOpen: () => void }) {
+export function ChristmasSantaLauncher() {
   return (
-    <button
-      type="button"
-      aria-label="Ask Santa for jewellery help"
-      data-vy-festive="christmas-santa-help"
-      onClick={onOpen}
-      className="pointer-events-auto flex size-11 items-center justify-center rounded-full border border-[#c5a46e]/60 bg-[#fff6ec] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a46e] md:size-16"
-    >
-      <PremiumSanta className="size-9 md:size-13" />
-    </button>
+    <ChristmasOfferDialog>
+      <button
+        type="button"
+        aria-label="Open Santa’s Christmas offer"
+        data-vy-festive="christmas-santa-help"
+        className="pointer-events-auto rounded-full bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a46e] vy-xmas-santa-bob"
+      >
+        <span className="block bg-transparent vy-xmas-santa-turn">
+          <PremiumSanta className="h-[4.5rem] w-[4.5rem] drop-shadow-[0_8px_20px_rgba(59,15,20,0.35)] sm:h-24 sm:w-24 md:h-32 md:w-32" />
+        </span>
+      </button>
+    </ChristmasOfferDialog>
   );
 }
 

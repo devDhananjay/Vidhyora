@@ -79,7 +79,10 @@ export function WorldBannerVideo({
         onPause={() => setPlaying(false)}
         onEnded={onEnded}
         onError={() => setFailed(true)}
-        className={cn("pointer-events-none absolute inset-0 h-full w-full bg-[#243b34] object-cover", className)}
+        className={cn(
+          "pointer-events-none absolute inset-0 h-full w-full bg-[#243b34]",
+          className,
+        )}
         style={style}
       />
 

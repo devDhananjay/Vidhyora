@@ -435,6 +435,21 @@
 }
 
 /* Vidyora Christmas festive decor (maroon / gold) */
+@keyframes vy-xmas-firework {
+  0% { opacity: 0; transform: rotate(var(--ray)) translateY(0) scale(.4); }
+  24% { opacity: 1; }
+  73% { opacity: .8; }
+  100% { opacity: 0; transform: rotate(var(--ray)) translateY(calc(-1 * var(--reach))) scale(.6); }
+}
+.vy-xmas-firework-spark {
+  opacity: .65;
+  transform: rotate(var(--ray)) translateY(calc(-.72 * var(--reach)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vy-xmas-firework-spark {
+    animation: vy-xmas-firework 1.35s cubic-bezier(.12,.5,.28,1) var(--delay) both;
+  }
+}
 @keyframes vy-xmas-float-slow {
   0%,
   100% {

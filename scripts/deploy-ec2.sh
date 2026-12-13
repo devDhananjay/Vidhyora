@@ -5,7 +5,7 @@ set -euo pipefail
 PEM="${PEM:-/Users/meondev/Downloads/content.pem}"
 HOST="${HOST:-ec2-user@52.66.204.66}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SSH=(ssh -i "$PEM" -o StrictHostKeyChecking=no -o IdentitiesOnly=yes)
+SSH=(ssh -F /dev/null -i "$PEM" -o StrictHostKeyChecking=no -o IdentitiesOnly=yes)
 
 cd "$ROOT"
 npx prisma generate
@@ -64,7 +64,7 @@ rsync -az \
   --exclude 'node_modules/@img/sharp-wasm32' \
   --exclude 'node_modules/.prisma/client/libquery_engine-darwin*' \
   --exclude 'node_modules/@prisma/engines/*darwin*' \
-  -e "ssh -i $PEM -o StrictHostKeyChecking=no -o IdentitiesOnly=yes" \
+  -e "ssh -F /dev/null -i $PEM -o StrictHostKeyChecking=no -o IdentitiesOnly=yes" \
   /tmp/vidyora-deploy/ "$HOST:/home/ec2-user/VIDYORA/app/"
 
 "${SSH[@]}" "$HOST" bash <<'REMOTE'

@@ -1,26 +1,20 @@
 "use client";
 
+import { Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+export const SEARCH_ICON_BUTTON_CLASS =
+  "inline-grid size-9 shrink-0 place-items-center rounded-full text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand md:size-8";
+
 type VoiceSearchButtonProps = {
-  supported: boolean;
   listening: boolean;
   onToggle: () => void;
-  className?: string;
-  size?: "sm" | "md";
 };
 
 export function VoiceSearchButton({
-  supported,
   listening,
   onToggle,
-  className,
-  size = "sm",
 }: VoiceSearchButtonProps) {
-  if (!supported) return null;
-
-  const dim = size === "md" ? "size-10" : "size-9";
-
   return (
     <button
       type="button"
@@ -28,21 +22,12 @@ export function VoiceSearchButton({
       aria-label={listening ? "Stop voice search" : "Search with voice"}
       aria-pressed={listening}
       title={listening ? "Listening… tap to stop" : "Voice search"}
-      className={cn(
-        "mt-[5px] inline-flex shrink-0 items-center justify-center rounded-full transition",
-        listening && "bg-brand/10",
-        dim,
-        className,
-      )}
+      className={cn(SEARCH_ICON_BUTTON_CLASS, listening && "bg-brand/10")}
     >
-      <img
-        src="/brand/voice-search-icon.png"
-        alt=""
-        draggable={false}
-        className={cn(
-          "size-[98%] object-contain",
-          listening && "animate-pulse",
-        )}
+      <Mic
+        aria-hidden
+        strokeWidth={1.75}
+        className={cn("size-[18px]", listening && "motion-safe:animate-pulse")}
       />
     </button>
   );

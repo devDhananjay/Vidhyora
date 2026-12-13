@@ -31,6 +31,7 @@ import { ChooseYourLook } from "@/components/storefront/choose-your-look";
 import { WeddingMoodboard } from "@/components/storefront/wedding-moodboard";
 import { ExploreTraditions } from "@/components/storefront/explore-traditions";
 import { HeroBannerSlider } from "@/components/storefront/hero-banner-slider";
+import { isChristmasSeason } from "@/lib/season/festive";
 import { MediaFill } from "@/components/storefront/media-fill";
 import { RecentlyViewedRail } from "@/components/products/recently-viewed";
 import { FestivalOfferModal } from "@/components/storefront/festival-offer-modal";
@@ -140,7 +141,7 @@ export default async function HomePage() {
     getHomepageProductData(),
     getHomepageConfig(),
     getSiteSettings(),
-    // Keep banner coupon codes live whenever a festival slide is active.
+    // Keep festival coupons live during their redemption windows.
     ensureActiveFestivalCoupons().catch((error) => {
       console.error("ensureActiveFestivalCoupons", error);
       return null;
@@ -197,7 +198,7 @@ export default async function HomePage() {
   });
 
   const sections: Record<HomepageSectionId, ReactNode> = {
-    hero: <HeroBannerSlider slides={heroSlides} />,
+    hero: <HeroBannerSlider slides={heroSlides} christmas={isChristmasSeason()} />,
     collections: (
       <section className="mx-auto max-w-6xl px-4 py-9 md:py-20">
         <SectionHeading

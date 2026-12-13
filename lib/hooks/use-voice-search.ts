@@ -31,12 +31,12 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 }
 
 export type VoiceSearchState = {
-  supported: boolean;
   listening: boolean;
   interim: string;
   error: string | null;
-  start: () => void;
+  start: () => boolean;
   stop: () => void;
+  cancel: () => void;
 };
 
 /**
@@ -48,7 +48,6 @@ export function useVoiceSearch(options: {
   onFinal: (transcript: string) => void;
 }): VoiceSearchState {
   const { lang = "en-IN", onFinal } = options;
-  const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -56,20 +55,24 @@ export function useVoiceSearch(options: {
   const onFinalRef = useRef(onFinal);
   onFinalRef.current = onFinal;
 
-  useEffect(() => {
-    setSupported(Boolean(getSpeechRecognitionCtor()));
+  const abort = useCallback(() => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    try {
+      recognition?.abort();
+    } catch {
+      // The browser can end a recognition session before abort runs.
+    }
   }, []);
 
-  useEffect(() => {
-    return () => {
-      try {
-        recognitionRef.current?.abort();
-      } catch {
-        // ignore
-      }
-      recognitionRef.current = null;
-    };
-  }, []);
+  useEffect(() => abort, [abort]);
+
+  const cancel = useCallback(() => {
+    abort();
+    setListening(false);
+    setInterim("");
+    setError(null);
+  }, [abort]);
 
   const stop = useCallback(() => {
     try {
@@ -83,25 +86,21 @@ export function useVoiceSearch(options: {
   const start = useCallback(() => {
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
-      setError("Voice search is not supported in this browser. Try Chrome.");
-      return;
+      setError("Voice search is unavailable in this browser. You can use your keyboard’s microphone to dictate a search.");
+      return false;
     }
 
-    if (typeof window !== "undefined" && !window.isSecureContext) {
-      setError("Voice search needs HTTPS (or localhost). Open the site securely and try again.");
-      return;
+    if (!window.isSecureContext) {
+      setError("Open the secure site to use voice search.");
+      return false;
     }
 
+    abort();
     setError(null);
     setInterim("");
+    setListening(false);
 
     try {
-      recognitionRef.current?.abort();
-    } catch {
-      // ignore
-    }
-
-    const beginRecognition = () => {
       const recognition = new Ctor();
       recognition.lang = lang;
       recognition.continuous = false;
@@ -109,6 +108,7 @@ export function useVoiceSearch(options: {
       recognition.maxAlternatives = 1;
 
       recognition.onresult = (event) => {
+        if (recognitionRef.current !== recognition) return;
         let interimText = "";
         let finalText = "";
         for (let i = 0; i < event.results.length; i++) {
@@ -118,69 +118,41 @@ export function useVoiceSearch(options: {
           if (result.isFinal) finalText = text;
           else interimText = text;
         }
-        if (interimText) setInterim(interimText);
-        if (finalText) {
-          setInterim("");
-          onFinalRef.current(finalText);
-        }
+        setInterim(finalText ? "" : interimText);
+        if (finalText) onFinalRef.current(finalText);
       };
 
-      recognition.onerror = (event) => {
-        const code = event.error || "unknown";
+      recognition.onerror = ({ error: code }) => {
+        if (recognitionRef.current !== recognition) return;
         if (code === "aborted" || code === "no-speech") {
           setError(null);
-        } else if (code === "not-allowed") {
-          setError(
-            "Microphone blocked. Click the lock/info icon in the address bar → Site settings → allow Microphone, then try again.",
-          );
+        } else if (code === "not-allowed" || code === "service-not-allowed") {
+          setError("Allow microphone access in your browser’s site settings, then try again.");
+        } else if (code === "audio-capture") {
+          setError("No microphone found. Connect a mic and try again.");
         } else {
-          setError("Could not hear that. Tap the mic and try again.");
+          setError("Could not start voice search. Try again or use keyboard dictation.");
         }
         setListening(false);
       };
 
       recognition.onend = () => {
+        if (recognitionRef.current !== recognition) return;
+        recognitionRef.current = null;
         setListening(false);
       };
 
+      // Start directly from the tap so the browser can request microphone permission.
       recognitionRef.current = recognition;
-      try {
-        recognition.start();
-        setListening(true);
-      } catch {
-        setError("Could not start voice search. Try again.");
-        setListening(false);
-      }
-    };
-
-    // Explicit getUserMedia prompt is clearer than SpeechRecognition alone
-    // when permission was never asked or was previously denied.
-    const mediaDevices = navigator.mediaDevices;
-    if (mediaDevices?.getUserMedia) {
-      void mediaDevices
-        .getUserMedia({ audio: true })
-        .then((stream) => {
-          stream.getTracks().forEach((track) => track.stop());
-          beginRecognition();
-        })
-        .catch((err: unknown) => {
-          const name = err && typeof err === "object" && "name" in err ? String(err.name) : "";
-          if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-            setError(
-              "Microphone blocked. Click the lock/info icon in the address bar → Site settings → allow Microphone, then try again.",
-            );
-          } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-            setError("No microphone found. Connect a mic and try again.");
-          } else {
-            setError("Could not access the microphone. Check browser permissions and try again.");
-          }
-          setListening(false);
-        });
-      return;
+      recognition.start();
+      setListening(true);
+      return true;
+    } catch {
+      recognitionRef.current = null;
+      setError("Could not start voice search. Try again.");
+      return false;
     }
+  }, [abort, lang]);
 
-    beginRecognition();
-  }, [lang]);
-
-  return { supported, listening, interim, error, start, stop };
+  return { listening, interim, error, start, stop, cancel };
 }

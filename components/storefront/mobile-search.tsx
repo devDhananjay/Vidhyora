@@ -6,8 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Camera, Clock, Search, X } from "lucide-react";
-import { VoiceSearchButton } from "@/components/storefront/voice-search-button";
-import { useVoiceSearch } from "@/lib/hooks/use-voice-search";
+import { SEARCH_ICON_BUTTON_CLASS, VoiceSearchButton } from "@/components/storefront/voice-search-button";
+import { useVoiceSearch, type VoiceSearchState } from "@/lib/hooks/use-voice-search";
 import {
   clearRecentSearches,
   readRecentSearches,
@@ -40,34 +40,69 @@ const POPULAR: Array<
 ];
 
 export function MobileSearchButton() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [focusInput, setFocusInput] = useState(true);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const voice = useVoiceSearch({
+    onFinal: (transcript) => {
+      saveRecentSearch(transcript);
+      closeSearch();
+      router.push(`${ROUTES.search}?q=${encodeURIComponent(transcript)}`);
+    },
+  });
+
+  function closeSearch() {
+    voice.cancel();
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label="Search jewellery"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        className="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-white px-3.5 text-left text-sm text-[#6b625c]"
-        onClick={() => setOpen(true)}
-      >
-        <Search className="size-[18px] shrink-0 text-brand" strokeWidth={1.5} />
-        <span className="truncate">Search jewellery</span>
-      </button>
+      <div className="flex h-11 min-w-0 flex-1 items-center gap-0.5 rounded-xl border border-border bg-white pr-1">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label="Search jewellery"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className="flex h-full min-w-0 flex-1 items-center gap-2.5 pl-3 text-left text-sm text-[#6b625c]"
+          onClick={() => {
+            setFocusInput(true);
+            setOpen(true);
+          }}
+        >
+          <Search className="size-[18px] shrink-0 text-brand" strokeWidth={1.75} />
+          <span className="truncate">Search jewellery</span>
+        </button>
+        <Link href="/visual-search" aria-label="Search by photo" className={SEARCH_ICON_BUTTON_CLASS}>
+          <Camera className="size-[18px]" strokeWidth={1.75} />
+        </Link>
+        <VoiceSearchButton
+          listening={voice.listening}
+          onToggle={() => {
+            setFocusInput(!voice.start());
+            setOpen(true);
+          }}
+        />
+      </div>
       {open ? (
-        <MobileSearchOverlay onClose={() => {
-          setOpen(false);
-          triggerRef.current?.focus();
-        }} />
+        <MobileSearchOverlay focusInput={focusInput} voice={voice} onClose={closeSearch} />
       ) : null}
     </>
   );
 }
 
-function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
+function MobileSearchOverlay({
+  focusInput,
+  voice,
+  onClose,
+}: {
+  focusInput: boolean;
+  voice: VoiceSearchState;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const { chips, trending } = useSearchTopics(true);
   const listId = useId();
@@ -82,17 +117,6 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
     setRecent(readRecentSearches());
   }, []);
 
-  const voice = useVoiceSearch({
-    onFinal: (transcript) => {
-      setQuery(transcript);
-      setRecent(saveRecentSearch(transcript));
-      window.setTimeout(() => {
-        onClose();
-        router.push(`${ROUTES.search}?q=${encodeURIComponent(transcript)}`);
-      }, 50);
-    },
-  });
-
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -100,12 +124,14 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const t = window.setTimeout(() => inputRef.current?.focus(), 50);
+    const t = window.setTimeout(() => {
+      if (focusInput) inputRef.current?.focus();
+    }, 50);
     return () => {
       document.body.style.overflow = prev;
       window.clearTimeout(t);
     };
-  }, []);
+  }, [focusInput]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -199,17 +225,17 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-label="Search jewellery"
             className={cn(
-              "h-11 w-full rounded-xl border border-border bg-[#faf8f6] py-2 pr-18 pl-3 text-base text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
-              trimmed && "pr-24",
+              "h-11 w-full rounded-xl border border-border bg-[#faf8f6] py-2 pr-21 pl-3 text-base text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-brand [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              trimmed && "pr-30",
               voice.listening && "border-brand ring-2 ring-brand/15",
             )}
           />
-          <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
+          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
             {trimmed ? (
               <button
                 type="button"
                 aria-label="Clear search"
-                className="rounded-full p-1.5 text-brand/60 hover:bg-brand/5 hover:text-brand"
+                className={SEARCH_ICON_BUTTON_CLASS}
                 onClick={() => {
                   setQuery("");
                   inputRef.current?.focus();
@@ -222,24 +248,22 @@ function MobileSearchOverlay({ onClose }: { onClose: () => void }) {
               href="/visual-search"
               onClick={onClose}
               aria-label="Search by photo"
-              className="rounded-full p-1.5 text-brand/80 hover:bg-brand/5 hover:text-brand"
+              className={SEARCH_ICON_BUTTON_CLASS}
             >
-              <Camera className="size-4" strokeWidth={1.75} />
+              <Camera className="size-[18px]" strokeWidth={1.75} />
             </Link>
             <VoiceSearchButton
-              supported={voice.supported}
               listening={voice.listening}
-              size="md"
               onToggle={() => {
                 if (voice.listening) voice.stop();
-                else voice.start();
+                else if (!voice.start()) inputRef.current?.focus();
               }}
             />
           </div>
         </form>
       </div>
       {voice.error ? (
-        <p className="border-b border-border bg-white px-4 py-2 text-xs text-[#8b2e2e]">
+        <p role="status" className="border-b border-border bg-white px-4 py-2 text-xs text-[#8b2e2e]">
           {voice.error}
         </p>
       ) : null}

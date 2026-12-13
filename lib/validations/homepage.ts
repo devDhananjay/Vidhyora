@@ -33,6 +33,7 @@ export const homepageHeroSlideSchema = z.object({
   imageMobile: z.string().optional().nullable(),
   /** Poster / fallback still for hero videos (LCP + autoplay failure). */
   poster: z.string().optional().nullable(),
+  posterMobile: z.string().optional().nullable(),
   alt: z.string().min(1),
   /**
    * overlay = classic text + CTA panel.

@@ -1,3 +1,7 @@
+import { merchantVariantUrl } from "@/lib/merchant/variant-url";
+import { cache } from "react";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
@@ -29,7 +33,6 @@ import { Sparkles } from "lucide-react";
 import {
   generateProductStructuredData,
   generateBreadcrumbStructuredData,
-  seoPageTitle,
 } from "@/lib/structured-data";
 import { buildProductSeoMeta } from "@/lib/seo/product-meta";
 import { getSiteUrl } from "@/lib/site-url";
@@ -43,9 +46,10 @@ import {
   jewelleryCardMeta,
   productBadgeLabel,
   resolveProductBadge,
+  imageUrlsForProduct,
 } from "@/lib/products/product-card-data";
 
-async function getProduct(slug: string) {
+const getProduct = cache(async (slug: string) => {
   const product = await prisma.product.findUnique({
     where: { slug },
     include: {
@@ -81,7 +85,7 @@ async function getProduct(slug: string) {
   }
 
   return product;
-}
+});
 
 export async function generateMetadata({
   params,
@@ -103,40 +107,11 @@ export async function generateMetadata({
     metaTitle: product.metaTitle,
     metaDescription: product.metaDescription,
   });
-  const title = seoPageTitle(seo.title);
-  const description = seo.description;
-
-  const category = product.category?.name || "Jewellery";
-  return {
-    title,
-    description,
-    keywords: [
-      product.name,
-      `anti tarnish ${category}`,
-      "anti tarnish jewellery",
-      "anti-tarnish jewellery",
-      "316L stainless steel jewellery",
-      "waterproof jewellery",
-      "gold finish jewellery",
-      "Vidyora by Vidushi",
-      category,
-    ],
-    alternates: {
-      canonical: `/products/${slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/products/${slug}`,
-      images: product.thumbnail ? [product.thumbnail] : [],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: product.thumbnail ? [product.thumbnail] : [],
-    },
-  };
+  return publicPageMetadata({
+    ...seo,
+    path: `/products/${encodeURIComponent(slug)}`,
+    image: imageUrlsForProduct(product)[0],
+  });
 }
 
 export default async function ProductDetailPage({
@@ -144,33 +119,36 @@ export default async function ProductDetailPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; variant?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const { from } = await searchParams;
+  const { from, variant } = await searchParams;
   const product = await getProduct(slug);
 
   if (!product) {
     notFound();
   }
 
-  const basePrice = Number(product.basePrice);
-  const compareAtPrice = product.compareAtPrice
-    ? Number(product.compareAtPrice)
-    : null;
+  const requestedVariant = typeof variant === "string"
+    ? product.variants.find(({ sku }) => sku === variant) : undefined;
+  const defaultVariant = requestedVariant ?? product.variants[0];
+  const basePrice = Number(requestedVariant?.price ?? product.basePrice);
+  const listPrice = Number(requestedVariant
+    ? requestedVariant.compareAtPrice ?? (product.variants.length === 1 ? product.compareAtPrice : null) ?? 0
+    : product.compareAtPrice ?? 0);
+  const compareAtPrice = listPrice > basePrice ? listPrice : null;
   const discount = compareAtPrice
     ? Math.round(((compareAtPrice - basePrice) / compareAtPrice) * 100)
     : 0;
 
-  const defaultVariant = product.variants[0];
-  const inStock = product.variants.some(
+  const inStock = (requestedVariant ? [requestedVariant] : product.variants).some(
     (v) => v.stock - v.reservedStock > 0,
   );
   const jewelleryKind = (() => {
     const hay = `${product.name} ${product.category.name}`.toLowerCase();
-    if (/ring|band/.test(hay)) return "ring" as const;
     if (/bangle|bracelet|kada/.test(hay)) return "bangle" as const;
     if (/earring|jhumka|stud|hoop/.test(hay)) return "earring" as const;
+    if (/\bring\b|\brings\b|\bband\b/.test(hay)) return "ring" as const;
     if (/necklace|chain|pendant|haar/.test(hay)) return "necklace" as const;
     if (/nose|nath/.test(hay)) return "nose" as const;
     return "jewellery" as const;
@@ -223,7 +201,18 @@ export default async function ProductDetailPage({
     jewelleryCardMeta(product.attributes).label || product.category.name;
 
   const siteUrl = getSiteUrl();
-  const productStructuredData = generateProductStructuredData(product, {
+  const variantImages = requestedVariant
+    ? product.images.filter((image) => image.variantId === requestedVariant.id)
+    : [];
+  const mediaForDisplay = variantImages.length
+    ? [...variantImages, ...product.images.filter((image) => !image.variantId)]
+    : product.images;
+  const variantThumbnail = imageUrlsForProduct({ images: variantImages })[0] || product.thumbnail;
+  const productStructuredData = generateProductStructuredData(
+    requestedVariant ? { ...product, variants: [requestedVariant] } : product,
+    {
+    images: imageUrlsForProduct({ thumbnail: variantThumbnail, images: mediaForDisplay }),
+    offerPath: requestedVariant ? merchantVariantUrl(product.slug, requestedVariant.sku) : undefined,
     aggregateRating: {
       averageRating: reviews.stats.averageRating,
       totalReviews: reviews.stats.totalReviews,
@@ -253,13 +242,13 @@ export default async function ProductDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productStructuredData),
+          __html: serializeJsonLd(productStructuredData),
         }}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbStructuredData),
+          __html: serializeJsonLd(breadcrumbStructuredData),
         }}
       />
 
@@ -284,8 +273,8 @@ export default async function ProductDetailPage({
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 md:mt-6 md:gap-8 lg:grid-cols-2 lg:gap-12">
             <ProductGallery
               name={product.name}
-              thumbnail={product.thumbnail}
-              images={product.images}
+              thumbnail={variantThumbnail}
+              images={mediaForDisplay}
               videoUrl={product.videoUrl}
               discount={discount}
               isCertified={isCertified}
@@ -362,6 +351,8 @@ export default async function ProductDetailPage({
               />
 
               <ProductPurchasePanel
+                key={defaultVariant?.id ?? product.id}
+                initialVariantId={defaultVariant?.id}
                 productId={product.id}
                 variants={product.variants}
                 basePrice={basePrice}

@@ -1,23 +1,24 @@
+import { isVerifiedFineType } from "@/lib/products/jewellery-qa";
+import { hasReviewedFineProducts } from "@/lib/products/fine-catalogue";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import prisma from "@/lib/prisma";
 import { ProductGrid } from "@/components/products/product-grid";
 import { TanishqFilterBar } from "@/components/products/tanishq-filter-bar";
-import { ProductListingSkeleton } from "@/components/products/product-listing-skeleton";
-import { type ProductListParams } from "@/lib/products/product-query";
 import { getProductFacets } from "@/lib/products/product-facets";
 import { fetchProductListPage } from "@/lib/products/list-products-page";
 import {
   generateBreadcrumbStructuredData,
   generateItemListStructuredData,
-  seoPageTitle,
 } from "@/lib/structured-data";
-import { BRAND_OG_IMAGE_SRC } from "@/lib/constants";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { listingSeo, normalizeListingQuery, type ListingQuery } from "@/lib/seo/listing-url";
 import { getSiteUrl } from "@/lib/site-url";
 
-async function getCategory(slug: string) {
+const getCategory = cache(async (slug: string) => {
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
@@ -30,50 +31,32 @@ async function getCategory(slug: string) {
 
   if (!category || !category.isActive) return null;
   return category;
-}
+});
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<ListingQuery>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategory(slug);
+  if (!category) notFound();
 
-  if (!category) return { title: "Category Not Found" };
-
-  const title = seoPageTitle(category.metaTitle?.trim() || category.name);
-  const description =
-    category.metaDescription?.trim() ||
-    category.description ||
-    `Shop ${category.name.toLowerCase()} jewellery online at VIDYORA — certified gold and diamond pieces with pan-India delivery.`;
-
+  const seo = listingSeo(`/categories/${slug}`, await searchParams);
+  const title = category.metaTitle?.trim() || `Shop ${category.name} Online in India`;
   return {
-    title,
-    description,
+    ...publicPageMetadata({
+      title: seo.page > 1 ? `${title} – Page ${seo.page}` : title,
+      description: category.metaDescription?.trim() || category.description ||
+        `Browse ${category.name.toLowerCase()} on VIDYORA. Explore product details, materials and prices for each piece.`,
+      path: seo.path,
+      image: category.image || undefined,
+    }),
     keywords: category.metaKeywords?.trim() || undefined,
-    alternates: {
-      canonical: `/categories/${slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/categories/${slug}`,
-      images: [
-        {
-          url: category.image || BRAND_OG_IMAGE_SRC,
-          width: 1200,
-          height: 630,
-          alt: category.name,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [category.image || BRAND_OG_IMAGE_SRC],
-    },
+    robots: isVerifiedFineType(slug) && !await hasReviewedFineProducts(slug, slug)
+      ? { index: false, follow: true } : seo.robots,
   };
 }
 
@@ -82,18 +65,21 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<ProductListParams>;
+  searchParams: Promise<ListingQuery>;
 }) {
   const { slug } = await params;
   const category = await getCategory(slug);
   if (!category) notFound();
 
-  const resolved = await searchParams;
-  const listParams = { ...resolved, category: slug, page: undefined };
+  const query = await searchParams;
+  const path = `/categories/${slug}`;
+  const seo = listingSeo(path, query);
+  const listParams = { ...normalizeListingQuery(query), category: slug };
   const [facets, listPage] = await Promise.all([
     getProductFacets(),
-    fetchProductListPage(listParams, 1, 12),
+    fetchProductListPage(listParams, seo.page),
   ]);
+  if (seo.page > 1 && listPage.items.length === 0) notFound();
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/categories/${slug}`;
@@ -107,7 +93,7 @@ export default async function CategoryPage({
     description:
       category.description ||
       `Shop ${category.name} jewellery on VIDYORA`,
-    url: `/categories/${slug}`,
+    url: seo.path,
     items: listPage.items.map((item) => ({
       name: item.name,
       url: `/products/${item.slug}`,
@@ -119,11 +105,11 @@ export default async function CategoryPage({
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListLd) }}
       />
 
       <nav className="mb-4 text-sm text-neutral-500" aria-label="Breadcrumb">
@@ -156,9 +142,7 @@ export default async function CategoryPage({
         <TanishqFilterBar facets={facets} total={listPage.total} />
       </Suspense>
 
-      <Suspense fallback={<ProductListingSkeleton />}>
-        <ProductGrid searchParams={Promise.resolve(listParams)} />
-      </Suspense>
+      <ProductGrid searchParams={Promise.resolve(listParams)} initialResult={listPage} path={path} query={query} />
     </div>
   );
 }

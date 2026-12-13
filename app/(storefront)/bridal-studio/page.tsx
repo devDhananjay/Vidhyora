@@ -1,13 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { getBridalStudioData } from "@/actions/bridal/bridal-studio";
 import { BridalStudioClient } from "@/components/bridal/bridal-studio-client";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Vidyora Bridal Studio — Wedding Jewellery Planner",
-  description:
-    "Plan Haldi, Mehendi, Sangeet, Engagement and Wedding bridal jewellery budgets, collaborative moodboards and regional sets.",
-};
+  description: "Plan Haldi, Mehendi, Sangeet, Engagement and Wedding bridal jewellery budgets, collaborative moodboards and regional sets.",
+  path: "/bridal-studio",
+});
 
 export default async function BridalStudioPage({
   searchParams,

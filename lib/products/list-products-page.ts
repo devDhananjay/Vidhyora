@@ -76,9 +76,9 @@ export async function fetchProductListPage(
   const skip = (safePage - 1) * safeSize;
   const where = buildProductWhere(params);
   const useRelevance = isRelevanceSort(params.sort, params.q);
-  const rankWindowLimit = 500;
+  const rankWindowLimit = Math.floor(500 / safeSize) * safeSize;
   const rankInWindow = useRelevance && skip < rankWindowLimit;
-  const orderBy = getProductOrderBy(useRelevance ? "relevance" : params.sort);
+  const orderBy = [getProductOrderBy(useRelevance ? "relevance" : params.sort), { id: "asc" as const }];
 
   const [rawProducts, total, badgeSets] = await Promise.all([
     prisma.product.findMany({
@@ -87,7 +87,7 @@ export async function fetchProductListPage(
       orderBy,
       skip: rankInWindow ? 0 : skip,
       take: rankInWindow
-        ? Math.min(Math.max(safeSize * 3, skip + safeSize), rankWindowLimit)
+        ? rankWindowLimit
         : safeSize,
     }),
     prisma.product.count({ where }),
@@ -119,12 +119,6 @@ export async function fetchProductListPage(
     total,
     page: safePage,
     pageSize: safeSize,
-    hasMore: skip + items.length < total,
+    hasMore: items.length > 0 && skip + items.length < total,
   };
-}
-
-/** Stable key so the infinite grid remounts when filters change (not when page does). */
-export function productListFilterKey(params: ProductListParams): string {
-  const { page: _page, ...rest } = params;
-  return JSON.stringify(rest);
 }

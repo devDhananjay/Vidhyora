@@ -1,3 +1,4 @@
+import { lockCart } from "@/lib/cart/cart-lines";
 import { debitCheckoutPoints, recordRedeemedPoints, type CheckoutReward } from "@/lib/loyalty/checkout-rewards";
 import type { Address, Prisma } from "@prisma/client";
 import { calculateOrderTotals, generateOrderNumber } from "@/lib/orders/order-utils";
@@ -98,6 +99,12 @@ export function stockError(items: PlaceOrderLine[]): string | null {
   return null;
 }
 
+export class CheckoutCartChangedError extends Error {
+  constructor() {
+    super("Your cart changed during checkout. Review your cart and try again.");
+  }
+}
+
 export async function createShopOrder(
   tx: Prisma.TransactionClient,
   options: {
@@ -124,6 +131,24 @@ export async function createShopOrder(
     distanceKm?: number;
   },
 ) {
+  const cartItemIds = options.items.map((item) => item.id).filter(Boolean);
+  const isCashOnDelivery = options.paymentStatus === "PENDING";
+  if (isCashOnDelivery) {
+    await lockCart(tx, options.cartId);
+    const currentLines = await tx.cartItem.findMany({
+      where: { cartId: options.cartId, id: { in: cartItemIds }, savedForLater: false },
+      select: { id: true, quantity: true, giftPackaging: true, variantId: true, productId: true },
+    });
+    const currentById = new Map(currentLines.map((line) => [line.id, line]));
+    if (options.items.some((item) => {
+      const current = currentById.get(item.id);
+      return !current || current.quantity !== item.quantity || current.giftPackaging !== item.giftPackaging ||
+        current.variantId !== item.variantId || current.productId !== item.productId;
+    })) {
+      throw new CheckoutCartChangedError();
+    }
+  }
+
   const commerce = {
     freeShippingThreshold:
       options.commerce?.freeShippingThreshold ??
@@ -157,6 +182,15 @@ export async function createShopOrder(
         UPDATE "ProductVariant"
         SET "reservedStock" = "reservedStock" + ${item.quantity}
         WHERE "id" = ${item.variantId}
+          AND "productId" = ${item.productId}
+          AND "isActive" = true
+          AND EXISTS (
+            SELECT 1 FROM "Product" product
+            JOIN "SellerProfile" seller ON seller."sellerId" = product."sellerId"
+            WHERE product."id" = "ProductVariant"."productId"
+              AND product."status" = 'ACTIVE' AND product."approvalStatus" = 'APPROVED'
+              AND seller."verificationStatus" = 'APPROVED'
+          )
           AND ("stock" - "reservedStock") >= ${item.quantity}
       `;
       if (affected !== 1) {
@@ -260,8 +294,6 @@ export async function createShopOrder(
     include: { items: { select: { id: true, productId: true, variantId: true } } },
   });
 
-  const cartItemIds = options.items.map((item) => item.id).filter(Boolean);
-
   if (options.reward) {
     await recordRedeemedPoints(tx, options.userId, order.id, orderNumber, options.reward);
   }
@@ -277,11 +309,15 @@ export async function createShopOrder(
   }
 
   if (cartItemIds.length > 0) {
-    await tx.cartItem.deleteMany({
+    const deleted = await tx.cartItem.deleteMany({
       where: {
         id: { in: cartItemIds },
+        ...(isCashOnDelivery ? { cartId: options.cartId, savedForLater: false } : {}),
       },
     });
+    if (isCashOnDelivery && deleted.count !== cartItemIds.length) {
+      throw new CheckoutCartChangedError();
+    }
   }
 
   // Clear coupon only when the cart has no remaining checkout lines

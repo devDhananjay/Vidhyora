@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -5,11 +6,11 @@ import { safeSchemaQuery } from "@/lib/prisma-safe";
 import { getMyStylistLooks } from "@/actions/stylist/stylist-actions";
 import { AiStylistStudio } from "@/components/stylist/ai-stylist-studio";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Vidyora AI Stylist — Personal Jewellery Assistant",
-  description:
-    "Match earrings, necklaces, bangles and rings to your saree, lehenga or western outfit with Vidyora AI Stylist.",
-};
+  description: "Match earrings, necklaces, bangles and rings to your saree, lehenga or western outfit with Vidyora AI Stylist.",
+  path: "/ai-stylist",
+});
 
 export default async function AiStylistPage({
   searchParams,

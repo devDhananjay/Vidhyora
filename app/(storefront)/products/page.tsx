@@ -1,56 +1,48 @@
+import { notFound } from "next/navigation";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/products/product-grid";
 import { TanishqFilterBar } from "@/components/products/tanishq-filter-bar";
-import { ProductListingSkeleton } from "@/components/products/product-listing-skeleton";
 import { getProductFacets } from "@/lib/products/product-facets";
 import {
   getListingTitle,
-  type ProductListParams,
 } from "@/lib/products/product-query";
 import { fetchProductListPage } from "@/lib/products/list-products-page";
 import {
   generateBreadcrumbStructuredData,
   generateItemListStructuredData,
 } from "@/lib/structured-data";
-import { BRAND_OG_IMAGE_SRC } from "@/lib/constants";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { listingSeo, normalizeListingQuery, type ListingQuery } from "@/lib/seo/listing-url";
 import { getSiteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: "All Jewellery",
-  description:
-    "Browse anti tarnish 316L stainless steel jewellery online at VIDYORA — gold-finish rings, earrings, necklaces & bracelets for everyday wear with secure checkout.",
-  alternates: {
-    canonical: "/products",
-  },
-  openGraph: {
-    title: "All Jewellery",
-    description:
-      "Shop affordable stainless steel jewellery online at VIDYORA — necklaces, rings, earrings and more.",
-    url: "/products",
-    images: [{ url: BRAND_OG_IMAGE_SRC, width: 1200, height: 630, alt: "VIDYORA jewellery" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "All Jewellery",
-    description:
-      "Shop affordable stainless steel jewellery online at VIDYORA — necklaces, rings, earrings and more.",
-    images: [BRAND_OG_IMAGE_SRC],
-  },
-};
+export async function generateMetadata({ searchParams }: { searchParams: Promise<ListingQuery> }): Promise<Metadata> {
+  const seo = listingSeo("/products", await searchParams);
+  return {
+    ...publicPageMetadata({
+      title: seo.page > 1 ? `All Jewellery – Page ${seo.page}` : "All Jewellery",
+      description: "Browse earrings, rings, necklaces, bracelets and bangles for everyday wear and gifting at VIDYORA.",
+      path: seo.path,
+    }),
+    robots: seo.robots,
+  };
+}
 
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<ProductListParams>;
+  searchParams: Promise<ListingQuery>;
 }) {
-  const params = await searchParams;
-  const listParams: ProductListParams = { ...params, page: undefined };
+  const query = await searchParams;
+  const params = normalizeListingQuery(query);
+  const seo = listingSeo("/products", query);
   const [facets, listPage] = await Promise.all([
     getProductFacets(),
-    fetchProductListPage(listParams, 1, 12),
+    fetchProductListPage(params, seo.page),
   ]);
+  if (seo.page > 1 && listPage.items.length === 0) notFound();
 
   const title = getListingTitle(params);
   const siteUrl = getSiteUrl();
@@ -60,8 +52,8 @@ export default async function ProductsPage({
   ]);
   const itemListLd = generateItemListStructuredData({
     name: title,
-    description: "Gold, diamond and fine jewellery on VIDYORA",
-    url: "/products",
+    description: "Browse jewellery on VIDYORA",
+    url: seo.path,
     items: listPage.items.map((item) => ({
       name: item.name,
       url: `/products/${item.slug}`,
@@ -73,11 +65,11 @@ export default async function ProductsPage({
     <div className="mx-auto max-w-6xl px-4 py-5 sm:py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListLd) }}
       />
 
       <nav className="mb-3 text-xs text-neutral-500 sm:mb-4 sm:text-sm" aria-label="Breadcrumb">
@@ -99,9 +91,7 @@ export default async function ProductsPage({
         <TanishqFilterBar facets={facets} total={listPage.total} />
       </Suspense>
 
-      <Suspense fallback={<ProductListingSkeleton />}>
-        <ProductGrid searchParams={searchParams} />
-      </Suspense>
+      <ProductGrid searchParams={Promise.resolve(params)} initialResult={listPage} path="/products" query={query} />
     </div>
   );
 }

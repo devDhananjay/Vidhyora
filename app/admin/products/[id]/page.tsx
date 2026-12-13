@@ -124,16 +124,10 @@ export default async function AdminProductDetailPage({
         </Card>
       </div>
 
-      {(product.approvalStatus === "PENDING_APPROVAL" ||
-        product.approvalStatus === "DRAFT" ||
-        product.qualityChecklist) && (
-        <JewelleryQaChecklistPanel
-          productId={product.id}
-          initial={
-            (product.qualityChecklist as JewelleryQaChecklist | null) ?? null
-          }
-        />
-      )}
+      <JewelleryQaChecklistPanel
+        productId={product.id}
+        initial={(product.qualityChecklist as JewelleryQaChecklist | null) ?? null}
+      />
 
       {/* Seller Information */}
       <Card>

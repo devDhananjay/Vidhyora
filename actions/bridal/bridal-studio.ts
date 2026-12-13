@@ -1,5 +1,7 @@
 "use server";
 
+import { getRequestIp, rateLimit } from "@/lib/security/rate-limit";
+
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -224,6 +226,7 @@ export async function saveBridalProfile(
     });
 
     revalidatePath("/bridal-studio");
+    revalidatePath("/admin/consultations");
     return { success: true, data: created };
   } catch (error) {
     console.error("saveBridalProfile error:", error);
@@ -298,8 +301,19 @@ export async function bookBridalConsultation(
   }
 
   const session = await auth();
+  if (!rateLimit(`bridal-consultation:${session?.user?.id ?? await getRequestIp()}`, 5, 60 * 60_000).ok) {
+    return { success: false, error: "Please wait before requesting another consultation." };
+  }
+  const preferredDate = new Date(parsed.data.preferredDate);
+  if (!Number.isFinite(preferredDate.getTime())) return { success: false, error: "Choose a valid consultation date." };
 
   try {
+    const profileId = parsed.data.profileId;
+    if (profileId && (!session?.user?.id || !await prisma.bridalProfile.findFirst({
+      where: { id: profileId, userId: session.user.id }, select: { id: true },
+    }))) {
+      return { success: false, error: "This bridal profile is unavailable." };
+    }
     const created = await prisma.bridalConsultation.create({
       data: {
         profileId: parsed.data.profileId || null,
@@ -307,7 +321,7 @@ export async function bookBridalConsultation(
         name: parsed.data.name,
         email: parsed.data.email,
         phone: parsed.data.phone,
-        preferredDate: new Date(parsed.data.preferredDate),
+        preferredDate,
         notes: parsed.data.notes || null,
       },
       select: { id: true },

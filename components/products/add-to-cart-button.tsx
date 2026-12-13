@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ShoppingBag, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sendStorefrontEvent } from "@/lib/analytics/storefront";
 import { addToCart } from "@/actions/cart/add-to-cart";
 import { appAlert } from "@/components/shared/app-dialog";
 import { openCartDrawer } from "@/lib/cart/open-cart-drawer";
@@ -44,6 +45,7 @@ export function AddToCartButton({
       const result = await addToCart(formData);
 
       if (result.success) {
+        sendStorefrontEvent("add_to_cart", { items: [{ item_id: variantId, quantity: 1 }] });
         setAdded(true);
         setTimeout(() => setAdded(false), 2000);
         // Open drawer first; refresh after so bag count updates without killing panel

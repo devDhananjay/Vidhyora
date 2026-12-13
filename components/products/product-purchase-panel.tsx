@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProductVariant } from "@prisma/client";
 import { Check, Ruler } from "lucide-react";
+import { analyticsReadyEvent, sendStorefrontEvent } from "@/lib/analytics/storefront";
 import { formatCurrency } from "@/lib/utils";
 import { sellableStock } from "@/lib/products/product-card-data";
 import { ProductBuyActions } from "@/components/products/product-buy-actions";
@@ -20,6 +21,7 @@ type JewelleryKind =
 type ProductPurchasePanelProps = {
   productId: string;
   variants: ProductVariant[];
+  initialVariantId?: string;
   basePrice: number;
   productName: string;
   productText?: string;
@@ -39,6 +41,7 @@ function attrRecord(variant: ProductVariant | undefined) {
 export function ProductPurchasePanel({
   productId,
   variants,
+  initialVariantId,
   basePrice,
   productName,
   productText,
@@ -49,7 +52,7 @@ export function ProductPurchasePanel({
   tryOnImageUrl,
   jewelleryKind,
 }: ProductPurchasePanelProps) {
-  const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id);
+  const [selectedVariantId, setSelectedVariantId] = useState(initialVariantId ?? variants[0]?.id);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
   const selectedVariant =
@@ -70,6 +73,19 @@ export function ProductPurchasePanel({
   ) || /ring|bangle|bracelet|chain|necklace/i.test(productName);
 
   const price = selectedVariant ? Number(selectedVariant.price) : basePrice;
+  const viewedVariant = useRef<string | undefined>(undefined);
+  const analyticsItemId = selectedVariant?.id;
+  useEffect(() => {
+    function measure() {
+      if (!analyticsItemId || viewedVariant.current === analyticsItemId) return;
+      if (sendStorefrontEvent("view_item", {
+        currency: "INR", value: price, items: [{ item_id: analyticsItemId, item_name: productName, price, quantity: 1 }],
+      })) viewedVariant.current = analyticsItemId;
+    }
+    measure();
+    window.addEventListener(analyticsReadyEvent, measure);
+    return () => window.removeEventListener(analyticsReadyEvent, measure);
+  }, [analyticsItemId, price, productName]);
   const available = selectedVariant ? sellableStock(selectedVariant) : 0;
   const inStock = available > 0;
   const weightLabel = (() => {

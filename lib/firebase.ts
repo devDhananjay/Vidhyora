@@ -1,5 +1,4 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
-import type { Analytics } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -23,25 +22,4 @@ function isConfigured() {
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isConfigured()) return null;
   return getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-}
-
-let analyticsPromise: Promise<Analytics | null> | null = null;
-
-/** Browser-only. Safe to call from client components. */
-export function getFirebaseAnalytics(): Promise<Analytics | null> {
-  if (typeof window === "undefined") return Promise.resolve(null);
-
-  const app = getFirebaseApp();
-  if (!app) return Promise.resolve(null);
-
-  if (!analyticsPromise) {
-    analyticsPromise = import("firebase/analytics")
-      .then(async ({ getAnalytics, isSupported }) => {
-        if (!(await isSupported())) return null;
-        return getAnalytics(app);
-      })
-      .catch(() => null);
-  }
-
-  return analyticsPromise;
 }

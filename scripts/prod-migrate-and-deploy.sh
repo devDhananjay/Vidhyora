@@ -29,6 +29,9 @@ echo "=== 1) PROD MIGRATIONS ==="
 "${SCP[@]}" \
   "$ROOT/prisma/migrations/20261214_cart_offer_pricing/migration.sql" \
   "$HOST:/tmp/vidyora-migrations/cart_offer_pricing.sql"
+"${SCP[@]}" \
+  "$ROOT/prisma/migrations/20261214_consultation_slots/migration.sql" \
+  "$HOST:/tmp/vidyora-migrations/consultation_slots.sql"
 
 "${SSH[@]}" "$HOST" bash <<'REMOTE'
 set -euo pipefail
@@ -48,9 +51,10 @@ psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/platform_expansio
 psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/site_visitor_device.sql
 psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/visual_search_embeddings.sql
 psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/cart_offer_pricing.sql
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/consultation_slots.sql
 
 echo "AFTER:"
-psql "$PSQL_URL" -v ON_ERROR_STOP=1 -c "SELECT to_regclass('\"SiteVisitorDevice\"') AS visitor, to_regclass('\"LoyaltyAccount\"') AS loyalty, to_regclass('\"ProductVisualEmbedding\"') AS visual_emb, to_regclass('\"JewelleryLook\"') AS look; SELECT column_name FROM information_schema.columns WHERE table_name='CartItem' AND column_name IN ('lineKey','bundlePercent','bundleSize') ORDER BY 1;"
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -c "SELECT to_regclass('\"SiteVisitorDevice\"') AS visitor, to_regclass('\"LoyaltyAccount\"') AS loyalty, to_regclass('\"ProductVisualEmbedding\"') AS visual_emb, to_regclass('\"JewelleryLook\"') AS look, to_regclass('\"ConsultationSlot\"') AS consultation_slot; SELECT column_name FROM information_schema.columns WHERE table_name='CartItem' AND column_name IN ('lineKey','bundlePercent','bundleSize') ORDER BY 1; SELECT column_name FROM information_schema.columns WHERE table_name='BridalConsultation' AND column_name IN ('slotId','meetingUrl') ORDER BY 1;"
 
 psql "$PSQL_URL" -v ON_ERROR_STOP=0 <<'SQL' || true
 DO $$
@@ -68,6 +72,9 @@ BEGIN
     INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
     SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261214_cart_offer_pricing', NULL, NULL, NOW(), 1
     WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261214_cart_offer_pricing');
+    INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
+    SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261214_consultation_slots', NULL, NULL, NOW(), 1
+    WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261214_consultation_slots');
   END IF;
 END $$;
 SQL

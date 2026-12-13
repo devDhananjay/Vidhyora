@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 type WorldBannerVideoProps = {
   src: string;
   poster?: string | null;
+  showFallbackUntilPlaying?: boolean;
   className?: string;
   style?: CSSProperties;
   active?: boolean;
@@ -19,6 +20,7 @@ type WorldBannerVideoProps = {
 export function WorldBannerVideo({
   src,
   poster,
+  showFallbackUntilPlaying = false,
   className,
   style,
   active = true,
@@ -37,13 +39,14 @@ export function WorldBannerVideo({
     if (!video || !active) return;
     video.defaultMuted = true;
     video.muted = true;
+    if (!video.getAttribute("src")) video.src = src;
     try {
       await video.play();
       setNeedsTap(false);
     } catch {
       setNeedsTap(true);
     }
-  }, [active]);
+  }, [active, src]);
 
   useEffect(() => {
     const video = ref.current;
@@ -53,9 +56,17 @@ export function WorldBannerVideo({
     setPlaying(false);
     if (!active || !autoPlay) {
       video.pause();
+      if (video.getAttribute("src")) {
+        video.removeAttribute("src");
+        video.load();
+      }
       return;
     }
 
+    if (typeof IntersectionObserver === "undefined") {
+      void tryPlay();
+      return;
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) void tryPlay();
       else video.pause();
@@ -68,12 +79,11 @@ export function WorldBannerVideo({
     <div className="absolute inset-0 overflow-hidden">
       <video
         ref={ref}
-        src={active ? src : undefined}
         muted
         loop={loop}
         playsInline
         poster={poster || undefined}
-        preload={priority ? "auto" : "metadata"}
+        preload={active && autoPlay && priority ? "auto" : "none"}
         aria-hidden
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -81,6 +91,7 @@ export function WorldBannerVideo({
         onError={() => setFailed(true)}
         className={cn(
           "pointer-events-none absolute inset-0 h-full w-full bg-[#243b34]",
+          showFallbackUntilPlaying && !playing && "opacity-0",
           className,
         )}
         style={style}

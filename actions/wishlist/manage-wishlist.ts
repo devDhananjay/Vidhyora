@@ -1,5 +1,8 @@
 "use server";
 
+import { getSiteUrl } from "@/lib/site-url";
+import { addCartSelections } from "@/lib/cart/add-selections";
+import { getOrCreateCartSession } from "@/lib/cart/cart-session";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/utils";
@@ -158,30 +161,21 @@ export async function enableWishlistShare(): Promise<
   ActionResult<{ shareUrl: string; shareToken: string }>
 > {
   try {
-    const owner = await getOrCreateWishlistSession();
-    const existing = await prisma.wishlist.findUnique({
-      where: { id: owner.wishlistId },
-      select: { shareToken: true },
-    });
+    const wishlistId = await getWishlistSessionId();
+    if (!wishlistId) return { success: false, error: "Save a piece before creating a share link." };
 
-    let token = existing?.shareToken;
-    if (!token) {
-      token = `w${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-      await prisma.wishlist.update({
-        where: { id: owner.wishlistId },
-        data: { shareToken: token },
+    const token = await prisma.$transaction(async (tx) => {
+      await tx.wishlist.updateMany({
+        where: { id: wishlistId, shareToken: null, items: { some: {} } },
+        data: { shareToken: `w${crypto.randomUUID().replace(/-/g, "")}` },
       });
-    }
-
-    const base =
-      process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
-      "https://vidyora.co.in";
+      const wishlist = await tx.wishlist.findUnique({ where: { id: wishlistId }, select: { shareToken: true } });
+      return wishlist?.shareToken ?? null;
+    });
+    if (!token) return { success: false, error: "Save a piece before creating a share link." };
 
     revalidatePath("/wishlist");
-    return {
-      success: true,
-      data: { shareToken: token, shareUrl: `${base}/w/${token}` },
-    };
+    return { success: true, data: { shareToken: token, shareUrl: `${getSiteUrl()}/w/${token}` } };
   } catch (error) {
     console.error("Enable wishlist share error:", error);
     return { success: false, error: "Failed to create share link" };
@@ -207,12 +201,13 @@ export async function disableWishlistShare(): Promise<ActionResult<void>> {
 }
 
 export async function getSharedWishlist(token: string) {
-  if (!token?.trim()) return null;
+  if (typeof token !== "string" || !/^w(?:[a-f0-9]{16}|[a-f0-9]{32})$/.test(token)) return null;
   const wishlist = await prisma.wishlist.findUnique({
-    where: { shareToken: token.trim() },
+    where: { shareToken: token },
     select: {
       id: true,
       items: {
+        where: { product: { status: "ACTIVE", approvalStatus: "APPROVED", seller: { verificationStatus: "APPROVED" } } },
         include: {
           product: {
             include: {
@@ -229,10 +224,50 @@ export async function getSharedWishlist(token: string) {
     },
   });
   if (!wishlist) return null;
-  const items = wishlist.items.filter(
-    (item) =>
-      item.product.status === "ACTIVE" &&
-      item.product.approvalStatus === "APPROVED",
-  );
-  return { items };
+  return { items: wishlist.items };
+}
+
+export async function addWishlistToCart(): Promise<ActionResult<{ addedCount: number; skippedCount: number }>> {
+  try {
+    const wishlistId = await getWishlistSessionId();
+    if (!wishlistId) return { success: false, error: "Your wishlist is empty." };
+    const rows = await prisma.wishlistItem.findMany({
+      where: {
+        wishlistId,
+        product: { status: "ACTIVE", approvalStatus: "APPROVED", seller: { verificationStatus: "APPROVED" } },
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: 51,
+      select: {
+        productId: true, variantId: true,
+        variant: { select: { id: true, productId: true, isActive: true, stock: true, reservedStock: true } },
+        product: { select: { variants: {
+          where: { isActive: true, stock: { gt: prisma.productVariant.fields.reservedStock } },
+          orderBy: [{ price: "asc" }, { id: "asc" }], take: 1, select: { id: true },
+        } } },
+      },
+    });
+    if (rows.length > 50) return { success: false, error: "Add individually when your wishlist has more than 50 items." };
+    const total = await prisma.wishlistItem.count({ where: { wishlistId } });
+    const chosen = new Map<string, { variantId: string; productId: string }>();
+    for (const row of rows) {
+      const preferred = row.variant;
+      const variantId = row.variantId
+        ? (preferred?.isActive && preferred.productId === row.productId &&
+            preferred.stock > preferred.reservedStock ? preferred.id : null)
+        : row.product.variants[0]?.id;
+      if (variantId && !chosen.has(row.productId)) chosen.set(row.productId, { productId: row.productId, variantId });
+    }
+    if (!chosen.size) return { success: false, error: "No saved variants are available right now." };
+
+    const { cartId } = await getOrCreateCartSession();
+    const result = await addCartSelections(cartId, [...chosen.values()]);
+    if (!result.success) return result;
+    revalidatePath("/cart");
+    revalidatePath("/checkout");
+    return { success: true, data: { addedCount: result.data.addedCount, skippedCount: Math.max(0, total - chosen.size) } };
+  } catch (error) {
+    console.error("Wishlist cart update failed", error);
+    return { success: false, error: "Could not add saved pieces to the bag." };
+  }
 }

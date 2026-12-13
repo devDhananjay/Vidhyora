@@ -1624,6 +1624,23 @@ function HeroForm({ data, setData }: FormProps) {
                   }))
                 }
               />
+              <MediaUrlField
+                className="sm:col-span-2"
+                label="Mobile video poster (optional)"
+                fit="heroMobile"
+                value={slide.posterMobile ?? ""}
+                onChange={(posterMobile) =>
+                  setData((prev) => ({
+                    ...prev,
+                    hero: {
+                      ...prev.hero,
+                      slides: prev.hero.slides.map((s, i) =>
+                        i === index ? { ...s, posterMobile: posterMobile.trim() || null } : s,
+                      ),
+                    },
+                  }))
+                }
+              />
               <Field
                 label="Mobile focal point (object-position)"
                 value={slide.objectPositionMobile ?? ""}

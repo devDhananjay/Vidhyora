@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,13 +20,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  if (!Object.hasOwn(TOOL_MAP, slug)) notFound();
   const tool = TOOL_MAP[slug];
-  if (!tool) return {};
-  return {
+  return publicPageMetadata({
     title: `${tool.title} | Vidyora Jewellery Studio`,
     description: tool.description,
-    alternates: { canonical: `/tools/${tool.slug}` },
-  };
+    path: `/tools/${tool.slug}`,
+  });
 }
 
 export default async function JewelleryToolPage({
@@ -34,8 +35,8 @@ export default async function JewelleryToolPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (!Object.hasOwn(TOOL_MAP, slug)) notFound();
   const tool = TOOL_MAP[slug];
-  if (!tool) notFound();
 
   const relatedProducts = await prisma.product.findMany({
     where: buildProductWhere({ q: tool.searchQuery }),

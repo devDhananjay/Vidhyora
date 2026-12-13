@@ -27,6 +27,16 @@ export const JEWELLERY_QA_ITEMS = [
     critical: false,
   },
   {
+    id: "verified_fine_gold",
+    label: "Reviewed evidence confirms fine gold, including the stated purity",
+    critical: false,
+  },
+  {
+    id: "verified_diamond",
+    label: "Reviewed evidence confirms genuine diamond, including the stated origin",
+    critical: false,
+  },
+  {
     id: "pricing",
     label: "Pricing looks reasonable vs metal & making",
     critical: true,
@@ -70,4 +80,24 @@ export type RejectionCategoryId = (typeof REJECTION_CATEGORIES)[number]["id"];
 
 export function rejectionCategoryLabel(id?: string | null) {
   return REJECTION_CATEGORIES.find((c) => c.id === id)?.label || id || null;
+}
+
+export const VERIFIED_FINE_TYPES = {
+  gold: "verified_fine_gold",
+  diamond: "verified_diamond",
+} as const;
+
+export function isVerifiedFineType(value?: string): value is keyof typeof VERIFIED_FINE_TYPES {
+  return Boolean(value && Object.hasOwn(VERIFIED_FINE_TYPES, value));
+}
+
+export function fineTypeWhere(type: keyof typeof VERIFIED_FINE_TYPES) {
+  return { qualityChecklist: { path: ["checked", VERIFIED_FINE_TYPES[type]], equals: true } };
+}
+
+export function hasVerifiedFineType(checklist: unknown, type: keyof typeof VERIFIED_FINE_TYPES) {
+  if (!checklist || typeof checklist !== "object" || !("checked" in checklist)) return false;
+  const checked = checklist.checked;
+  return Boolean(checked && typeof checked === "object" &&
+    (checked as Record<string, unknown>)[VERIFIED_FINE_TYPES[type]] === true);
 }

@@ -9,44 +9,8 @@ import {
   confirmCodOnlinePayment,
   createCodOnlinePayment,
 } from "@/actions/orders/pay-cod-online";
-import { buildRazorpayCheckoutOptions } from "@/lib/payments/razorpay-checkout";
+import { buildRazorpayCheckoutOptions, loadRazorpayScript } from "@/lib/payments/razorpay-checkout";
 import { formatCurrency } from "@/lib/utils";
-
-declare global {
-  interface Window {
-    Razorpay: new (options: Record<string, unknown>) => {
-      open: () => void;
-      on: (event: string, handler: (response: unknown) => void) => void;
-    };
-  }
-}
-
-function loadRazorpayScript(): Promise<void> {
-  if (typeof window === "undefined") {
-    return Promise.reject(new Error("No window"));
-  }
-  if (window.Razorpay) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(
-      'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
-    );
-    if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () =>
-        reject(new Error("Failed to load Razorpay")),
-      );
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Razorpay"));
-    document.body.appendChild(script);
-  });
-}
 
 type PayCodOnlineButtonProps = {
   orderId: string;
@@ -67,6 +31,15 @@ export function PayCodOnlineButton({
   async function handlePay() {
     setOpening(true);
     try {
+      try {
+        await loadRazorpayScript();
+      } catch {
+        await appAlert("Could not open Razorpay. Please try again.", {
+          variant: "error",
+        });
+        return;
+      }
+
       const result = await createCodOnlinePayment(orderId);
       if (!result.success) {
         await appAlert(result.error || "Could not start payment", {
@@ -76,15 +49,6 @@ export function PayCodOnlineButton({
       }
       if (!result.data?.razorpayOrderId) {
         await appAlert("Could not start payment", {
-          variant: "error",
-        });
-        return;
-      }
-
-      try {
-        await loadRazorpayScript();
-      } catch {
-        await appAlert("Could not open Razorpay. Please try again.", {
           variant: "error",
         });
         return;
@@ -129,6 +93,8 @@ export function PayCodOnlineButton({
         });
       });
       razorpay.open();
+    } catch {
+      await appAlert("Could not open Razorpay. Please try again.", { variant: "error" });
     } finally {
       setOpening(false);
     }

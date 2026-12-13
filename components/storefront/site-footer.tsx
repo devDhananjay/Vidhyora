@@ -1,3 +1,4 @@
+import { AnalyticsPreferencesLink } from "@/components/storefront/storefront-analytics";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
@@ -26,7 +27,9 @@ const USEFUL_LINKS = [
 ];
 
 const INFO_LINKS = [
-  { href: ROUTES.blog, label: "Blog" },
+  { href: ROUTES.blog, label: "Magazine" },
+  { href: "/jewellery-combo", label: "Build a jewellery combo" },
+  { href: "/video-consultation", label: "Video consultations" },
   { href: ROUTES.offers, label: "Offers & Contest Details" },
   { href: ROUTES.paymentOptions, label: "Payment Options" },
   { href: ROUTES.storeLocator, label: "Find a Store" },
@@ -160,6 +163,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-3">
+          <AnalyticsPreferencesLink />
           <VisitorCountBadge />
           <p className="text-xs tracking-wide text-white/45">
             &copy; {new Date().getFullYear()} {APP_NAME}. All rights reserved.

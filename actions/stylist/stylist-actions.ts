@@ -1,11 +1,11 @@
 "use server";
 
-import { randomBytes, randomUUID } from "crypto";
+import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { activeVariantQuantity, lockCart } from "@/lib/cart/cart-lines";
+import { addCartSelections } from "@/lib/cart/add-selections";
 import { safeSchemaQuery } from "@/lib/prisma-safe";
 import { assertAiRateLimit } from "@/lib/ai/rate-limit";
 import {
@@ -227,73 +227,25 @@ export async function addStylistBundleToCart(
 
   try {
     const { cartId } = await getOrCreateCartSession();
-    return await prisma.$transaction(async (tx) => {
-      await lockCart(tx, cartId);
-      const selections = parsed.data;
-      const variants = await tx.productVariant.findMany({
-        where: { id: { in: selections.map(({ variantId }) => variantId) } },
-        include: { product: { select: {
-          sellerId: true,
-          status: true,
-          approvalStatus: true,
-          seller: { select: { verificationStatus: true } },
-        } } },
-      });
-      const byId = new Map(variants.map((variant) => [variant.id, variant]));
-      const unitsByVariant = new Map<string, number>();
-
-      for (const selection of selections) {
-        const variant = byId.get(selection.variantId);
-        if (!variant?.isActive || variant.productId !== selection.productId ||
-            variant.product.status !== "ACTIVE" || variant.product.approvalStatus !== "APPROVED" ||
-            variant.product.seller.verificationStatus !== "APPROVED") {
-          return { success: false, error: "One of these pieces is no longer available" } as const;
-        }
-        unitsByVariant.set(variant.id, (unitsByVariant.get(variant.id) ?? 0) + 1);
-      }
-
-      const look = lookId ? await tx.curatedLook.findUnique({ where: { id: lookId } }) : null;
+    const selections = parsed.data;
+    const result = await addCartSelections(cartId, selections, async (tx, variants) => {
+      if (!lookId) return { success: true, data: { percent: 0 } };
+      const look = await tx.curatedLook.findUnique({ where: { id: lookId } });
       const expected = new Set(Array.isArray(look?.productIds) ? look.productIds : []);
       const canApplyOffer = look?.isActive && expected.size >= 2 && expected.size === selections.length &&
         new Set(selections.map(({ productId }) => productId)).size === expected.size &&
         selections.every(({ productId }) => expected.has(productId)) &&
         (!look.sellerId || variants.every((variant) => variant.product.sellerId === look.sellerId));
-      if (lookId && !canApplyOffer) {
-        return { success: false, error: "This set offer changed. Refresh the look before adding it." } as const;
+      if (!canApplyOffer) {
+        return { success: false, error: "This set offer changed. Refresh the look before adding it." };
       }
-      const percent = canApplyOffer ? Math.min(25, Number(look.bundleDiscountPercent)) : 0;
-      const lineKey = percent > 0 ? `bundle:${randomUUID()}` : "";
-      const writes: Array<() => Promise<unknown>> = [];
-
-      for (const [variantId, count] of unitsByVariant) {
-        const variant = byId.get(variantId)!;
-        const key = { cartId, variantId, lineKey };
-        const existing = lineKey ? null : await tx.cartItem.findUnique({
-          where: { cartId_variantId_lineKey: key },
-        });
-        const others = await activeVariantQuantity(tx, cartId, variantId, existing?.id);
-        const quantity = count + (existing?.quantity ?? 0);
-        if (others + quantity > variant.stock - variant.reservedStock) {
-          return { success: false, error: "One of these pieces has insufficient stock for the complete look" } as const;
-        }
-        writes.push(() => tx.cartItem.upsert({
-          where: { cartId_variantId_lineKey: key },
-          create: {
-            ...key, productId: variant.productId, quantity,
-            bundlePercent: percent || null, bundleSize: percent ? selections.length : null,
-          },
-          update: { quantity, savedForLater: false },
-        }));
-      }
-      for (const write of writes) await write();
-      return { success: true, data: { addedCount: selections.length } } as const;
-    }).then((result) => {
-      if (result.success) {
-        revalidatePath("/cart");
-        revalidatePath("/checkout");
-      }
-      return result;
+      return { success: true, data: { percent: Math.max(0, Math.min(25, Number(look.bundleDiscountPercent))) } };
     });
+    if (result.success) {
+      revalidatePath("/cart");
+      revalidatePath("/checkout");
+    }
+    return result;
   } catch (error) {
     console.error("addStylistBundleToCart error:", error);
     return { success: false, error: "Could not add complete look to bag" };

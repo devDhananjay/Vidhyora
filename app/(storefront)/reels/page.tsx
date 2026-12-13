@@ -1,13 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { getApprovedReels } from "@/actions/reels/manage-reels";
 import { ReelsFeedClient } from "@/components/reels/reels-feed-client";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Vidyora Reels — Shoppable Jewellery Videos",
-  description:
-    "Watch short jewellery styling reels and add featured earrings, necklaces, bangles and rings directly to your bag.",
-};
+  description: "Watch short jewellery styling reels and add featured earrings, necklaces, bangles and rings directly to your bag.",
+  path: "/reels",
+});
 
 export default async function ReelsPage() {
   const [session, reels] = await Promise.all([auth(), getApprovedReels()]);

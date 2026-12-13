@@ -1,3 +1,4 @@
+import { hasVerifiedFineType } from "@/lib/products/jewellery-qa";
 import prisma from "@/lib/prisma";
 import { jewelleryCardMeta } from "@/lib/products/product-card-data";
 
@@ -32,8 +33,8 @@ const PRICE_BUCKETS = [
 ] as const;
 
 const TYPE_DEFS = [
-  { value: "gold", label: "Gold Jewellery", terms: ["gold"] },
-  { value: "diamond", label: "Diamond Jewellery", terms: ["diamond"] },
+  { value: "gold", label: "Gold Jewellery" },
+  { value: "diamond", label: "Diamond Jewellery" },
 ] as const;
 
 const GENDER_DEFS = [
@@ -177,6 +178,7 @@ export async function getProductFacets(): Promise<ProductFacets> {
       shortDescription: true,
       basePrice: true,
       attributes: true,
+      qualityChecklist: true,
       category: { select: { name: true, slug: true } },
       variants: { select: { attributes: true }, take: 8 },
     },
@@ -222,10 +224,7 @@ export async function getProductFacets(): Promise<ProductFacets> {
     });
 
     for (const type of TYPE_DEFS) {
-      if (
-        matchesAny(blob, type.terms) ||
-        product.category?.slug === type.value
-      ) {
+      if (hasVerifiedFineType(product.qualityChecklist, type.value)) {
         bump(types, type.value, type.label);
       }
     }

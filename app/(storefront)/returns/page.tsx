@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/storefront/content-page";
@@ -5,11 +6,11 @@ import { ROUTES } from "@/lib/constants";
 import { getSiteSettings } from "@/lib/content/get-site-settings";
 import { phoneTelHref } from "@/lib/content/site-settings-defaults";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Returns",
   description: "Return and replacement policy for VIDYORA jewellery.",
-  alternates: { canonical: "/returns" },
-};
+  path: "/returns",
+});
 
 export default async function ReturnsPolicyPage() {
   const settings = await getSiteSettings();

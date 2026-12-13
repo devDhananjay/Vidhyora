@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -10,12 +11,11 @@ import {
 import { ROUTES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Payment Options",
-  description:
-    "Pay for VIDYORA jewellery with UPI, cards, net banking, wallets via Razorpay, or Cash on Delivery.",
-  alternates: { canonical: "/payment-options" },
-};
+  description: "Pay for VIDYORA jewellery with UPI, cards, net banking, wallets via Razorpay, or Cash on Delivery.",
+  path: "/payment-options",
+});
 
 const METHODS = [
   {

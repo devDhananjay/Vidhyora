@@ -15,6 +15,11 @@ import { appAlert } from "@/components/shared/app-dialog";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 
+import { giftMaterials } from "@/lib/products/catalogue-preferences";
+import { merchantVariantUrl } from "@/lib/merchant/variant-url";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
+import { sendStorefrontEvent } from "@/lib/analytics/storefront";
+
 const RECIPIENTS = ["Wife", "Mother", "Sister", "Girlfriend", "Friend", "Bridesmaid"];
 const OCCASIONS = [
   "Birthday",
@@ -29,7 +34,9 @@ const TYPES = ["", "Earrings", "Necklaces", "Rings", "Bracelets", "Pendants", "B
 
 export function GiftFinderClient() {
   const [recipient, setRecipient] = useState("Wife");
-  const [relationship, setRelationship] = useState("Partner / Spouse");
+  const [relationship, setRelationship] = useState("Partner");
+  const [material, setMaterial] = useState<(typeof giftMaterials)[number]>("Any");
+  const [searchedBudget, setSearchedBudget] = useState(1500);
   const [occasion, setOccasion] = useState("Birthday");
   const [maxBudget, setMaxBudget] = useState(1500);
   const [jewelleryType, setJewelleryType] = useState("");
@@ -39,13 +46,16 @@ export function GiftFinderClient() {
   const [fitsTimeline, setFitsTimeline] = useState(true);
   const [pending, startTransition] = useTransition();
 
-  function handleSearch() {
+  async function handleSearch() {
     let deliveryDaysWindow: number | undefined;
     if (deliveryDate) {
       const target = new Date(deliveryDate).getTime();
       const diffDays = Math.ceil((target - Date.now()) / (1000 * 60 * 60 * 24));
       if (Number.isFinite(diffDays) && diffDays >= 1) {
         deliveryDaysWindow = Math.min(diffDays, 60);
+      } else {
+        await appAlert("Choose a future date for the gift.", { variant: "error" });
+        return;
       }
     }
 
@@ -57,6 +67,7 @@ export function GiftFinderClient() {
         maxBudget,
         jewelleryType: jewelleryType || undefined,
         style,
+        material,
         deliveryDaysWindow,
       });
 
@@ -65,7 +76,9 @@ export function GiftFinderClient() {
         return;
       }
 
+      setSearchedBudget(maxBudget);
       setResults(res.data.items);
+      sendStorefrontEvent("use_jewellery_tool", { tool_name: "gift-finder" });
       setFitsTimeline(res.data.fitsTimeline);
     });
   }
@@ -119,7 +132,6 @@ export function GiftFinderClient() {
                     type="button"
                     onClick={() => {
                       setRecipient(r);
-                      setRelationship(r);
                     }}
                     className={`rounded-full border px-3 py-1 text-xs transition ${
                       recipient === r
@@ -135,10 +147,10 @@ export function GiftFinderClient() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+                <label htmlFor="gift-occasion" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                   Occasion
                 </label>
-                <select
+                <select id="gift-occasion"
                   value={occasion}
                   onChange={(e) => setOccasion(e.target.value)}
                   className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm"
@@ -151,10 +163,11 @@ export function GiftFinderClient() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+                <label htmlFor="gift-budget" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                   Max Budget (₹)
                 </label>
                 <input
+                  id="gift-budget"
                   type="number"
                   min={200}
                   max={250000}
@@ -168,10 +181,10 @@ export function GiftFinderClient() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+                <label htmlFor="gift-jewellery-type" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                   Jewellery Type
                 </label>
-                <select
+                <select id="gift-jewellery-type"
                   value={jewelleryType}
                   onChange={(e) => setJewelleryType(e.target.value)}
                   className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm"
@@ -184,10 +197,10 @@ export function GiftFinderClient() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+                <label htmlFor="gift-style" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                   Style Preference
                 </label>
-                <select
+                <select id="gift-style"
                   value={style}
                   onChange={(e) => setStyle(e.target.value)}
                   className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm"
@@ -200,11 +213,28 @@ export function GiftFinderClient() {
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-medium">Relationship
+                <select className="mt-1 block min-h-11 w-full rounded-xl border px-3 text-sm"
+                  value={relationship} onChange={(event) => setRelationship(event.target.value)}>
+                  {["Partner", "Parent", "Sibling", "Friend", "Colleague", "Other"].map((value) =>
+                    <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              <label className="text-sm font-medium">Preferred material
+                <select className="mt-1 block min-h-11 w-full rounded-xl border px-3 text-sm"
+                  value={material} onChange={(event) => setMaterial(event.target.value as typeof material)}>
+                  {giftMaterials.map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+            </div>
+
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
+              <label htmlFor="gift-date" className="mb-1.5 block text-xs font-semibold text-neutral-600 uppercase">
                 Needed By Date (Optional)
               </label>
               <input
+                id="gift-date"
                 type="date"
                 value={deliveryDate}
                 onChange={(e) => setDeliveryDate(e.target.value)}
@@ -237,15 +267,14 @@ export function GiftFinderClient() {
               <div className="space-y-4">
                 {!fitsTimeline && deliveryDate ? (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-                    Some pieces take ~5 days including dispatch &amp; transit. Verify exact
-                    pincode delivery dates on the product page before ordering.
+                    No available pieces match the selected dispatch window. Check the product page for delivery to your PIN code.
                   </div>
                 ) : null}
 
                 {results.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-neutral-200 p-10 text-center">
                     <p className="font-medium text-[#2b1a16]">
-                      No gifts matched under ₹{maxBudget.toLocaleString("en-IN")}
+                      No gifts matched under ₹{searchedBudget.toLocaleString("en-IN")}
                     </p>
                     <p className="mt-1 text-xs text-neutral-500">
                       Increase your budget or set Jewellery Type to &ldquo;Any Best Match&rdquo;.
@@ -259,7 +288,7 @@ export function GiftFinderClient() {
                         className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4"
                       >
                         <div>
-                          <Link href={`/products/${item.slug}`} className="flex gap-3">
+                          <Link href={merchantVariantUrl(item.slug, item.sku)} className="flex gap-3">
                             <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[#faf8f6]">
                               {item.image ? (
                                 <Image
@@ -289,7 +318,7 @@ export function GiftFinderClient() {
 
                         <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3">
                           <span className="text-[11px] text-neutral-500">
-                            Est. ~{item.estimatedDispatchDays}d delivery
+                            Est. {item.estimatedDispatchDays}d to dispatch
                           </span>
                           <Button
                             type="button"
@@ -301,6 +330,7 @@ export function GiftFinderClient() {
                             <ShoppingBag className="mr-1.5 size-3.5" />
                             Add as Gift
                           </Button>
+                          <WishlistButton productId={item.id} />
                         </div>
                       </div>
                     ))}

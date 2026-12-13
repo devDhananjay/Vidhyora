@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { fineTypeWhere, isVerifiedFineType } from "@/lib/products/jewellery-qa";
 import { parseNaturalLanguageQuery } from "@/lib/search/nl-parser";
 
 export type ProductListParams = {
@@ -39,11 +40,6 @@ export function toggleCsv(current: string, value: string): string {
     ? items.filter((item) => item !== value).join(",")
     : [...items, value].join(",");
 }
-
-const TYPE_TERMS: Record<string, string[]> = {
-  gold: ["gold"],
-  diamond: ["diamond"],
-};
 
 const GENDER_TERMS: Record<string, string[]> = {
   women: ["women", "woman", "ladies", "lady", "female", "bridal"],
@@ -428,8 +424,11 @@ export function buildProductWhere(
   const brands = splitCsv(params.brand);
   const extra: Prisma.ProductWhereInput[] = [];
 
-  const typeFilter = anyGroup(splitCsv(params.type), TYPE_TERMS);
-  if (typeFilter) extra.push(typeFilter);
+  const types = splitCsv(params.type);
+  if (types.length) {
+    extra.push({ OR: types.map((type) => isVerifiedFineType(type) ? fineTypeWhere(type) : textMatch([type])) });
+  }
+  if (isVerifiedFineType(params.category)) extra.push(fineTypeWhere(params.category));
 
   const genderFilter = anyGroup(splitCsv(params.gender), GENDER_TERMS);
   if (genderFilter) extra.push(genderFilter);

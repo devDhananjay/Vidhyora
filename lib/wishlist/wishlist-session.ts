@@ -130,7 +130,7 @@ export async function mergeGuestWishlistIntoUser(userId: string): Promise<void> 
   if (!userWishlist) {
     await prisma.wishlist.update({
       where: { id: guestWishlist.id },
-      data: { userId, guestToken: null },
+      data: { userId, guestToken: null, shareToken: null },
     });
     await clearGuestWishlistToken();
     return;

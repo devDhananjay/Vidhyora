@@ -3,6 +3,7 @@ import { getWishlist } from "@/actions/wishlist/manage-wishlist";
 import { AccountBackLink } from "@/components/account/account-back-link";
 import { WishlistItem } from "@/components/wishlist/wishlist-item";
 import { EmptyWishlist } from "@/components/wishlist/empty-wishlist";
+import { WishlistBulkAdd } from "@/components/wishlist/wishlist-bulk-add";
 import { WishlistShareButton } from "@/components/wishlist/wishlist-share-button";
 
 export const metadata: Metadata = {
@@ -25,9 +26,10 @@ export default async function WishlistPage() {
               {items.length} {items.length === 1 ? "item" : "items"}
             </p>
           </div>
-          {items.length > 0 ? (
-            <WishlistShareButton initialShareToken={shareToken} />
-          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {items.length > 0 ? <WishlistBulkAdd /> : null}
+            {items.length > 0 || shareToken ? <WishlistShareButton key={shareToken ?? "private"} initialShareToken={shareToken} /> : null}
+          </div>
         </div>
 
         {items.length === 0 ? (

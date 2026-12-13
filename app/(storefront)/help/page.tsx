@@ -1,3 +1,5 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
@@ -11,11 +13,11 @@ import { generateFaqStructuredData } from "@/lib/structured-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Help & FAQs",
   description: "Answers about orders, payments, returns, jewellery care and stores.",
-  alternates: { canonical: "/help" },
-};
+  path: "/help",
+});
 
 export default async function HelpPage({
   searchParams,
@@ -50,7 +52,7 @@ export default async function HelpPage({
       {faqLd ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }}
         />
       ) : null}
       <div className="mx-auto max-w-4xl px-4 py-12 md:px-6">

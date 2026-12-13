@@ -1377,6 +1377,8 @@ model BridalConsultation {
   id            String   @id @default(cuid())
   profileId     String?
   userId        String?
+  slotId        String?  @unique
+  meetingUrl    String?
   name          String
   email         String
   phone         String
@@ -1387,8 +1389,17 @@ model BridalConsultation {
 
   profile BridalProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
   user    User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  slot    ConsultationSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
 
   @@index([status, preferredDate])
+}
+
+model ConsultationSlot {
+  id           String   @id @default(cuid())
+  startsAt     DateTime @unique
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  consultation BridalConsultation?
 }
 
 model Reel {

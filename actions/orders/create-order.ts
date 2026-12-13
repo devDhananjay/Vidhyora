@@ -19,6 +19,7 @@ import { razorpayService } from "@/lib/payments/razorpay-service";
 import { fulfillRazorpayCheckout } from "@/lib/payments/fulfill-razorpay";
 import {
   cartTotals,
+  CheckoutCartChangedError,
   createShopOrder,
   stockError,
   variantLabelFrom,
@@ -460,7 +461,7 @@ export async function createOrder(
     };
   } catch (error) {
     console.error("Create order error:", error);
-    if (error instanceof RewardBalanceChangedError) {
+    if (error instanceof CheckoutCartChangedError || error instanceof RewardBalanceChangedError) {
       return { success: false, error: error.message };
     }
     if (error instanceof GuestAccountConflictError) {

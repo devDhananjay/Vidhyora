@@ -1,17 +1,15 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/storefront/content-page";
 import { ROUTES } from "@/lib/constants";
 import { getSiteSettings } from "@/lib/content/get-site-settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Privacy Policy",
-  description:
-    "How VIDYORA collects, uses and protects your personal data for jewellery orders, accounts and seller services.",
-  alternates: {
-    canonical: "/privacy-policy",
-  },
-};
+  description: "How VIDYORA collects, uses and protects your personal data for jewellery orders, accounts and seller services.",
+  path: "/privacy-policy",
+});
 
 export default async function PrivacyPolicyPage() {
   const settings = await getSiteSettings();
@@ -85,6 +83,12 @@ export default async function PrivacyPolicyPage() {
         checkout. We do not sell cookie data to third parties. Clearing cookies
         may sign you out and empty a guest cart. For more detail see this page
         together with our site Cookie information in the footer.
+      </p>
+
+      <p>
+        Where analytics is available, you can choose whether to share shop usage
+        events with Google Analytics. Change your choice at any time through
+        Analytics preferences in the footer.
       </p>
 
       <h2 className="font-serif text-2xl text-brand">

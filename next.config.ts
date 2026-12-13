@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PRIVATE_ROUTE_PREFIXES, siteIndexingEnabled } from "./lib/seo/indexing";
 
 const securityHeaders = [
   {
@@ -77,12 +78,45 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders,
+        headers: siteIndexingEnabled() ? securityHeaders : [
+          ...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
+      {
+        source: "/w/:token",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/video-consultation",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      ...PRIVATE_ROUTE_PREFIXES.map((path) => ({
+        source: `${path}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
     ];
+  },
+  async rewrites() {
+    return [{
+      source: "/sitemap-:section(products|categories|blog|collections|tools|pages)-:part(\\d+).xml",
+      destination: "/sitemaps/:section/:part",
+    }];
   },
   async redirects() {
     return [
+      {
+        source: "/magazine",
+        destination: "/blog",
+        permanent: true,
+      },
+      {
+        source: "/magazine/:slug",
+        destination: "/blog/:slug",
+        permanent: true,
+      },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.vidyora.co.in" }],

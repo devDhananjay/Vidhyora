@@ -9,8 +9,8 @@ import {
   MATERIAL_CARE_GUIDES,
 } from "@/lib/tools/jewellery-tools";
 
-test("Jewellery tools registry includes all 8 required tools", () => {
-  assert.equal(JEWELLERY_TOOLS.length, 8);
+test("Jewellery tools registry includes calculators and jewellery discovery tools", () => {
+  assert.equal(new Set(JEWELLERY_TOOLS.map((tool) => tool.slug)).size, JEWELLERY_TOOLS.length);
   const slugs = JEWELLERY_TOOLS.map((t) => t.slug);
   for (const required of [
     "ring-size-calculator",
@@ -21,6 +21,8 @@ test("Jewellery tools registry includes all 8 required tools", () => {
     "birthstone-finder",
     "jewellery-care-assistant",
     "outfit-jewellery-matcher",
+    "face-shape-jewellery-finder",
+    "jewellery-style-quiz",
   ]) {
     assert.ok(slugs.includes(required), `Missing tool ${required}`);
   }

@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Handshake, ShieldCheck, Store, TrendingUp } from "lucide-react";
@@ -6,11 +7,11 @@ import { isSellerAdmin, isPlatformAdmin } from "@/lib/roles";
 import { ROUTES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Partner with Us",
   description: "List your jewellery boutique on VIDYORA and sell gold and diamond jewellery across India.",
-  alternates: { canonical: "/partner" },
-};
+  path: "/partner",
+});
 
 export default async function PartnerPage() {
   const session = await auth();

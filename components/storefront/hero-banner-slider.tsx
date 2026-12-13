@@ -99,14 +99,14 @@ export function HeroBannerSlider({
   christmas = false,
 }: HeroBannerSliderProps) {
   const [active, setActive] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(true);
   const touchStartX = useRef<number | null>(null);
   const slideCount = slides.length;
   const activeSlide = slides[active];
   const mobileViewport = useSyncExternalStore(
     subscribeToMobileViewport,
     () => window.matchMedia(mobileQuery).matches,
-    () => false,
+    () => null,
   );
   const activeMedia = mobileViewport && activeSlide?.imageMobile ? activeSlide.imageMobile : activeSlide?.image;
   const activeIsVideo = Boolean(activeMedia && isVideoUrl(activeMedia));
@@ -183,6 +183,7 @@ export function HeroBannerSlider({
                     src={slide.image}
                     srcMobile={slide.imageMobile}
                     poster={slide.poster}
+                    posterMobile={slide.posterMobile}
                     alt={slide.alt}
                     priority={index === 0}
                     quality={index === 0 ? 90 : 85}

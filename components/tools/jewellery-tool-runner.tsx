@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Calculator, Sparkles } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { OutfitMatcher } from "./outfit-matcher";
 import {
   BIRTHSTONES,
   calculateBangleSize,
@@ -10,6 +11,8 @@ import {
   calculateRingSize,
   MATERIAL_CARE_GUIDES,
 } from "@/lib/tools/jewellery-tools";
+import { FaceShapeFinder, JewelleryStyleQuiz } from "./style-discovery";
+import { sendStorefrontEvent } from "@/lib/analytics/storefront";
 import { formatCurrency } from "@/lib/utils";
 
 export function JewelleryToolRunner({ slug }: { slug: string }) {
@@ -47,9 +50,8 @@ export function JewelleryToolRunner({ slug }: { slug: string }) {
   // Care assistant
   const [careKey, setCareKey] = useState<keyof typeof MATERIAL_CARE_GUIDES>("316l");
 
-  // Outfit matcher
-  const [outfitColor, setOutfitColor] = useState("Black");
-  const [outfitOccasion, setOutfitOccasion] = useState("Office");
+  if (slug === "face-shape-jewellery-finder") return <FaceShapeFinder />;
+  if (slug === "jewellery-style-quiz") return <JewelleryStyleQuiz />;
 
   if (slug === "ring-size-calculator") {
     const res = calculateRingSize({ mode: ringMode, mm: ringMm });
@@ -343,6 +345,19 @@ export function JewelleryToolRunner({ slug }: { slug: string }) {
 
   if (slug === "wedding-budget-planner") {
     const pctSum = Object.values(alloc).reduce((a, b) => a + b, 0);
+    function downloadPlan() {
+      const rows = ["Function,Allocation percent,Estimated INR"];
+      for (const [event, percent] of Object.entries(alloc)) {
+        if (percent > 0) rows.push(`${event},${percent},${(weddingTotal * percent / 100).toFixed(2)}`);
+      }
+      const download = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = download;
+      link.download = "vidyora-wedding-budget.csv";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(download), 1_000);
+      sendStorefrontEvent("use_jewellery_tool", { tool_name: "wedding-budget-planner" });
+    }
     return (
       <div className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -356,7 +371,7 @@ export function JewelleryToolRunner({ slug }: { slug: string }) {
               step={1000}
               value={weddingTotal}
               onChange={(e) => setWeddingTotal(Number(e.target.value) || 0)}
-              className="h-11 w-64 rounded-xl border border-neutral-200 px-3 text-sm"
+              className="h-11 w-full max-w-64 rounded-xl border border-neutral-200 px-3 text-sm"
             />
           </div>
           <Link
@@ -386,8 +401,9 @@ export function JewelleryToolRunner({ slug }: { slug: string }) {
                 </span>
                 <input
                   type="range"
+                  aria-label={`${label} allocation`}
                   min={0}
-                  max={80}
+                  max={100}
                   value={pct}
                   onChange={(e) =>
                     setAlloc((prev) => ({
@@ -406,6 +422,10 @@ export function JewelleryToolRunner({ slug }: { slug: string }) {
           <p className={`text-xs ${pctSum === 100 ? "text-emerald-700" : "text-amber-700"}`}>
             Total Allocation: {pctSum}% {pctSum !== 100 ? "(adjust sliders to total 100%)" : "(balanced)"}
           </p>
+          <button type="button" onClick={downloadPlan} disabled={pctSum !== 100 || weddingTotal <= 0}
+            className="min-h-11 rounded-full bg-brand px-4 text-sm text-white disabled:opacity-60">
+            Download budget CSV
+          </button>
         </div>
       </div>
     );
@@ -502,73 +522,5 @@ export function JewelleryToolRunner({ slug }: { slug: string }) {
     );
   }
 
-  // outfit-jewellery-matcher
-  return (
-    <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-neutral-600 uppercase">
-            Outfit Colour
-          </label>
-          <select
-            value={outfitColor}
-            onChange={(e) => setOutfitColor(e.target.value)}
-            className="h-10 w-full rounded-xl border border-neutral-200 px-3 text-sm"
-          >
-            {["Black", "Red", "Yellow", "Emerald Green", "Pastel Pink", "Ivory", "Navy"].map(
-              (c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ),
-            )}
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-neutral-600 uppercase">
-            Occasion
-          </label>
-          <select
-            value={outfitOccasion}
-            onChange={(e) => setOutfitOccasion(e.target.value)}
-            className="h-10 w-full rounded-xl border border-neutral-200 px-3 text-sm"
-          >
-            {["Office", "Wedding", "Haldi", "College", "Party"].map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div className="rounded-2xl border border-[#e5d9cc] bg-[#faf8f6] p-5">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8b2e2e] uppercase">
-          <Sparkles className="size-3.5" />
-          Stylist Match Tip
-        </p>
-        <p className="mt-2 text-sm text-neutral-700">
-          For a <strong>{outfitColor}</strong> {outfitOccasion.toLowerCase()} outfit, pair{" "}
-          {outfitColor === "Pastel Pink" || outfitColor === "Navy"
-            ? "Rose Gold or Silver-tone anti-tarnish pieces"
-            : "warm Gold-finish or Kundan-accented designs"}{" "}
-          to frame your neckline cleanly.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            href={`/search?q=${encodeURIComponent(`${outfitOccasion} jewellery`)}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#8b2e2e] px-5 py-2 text-xs font-semibold text-white hover:bg-[#6e2323]"
-          >
-            <Calculator className="size-3.5" />
-            Browse {outfitOccasion} Matches
-          </Link>
-          <Link
-            href="/ai-stylist"
-            className="inline-flex items-center rounded-full border border-[#8b2e2e] px-5 py-2 text-xs font-semibold text-[#8b2e2e] hover:bg-[#f6ebe8]"
-          >
-            Upload Outfit Photo in AI Stylist →
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <OutfitMatcher />;
 }

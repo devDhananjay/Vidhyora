@@ -23,6 +23,7 @@ function emptyPost(): BlogPost {
     title: "",
     excerpt: "",
     category: "Guides",
+    status: "draft",
     date: new Date().toLocaleDateString("en-IN", {
       day: "numeric",
       month: "long",
@@ -69,7 +70,7 @@ export function BlogEditor({ initialPosts, source }: BlogEditorProps) {
       </p>
 
       {posts.map((post, index) => (
-        <Card key={`${post.slug}-${index}`}>
+        <Card key={index}>
           <CardHeader className="flex flex-row items-start justify-between gap-4">
             <CardTitle className="font-serif text-xl font-normal text-brand">
               Post {index + 1}
@@ -122,6 +123,28 @@ export function BlogEditor({ initialPosts, source }: BlogEditorProps) {
                   }
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor={`blog-author-${index}`}>Author byline</Label>
+                <Input id={`blog-author-${index}`} value={post.author ?? ""} onChange={(e) => updatePost(index, { author: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={`blog-status-${index}`}>Publishing status</Label>
+                <select id={`blog-status-${index}`} className="h-10 w-full rounded-md border bg-background px-3"
+                  value={post.status ?? "published"}
+                  onChange={(e) => updatePost(index, { status: e.target.value as BlogPost["status"] })}>
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                  <option value="scheduled">Scheduled</option>
+                </select>
+              </div>
+              {post.status === "scheduled" ? (
+                <div className="space-y-2">
+                  <Label htmlFor={`blog-schedule-${index}`}>Publish at (IST)</Label>
+                  <Input id={`blog-schedule-${index}`} type="datetime-local"
+                    value={post.publishAt ? new Date(Date.parse(post.publishAt) + 330 * 60_000).toISOString().slice(0, 16) : ""}
+                    onChange={(e) => updatePost(index, { publishAt: e.target.value ? `${e.target.value}:00+05:30` : undefined })} />
+                </div>
+              ) : null}
               <div className="space-y-2">
                 <Label>Date label</Label>
                 <Input

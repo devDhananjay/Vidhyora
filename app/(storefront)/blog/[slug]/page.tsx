@@ -1,3 +1,6 @@
+import { articlePublishedAt, magazineUrl } from "@/lib/content/blog-publication";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,19 +25,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
   if (!post) notFound();
-  return {
+  return publicPageMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: {
-      canonical: `/blog/${slug}`,
-    },
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      url: `/blog/${slug}`,
-      images: post.image ? [post.image] : [],
-    },
-  };
+    path: `/blog/${encodeURIComponent(slug)}`,
+    image: post.image || undefined,
+    type: "article",
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -43,21 +40,27 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = posts.find((item) => item.slug === slug);
   if (!post) notFound();
 
-  const more = posts.filter((item) => item.slug !== post.slug).slice(0, 3);
+  const more = posts.filter((item) => item.slug !== post.slug)
+    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
+  const publishedAt = articlePublishedAt(post);
+  const displayedDate = post.status === "scheduled" && publishedAt
+    ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(publishedAt))
+    : post.date;
   const siteUrl = getSiteUrl();
   const articleLd = generateArticleStructuredData({
     title: post.title,
     description: post.excerpt,
     url: `${siteUrl}/blog/${post.slug}`,
     image: post.image,
-    datePublished: post.date,
+    datePublished: publishedAt,
+    author: post.author,
   });
 
   return (
     <div className="bg-[#faf8f6]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleLd) }}
       />
       <article className="mx-auto max-w-3xl px-4 py-14 md:px-6">
         <Link
@@ -67,11 +70,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           ← All articles
         </Link>
         <p className="mt-6 text-xs tracking-[0.2em] text-[#8b2e2e] uppercase">
-          {post.category} · {post.date} · {post.readMinutes} min
+          <Link href={magazineUrl(post.category)} className="hover:underline">{post.category}</Link>
+          {displayedDate ? ` · ${displayedDate}` : ""} · {post.readMinutes} min
         </p>
         <h1 className="mt-3 font-serif text-3xl text-neutral-900 sm:text-4xl md:text-5xl">
           {post.title}
         </h1>
+        {post.author ? <p className="mt-3 text-sm">By {post.author}</p> : null}
         <p className="mt-4 text-lg leading-7 text-neutral-600">{post.excerpt}</p>
 
         <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl">
@@ -111,8 +116,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               Ready to explore this jewellery?
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-600">
-              Browse curated pieces on VIDYORA — hallmarked, seller-approved, and
-              ready to ship.
+              Explore the catalogue for current materials, pricing and availability.
             </p>
             <Button asChild className="mt-6 rounded-full px-7">
               <Link href={post.shopHref} className="inline-flex items-center gap-2">

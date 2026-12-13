@@ -12,6 +12,9 @@ const optionalUrl = z
   );
 
 export const commerceSettingsSchema = z.object({
+  comboDiscountPercent: z.coerce.number().int().min(0).max(25).default(0),
+  comboMaximumPieces: z.coerce.number().int().min(2).max(5).default(5),
+  comboDistinctCategories: z.boolean().default(false),
   gstPercent: z.coerce.number().min(0).max(40).default(3),
   freeShippingThreshold: z.coerce.number().min(0).max(1_000_000).default(500),
   shippingFee: z.coerce.number().min(0).max(10_000).default(50),
@@ -30,6 +33,9 @@ export const commerceSettingsSchema = z.object({
 export type CommerceSettings = z.infer<typeof commerceSettingsSchema>;
 
 export const DEFAULT_COMMERCE_SETTINGS: CommerceSettings = {
+  comboDiscountPercent: 0,
+  comboMaximumPieces: 5,
+  comboDistinctCategories: false,
   gstPercent: 3,
   freeShippingThreshold: 500,
   shippingFee: 50,

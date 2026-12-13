@@ -11,6 +11,8 @@ import { APP_NAME, BRAND_LOGO_SRC } from "@/lib/constants";
 
 type ProductInfiniteGridProps = {
   initialItems: PlpCardProduct[];
+  initialPage: number;
+  initialHasMore: boolean;
   total: number;
   pageSize: number;
   listParams: ProductListParams;
@@ -20,6 +22,8 @@ type ProductInfiniteGridProps = {
 
 export function ProductInfiniteGrid({
   initialItems,
+  initialPage,
+  initialHasMore,
   total,
   pageSize,
   listParams,
@@ -27,8 +31,8 @@ export function ProductInfiniteGrid({
   cartLines,
 }: ProductInfiniteGridProps) {
   const [items, setItems] = useState(initialItems);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialItems.length < total);
+  const [page, setPage] = useState(initialPage);
+  const [hasMore, setHasMore] = useState(initialHasMore);
   const [error, setError] = useState<string | null>(null);
   const [listInView, setListInView] = useState(true);
   const [pending, startTransition] = useTransition();
@@ -39,17 +43,17 @@ export function ProductInfiniteGrid({
 
   useEffect(() => {
     setItems(initialItems);
-    setPage(1);
-    setHasMore(initialItems.length < total);
+    setPage(initialPage);
+    setHasMore(initialHasMore);
     setError(null);
     setListInView(true);
     savedIds.current = new Set(wishlistIds);
-  }, [initialItems, total, wishlistIds]);
+  }, [initialItems, initialPage, initialHasMore, wishlistIds]);
 
   // Show "Showing X/Y" only while the product list is on screen (hide on footer).
   useEffect(() => {
     const node = listRef.current;
-    if (!node) return;
+    if (!node || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       ([entry]) => setListInView(entry.isIntersecting),
       { rootMargin: "-80px 0px -20% 0px", threshold: 0 },
@@ -81,6 +85,8 @@ export function ProductInfiniteGrid({
         setPage(result.data.page);
         setHasMore(result.data.hasMore);
         setError(null);
+      } catch {
+        setError("Could not load more products");
       } finally {
         loadingRef.current = false;
       }
@@ -89,7 +95,7 @@ export function ProductInfiniteGrid({
 
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !hasMore) return;
+    if (!node || !hasMore || error || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -101,7 +107,7 @@ export function ProductInfiniteGrid({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, loadNext]);
+  }, [hasMore, loadNext, error]);
 
   if (items.length === 0) {
     return (

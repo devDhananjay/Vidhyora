@@ -9,7 +9,6 @@ import { TanishqFilterBar } from "@/components/products/tanishq-filter-bar";
 import { ProductListingSkeleton } from "@/components/products/product-listing-skeleton";
 import {
   buildProductWhere,
-  type ProductListParams,
 } from "@/lib/products/product-query";
 import { getProductFacets } from "@/lib/products/product-facets";
 import { parseNaturalLanguageQuery } from "@/lib/search/nl-parser";
@@ -22,6 +21,7 @@ import {
   resolveProductBadge,
 } from "@/lib/products/product-card-data";
 import { getCartLinesForPlp } from "@/actions/cart/get-cart";
+import { normalizeListingQuery, type ListingQuery } from "@/lib/seo/listing-url";
 import { getWishlistProductIds } from "@/actions/wishlist/manage-wishlist";
 
 export const metadata: Metadata = {
@@ -44,9 +44,9 @@ const SUGGESTED_SEARCHES = [
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<ProductListParams>;
+  searchParams: Promise<ListingQuery>;
 }) {
-  const params = await searchParams;
+  const params = normalizeListingQuery(await searchParams);
   const query = params.q || "";
   const intent = parseNaturalLanguageQuery(query);
   const [total, facets] = await Promise.all([
@@ -146,7 +146,7 @@ export default async function SearchPage({
 
       {total > 0 ? (
         <Suspense fallback={<ProductListingSkeleton />}>
-          <ProductGrid searchParams={searchParams} />
+          <ProductGrid searchParams={Promise.resolve(params)} />
         </Suspense>
       ) : (
         <div className="space-y-10">

@@ -37,6 +37,8 @@ function toIsoDate(value: Date | string | null | undefined): string | undefined 
 export function generateProductStructuredData(
   product: ProductWithRelations,
   options?: {
+    images?: string[];
+    offerPath?: string;
     aggregateRating?: AggregateRatingInput;
     reviews?: ReviewInput[];
   },
@@ -55,24 +57,22 @@ export function generateProductStructuredData(
       : basePrice;
 
   const inStock = product.variants.some((v) => sellableStock(v) > 0);
-  const productUrl = `${siteUrl}/products/${product.slug}`;
-  const image = absoluteUrl(product.thumbnail);
-
-  const priceValidUntil = new Date();
-  priceValidUntil.setFullYear(priceValidUntil.getFullYear() + 1);
+  const productUrl = new URL(options?.offerPath ?? `/products/${encodeURIComponent(product.slug)}`, siteUrl).href;
+  const images = (options?.images?.length ? options.images : [product.thumbnail])
+    .map(absoluteUrl).filter(Boolean);
 
   const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.description,
-    ...(image ? { image: [image] } : {}),
+    ...(images.length ? { image: images } : {}),
     brand: {
       "@type": "Brand",
       name: product.brand,
     },
     category: product.category.name,
-    sku: product.id,
+    ...(product.variants.length === 1 ? { sku: product.variants[0].sku } : {}),
     url: productUrl,
     offers: {
       "@type": product.variants.length > 1 ? "AggregateOffer" : "Offer",
@@ -85,17 +85,12 @@ export function generateProductStructuredData(
             offerCount: product.variants.length,
           }
         : {
-            price: basePrice,
+            price: lowestPrice,
           }),
       availability: inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
-      priceValidUntil: priceValidUntil.toISOString().slice(0, 10),
-      seller: {
-        "@type": "Organization",
-        name: product.brand?.trim() || "Vidyora by Vidushi",
-      },
     },
   };
 
@@ -218,12 +213,13 @@ export function generateArticleStructuredData(options: {
   image?: string;
   datePublished?: string;
   dateModified?: string;
+  author?: string;
 }) {
   const siteUrl = getSiteUrl();
   const image = absoluteUrl(options.image);
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: options.title,
     description: options.description,
     url: options.url,
@@ -234,10 +230,9 @@ export function generateArticleStructuredData(options: {
       : options.datePublished
         ? { dateModified: options.datePublished }
         : {}),
-    author: {
-      "@type": "Organization",
-      name: "VIDYORA",
-    },
+    author: options.author
+      ? { "@type": "Person", name: options.author }
+      : { "@type": "Organization", name: "VIDYORA" },
     publisher: {
       "@type": "Organization",
       name: "VIDYORA",

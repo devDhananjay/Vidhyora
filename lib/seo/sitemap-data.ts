@@ -1,252 +1,134 @@
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { BLOG_POSTS } from "@/lib/content/blog-posts";
+import { getBlogPosts } from "@/lib/content/get-blog-posts";
 import { COLLECTION_SLUGS } from "@/lib/catalog/collections";
 import { JEWELLERY_TOOLS } from "@/lib/tools/jewellery-tools";
 import { getSiteUrl } from "@/lib/site-url";
+import { fineTypeWhere, isVerifiedFineType } from "@/lib/products/jewellery-qa";
+import { hasReviewedFineProducts } from "@/lib/products/fine-catalogue";
+import { isVideoUrl } from "@/lib/media/is-video-url";
 
-export type SitemapEntry = {
+const SHARD_SIZE = 500;
+
+const staticPaths = [
+  "/", "/products", "/store-locator", "/offers", "/help", "/contact", "/shipping",
+  "/returns", "/privacy-policy", "/terms-and-conditions", "/payment-options",
+  "/partner", "/ai-stylist", "/virtual-try-on", "/visual-search", "/looks",
+  "/gift-finder", "/jewellery-combo", "/video-consultation", "/bridal-studio", "/reels", "/community",
+];
+
+const publicProductWhere = {
+  status: "ACTIVE",
+  approvalStatus: "APPROVED",
+  seller: { verificationStatus: "APPROVED" },
+} satisfies Prisma.ProductWhereInput;
+const publicCategoryWhere = {
+  isActive: true,
+  OR: [
+    { slug: { notIn: ["gold", "diamond"] } },
+    { slug: "gold", products: { some: { ...publicProductWhere, ...fineTypeWhere("gold") } } },
+    { slug: "diamond", products: { some: { ...publicProductWhere, ...fineTypeWhere("diamond") } } },
+  ],
+} satisfies Prisma.CategoryWhereInput;
+
+type SitemapEntry = {
   url: string;
-  lastModified?: Date | string;
-  changeFrequency?:
-    | "always"
-    | "hourly"
-    | "daily"
-    | "weekly"
-    | "monthly"
-    | "yearly"
-    | "never";
-  priority?: number;
+  lastModified?: Date;
+  images?: string[];
 };
 
-export async function getSitemapEntries(): Promise<SitemapEntry[]> {
-  const baseUrl = getSiteUrl();
-
-  const staticPages: SitemapEntry[] = [
-    {
-      url: `${baseUrl}/`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/products`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/store-locator`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/offers`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/help`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/shipping`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/returns`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms-and-conditions`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/payment-options`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/partner`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/ai-stylist`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/virtual-try-on`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/visual-search`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/looks`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/gift-finder`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/bridal-studio`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/reels`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/community`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/tools`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    ...JEWELLERY_TOOLS.map((tool) => ({
-      url: `${baseUrl}/tools/${tool.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-  ];
-
-  const blogPages: SitemapEntry[] = BLOG_POSTS.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
-
-  const products = await prisma.product.findMany({
-    where: {
-      status: "ACTIVE",
-      approvalStatus: "APPROVED",
-      seller: { verificationStatus: "APPROVED" },
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  });
-
-  const productPages: SitemapEntry[] = products.map((product) => ({
-    url: `${baseUrl}/products/${product.slug}`,
-    lastModified: product.updatedAt,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  const categories = await prisma.category.findMany({
-    where: {
-      isActive: true,
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  });
-
-  const categoryPages: SitemapEntry[] = categories.map((category) => ({
-    url: `${baseUrl}/categories/${category.slug}`,
-    lastModified: category.updatedAt,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  const collectionPages: SitemapEntry[] = COLLECTION_SLUGS.map((slug) => ({
-    url: `${baseUrl}/collections/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.75,
-  }));
-
-  return [
-    ...staticPages,
-    ...blogPages,
-    ...categoryPages,
-    ...collectionPages,
-    ...productPages,
-  ];
+function publicUrl(path: string) {
+  return new URL(path, getSiteUrl()).href;
 }
 
-function escapeXml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
+function cleanImageUrl(value: string | null) {
+  if (!value || isVideoUrl(value)) return null;
+  try {
+    const url = new URL(value, getSiteUrl());
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.href.length > 2048) {
+      return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
-export function buildSitemapXml(entries: SitemapEntry[]) {
-  const urls = entries
-    .map((entry) => {
-      const lastmod = entry.lastModified
-        ? new Date(entry.lastModified).toISOString()
-        : new Date().toISOString();
-      return `<url>
-<loc>${escapeXml(entry.url)}</loc>
-<lastmod>${lastmod}</lastmod>
-<changefreq>${entry.changeFrequency ?? "weekly"}</changefreq>
-<priority>${entry.priority ?? 0.5}</priority>
-</url>`;
-    })
-    .join("\n");
+async function blogPaths() {
+  const posts = await getBlogPosts();
+  return ["/blog", ...new Set(posts.flatMap(({ slug }) => (
+    slug && slug !== "." && slug !== ".." && !slug.includes("/")
+      ? [`/blog/${encodeURIComponent(slug)}`] : []
+  )))];
+}
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls}
-</urlset>`;
+const toolPaths = ["/tools", ...JEWELLERY_TOOLS.map(({ slug }) => `/tools/${slug}`)];
+async function collectionPaths() {
+  const paths = await Promise.all(COLLECTION_SLUGS.map(async (slug) => (
+    !isVerifiedFineType(slug) || await hasReviewedFineProducts(slug) ? `/collections/${slug}` : null
+  )));
+  return paths.filter((path): path is string => path !== null);
+}
+
+export async function getSitemapCounts() {
+  const [products, categories, blog, collections] = await Promise.all([
+    prisma.product.count({ where: publicProductWhere }),
+    prisma.category.count({ where: publicCategoryWhere }),
+    blogPaths(),
+    collectionPaths(),
+  ]);
+  return {
+    products, categories, blog: blog.length,
+    collections: collections.length, tools: toolPaths.length, pages: staticPaths.length,
+  };
+}
+
+export async function getSitemapShards() {
+  const counts = await getSitemapCounts();
+  return Object.entries(counts).flatMap(([section, total]) => (
+    Array.from({ length: Math.ceil(total / SHARD_SIZE) }, (_, i) => (
+      publicUrl(`/sitemap-${section}-${i + 1}.xml`)
+    ))
+  ));
+}
+
+export async function getSitemapEntries(section: string, part: number): Promise<SitemapEntry[]> {
+  if (!Number.isSafeInteger(part) || part < 1 || part > 50_000) return [];
+  const skip = (part - 1) * SHARD_SIZE;
+  if (section === "products") {
+    const products = await prisma.product.findMany({
+      where: publicProductWhere,
+      orderBy: { id: "asc" },
+      skip,
+      take: SHARD_SIZE,
+      select: {
+        slug: true, updatedAt: true, thumbnail: true,
+        variants: { where: { isActive: true }, orderBy: { updatedAt: "desc" }, take: 1, select: { updatedAt: true } },
+        images: { where: { kind: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 3, select: { url: true } },
+      },
+    });
+    return products.map((product) => ({
+      url: publicUrl(`/products/${encodeURIComponent(product.slug)}`),
+      lastModified: new Date(Math.max(product.updatedAt.getTime(), product.variants[0]?.updatedAt.getTime() ?? 0)),
+      images: [...new Set([product.thumbnail, ...product.images.map(({ url }) => url)]
+        .map(cleanImageUrl).filter((url): url is string => Boolean(url)))].slice(0, 3),
+    }));
+  }
+  if (section === "categories") {
+    const categories = await prisma.category.findMany({
+      where: publicCategoryWhere,
+      orderBy: { id: "asc" }, skip, take: SHARD_SIZE,
+      select: { slug: true, updatedAt: true },
+    });
+    return categories.map(({ slug, updatedAt }) => ({
+      url: publicUrl(`/categories/${encodeURIComponent(slug)}`), lastModified: updatedAt,
+    }));
+  }
+
+  const paths = section === "pages" ? staticPaths
+    : section === "collections" ? await collectionPaths()
+      : section === "tools" ? toolPaths
+        : section === "blog" ? await blogPaths()
+          : [];
+  return paths.slice(skip, skip + SHARD_SIZE).map((path) => ({ url: publicUrl(path) }));
 }

@@ -1,20 +1,33 @@
+import { magazineFilter, magazineUrl } from "@/lib/content/blog-publication";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getBlogPosts } from "@/lib/content/get-blog-posts";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Guides on gold, diamonds, gifting and jewellery care from VIDYORA.",
-  alternates: {
-    canonical: "/blog",
-  },
-};
+const metadataDefaults = publicPageMetadata({
+  title: "Magazine",
+  description: "Guides on gold, diamonds, gifting and jewellery care from VIDYORA.",
+  path: "/blog",
+});
 
-export default async function BlogPage() {
-  const posts = await getBlogPosts();
-  const [featured, ...rest] = posts;
+type MagazineQuery = { q?: string | string[]; category?: string | string[] };
+type MagazineProps = { searchParams: Promise<MagazineQuery> };
+
+export async function generateMetadata({ searchParams }: MagazineProps): Promise<Metadata> {
+  const query = await searchParams;
+  return {
+    ...metadataDefaults,
+    ...(query.q || query.category ? { robots: { index: false, follow: true } } : {}),
+  };
+}
+
+export default async function BlogPage({ searchParams }: MagazineProps) {
+  const [posts, query] = await Promise.all([getBlogPosts(), searchParams]);
+  const category = typeof query.category === "string" ? query.category.trim().slice(0, 80) : "";
+  const search = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
+  const categories = [...new Set(posts.map((post) => post.category))].sort();
+  const [featured, ...rest] = magazineFilter(posts, search, category);
 
   return (
     <div className="bg-[#faf8f6]">
@@ -23,12 +36,33 @@ export default async function BlogPage() {
           Journal
         </p>
         <h1 className="mt-3 font-serif text-3xl text-brand sm:text-4xl md:text-5xl">
-          Blog
+          VIDYORA Magazine
         </h1>
         <p className="mt-4 max-w-2xl text-neutral-600">
-          Practical notes on choosing, gifting and looking after gold and
-          diamond jewellery — written for how Indian families actually wear it.
+          Jewellery styling, buying guides and care advice for everyday wear and special occasions.
         </p>
+
+        <form action="/blog" method="get" className="mt-6 flex flex-wrap items-end gap-2">
+          <label className="text-sm font-medium">
+            Search the magazine
+            <input name="q" type="search" maxLength={100} defaultValue={search}
+              className="mt-1 block min-h-11 w-64 max-w-full rounded-md border bg-white px-3" />
+          </label>
+          {category ? <input name="category" type="hidden" value={category} /> : null}
+          <button type="submit" className="min-h-11 rounded-md bg-brand px-4 text-sm text-white">Search</button>
+        </form>
+        {categories.length ? (
+          <nav aria-label="Article categories" className="mt-4 flex flex-wrap gap-2">
+            {["", ...categories].map((topic) => (
+              <Link key={topic} href={magazineUrl(topic, search || "")}
+                aria-current={topic === category ? "page" : undefined}
+                className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm aria-[current=page]:bg-brand aria-[current=page]:text-white">
+                {topic || "All articles"}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+        {!featured ? <p className="mt-8">No articles match this search.</p> : null}
 
         {featured ? (
           <Link

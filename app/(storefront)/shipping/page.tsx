@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/storefront/content-page";
@@ -6,12 +7,11 @@ import { getSiteSettings } from "@/lib/content/get-site-settings";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { formatCurrency } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Delivery Information",
-  description:
-    "Shipping, delivery timelines and international enquire-only support for VIDYORA jewellery.",
-  alternates: { canonical: "/shipping" },
-};
+  description: "Shipping, delivery timelines and international enquire-only support for VIDYORA jewellery.",
+  path: "/shipping",
+});
 
 export default async function ShippingPage() {
   const [settings, commerce] = await Promise.all([

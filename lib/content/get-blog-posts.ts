@@ -1,3 +1,4 @@
+import { isPublicBlogPost } from "./blog-publication";
 import prisma from "@/lib/prisma";
 import { BLOG_POSTS, type BlogPost } from "@/lib/content/blog-posts";
 
@@ -18,7 +19,7 @@ function normalizePosts(raw: unknown): BlogPost[] | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Record<string, unknown>;
   const posts = Array.isArray(data) ? data : data.posts;
-  if (!Array.isArray(posts) || posts.length === 0) return null;
+  if (!Array.isArray(posts)) return null;
   const valid = posts.filter(isBlogPost).map((post) => ({
     slug: post.slug,
     title: post.title,
@@ -31,8 +32,11 @@ function normalizePosts(raw: unknown): BlogPost[] | null {
     shopHref: post.shopHref,
     paragraphs: post.paragraphs.map(String),
     tips: Array.isArray(post.tips) ? post.tips.map(String) : undefined,
+    author: typeof post.author === "string" ? post.author.trim() || undefined : undefined,
+    status: post.status,
+    publishAt: typeof post.publishAt === "string" ? post.publishAt : undefined,
   }));
-  return valid.length > 0 ? valid : null;
+  return valid;
 }
 
 /** Load CMS blog posts, or fall back to hardcoded BLOG_POSTS. */
@@ -42,10 +46,10 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
       where: { id: BLOG_CONFIG_ID },
     });
     if (!row) return BLOG_POSTS;
-    return normalizePosts(row.data) ?? BLOG_POSTS;
+    return (normalizePosts(row.data) ?? []).filter((post) => isPublicBlogPost(post));
   } catch (error) {
     console.error("getBlogPosts error:", error);
-    return BLOG_POSTS;
+    return [];
   }
 }
 

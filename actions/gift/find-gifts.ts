@@ -1,9 +1,10 @@
 "use server";
 
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { safeSchemaQuery } from "@/lib/prisma-safe";
+import { buildProductWhere } from "@/lib/products/product-query";
+import { catalogueMaterialWhere, giftMaterials, jewelleryStyleTerms } from "@/lib/products/catalogue-preferences";
+import { getRequestIp, rateLimit } from "@/lib/security/rate-limit";
 import type { ActionResult } from "@/lib/utils";
 
 const giftSearchSchema = z.object({
@@ -13,12 +14,14 @@ const giftSearchSchema = z.object({
   maxBudget: z.number().finite().min(200).max(250000),
   jewelleryType: z.string().trim().max(40).optional(),
   style: z.string().trim().max(40).optional(),
+  material: z.enum(giftMaterials).optional(),
   deliveryDaysWindow: z.number().int().min(1).max(60).optional(),
 });
 
 export type GiftRecommendation = {
   id: string;
   variantId: string;
+  sku: string;
   slug: string;
   name: string;
   brand: string;
@@ -42,66 +45,55 @@ export async function findPersonalizedGifts(
     };
   }
 
-  const session = await auth();
+  if (!rateLimit(`gift-finder:${await getRequestIp()}`, 25, 60_000).ok) {
+    return { success: false, error: "Please wait before searching for more gifts." };
+  }
   const data = parsed.data;
 
   try {
+    const variantWhere = {
+      isActive: true, price: { lte: data.maxBudget }, stock: { gt: prisma.productVariant.fields.reservedStock },
+    };
     const products = await prisma.product.findMany({
       where: {
-        status: "ACTIVE",
-        approvalStatus: "APPROVED",
-        seller: { verificationStatus: "APPROVED" },
-        basePrice: { lte: data.maxBudget },
+        AND: [
+          buildProductWhere({ item: data.jewelleryType?.toLowerCase() }),
+          catalogueMaterialWhere(data.material),
+          { variants: { some: variantWhere } },
+        ],
       },
-      include: {
-        category: { select: { name: true, slug: true } },
+      select: {
+        id: true, slug: true, name: true, brand: true, shortDescription: true, thumbnail: true,
+        category: { select: { name: true } },
         seller: { select: { processingDays: true } },
-        images: {
-          where: { kind: { not: "VIDEO" } },
-          orderBy: { sortOrder: "asc" },
-          take: 1,
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: "asc" },
-        },
+        images: { where: { kind: { not: "VIDEO" } }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+        variants: { where: variantWhere, orderBy: [{ price: "asc" }, { sku: "asc" }], take: 1 },
       },
       take: 100,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     });
+    const style = data.style;
+    const stylePattern = style && Object.hasOwn(jewelleryStyleTerms, style)
+      ? jewelleryStyleTerms[style as keyof typeof jewelleryStyleTerms] : undefined;
 
-    const typeWord = data.jewelleryType?.toLowerCase() || "";
-    const styleWord = data.style?.toLowerCase() || "";
-    const occWord = data.occasion.toLowerCase();
-
-    const scored = products
-      .map((p) => {
-        const v = p.variants.find(
-          (vr) => vr.stock - vr.reservedStock > 0 && Number(vr.price) <= data.maxBudget,
-        );
-        if (!v) return null;
-
+    const scored = products.flatMap((p) => {
+        const v = p.variants[0];
+        if (!v) return [];
         const dispatchDays = Math.max(1, p.seller.processingDays || 2);
-        const estimatedTotalDays = dispatchDays + 3; // dispatch + standard transit
+        if (data.deliveryDaysWindow && dispatchDays > data.deliveryDaysWindow) return [];
         const hay = `${p.name} ${p.shortDescription ?? ""} ${p.category.name}`.toLowerCase();
-
-        let score = 10;
-        if (typeWord && hay.includes(typeWord)) score += 35;
-        if (styleWord && hay.includes(styleWord)) score += 20;
-        if (hay.includes(occWord)) score += 15;
-        if (
-          data.deliveryDaysWindow &&
-          estimatedTotalDays <= data.deliveryDaysWindow
-        ) {
-          score += 20;
-        }
-
+        let score = 0;
+        if (stylePattern?.test(hay)) score += 20;
+        if (hay.includes(data.occasion.toLowerCase())) score += 15;
+        if (hay.includes(data.recipient.toLowerCase())) score += 5;
+        if (hay.includes(data.relationship.toLowerCase())) score += 5;
         const price = Number(v.price);
-        return {
+        return [{
           score,
           item: {
             id: p.id,
             variantId: v.id,
+            sku: v.sku,
             slug: p.slug,
             name: p.name,
             brand: p.brand,
@@ -110,37 +102,16 @@ export async function findPersonalizedGifts(
             compareAtPrice: v.compareAtPrice ? Number(v.compareAtPrice) : null,
             image: p.images[0]?.url || p.thumbnail || null,
             availableStock: v.stock - v.reservedStock,
-            estimatedDispatchDays: estimatedTotalDays,
-            giftMatchReason: `Curated for ${data.recipient} (${data.occasion}) within ₹${data.maxBudget.toLocaleString("en-IN")}. Ready for gift wrapping at checkout.`,
+            estimatedDispatchDays: dispatchDays,
+            giftMatchReason: `${p.category.name} under ₹${data.maxBudget.toLocaleString("en-IN")}. Gift packaging available.`,
           } satisfies GiftRecommendation,
-        };
+        }];
       })
-      .filter((x): x is NonNullable<typeof x> => x !== null)
       .sort((a, b) => b.score - a.score)
       .slice(0, 12)
       .map((x) => x.item);
 
-    await safeSchemaQuery(
-      () =>
-        prisma.analyticsEvent.create({
-          data: {
-            userId: session?.user?.id ?? null,
-            eventName: "GIFT_FINDER_COMPLETED",
-            path: "/gift-finder",
-            metadata: {
-              occasion: data.occasion,
-              recipient: data.recipient,
-              maxBudget: data.maxBudget,
-              resultsCount: scored.length,
-            },
-          },
-        }),
-      null,
-    );
-
-    const fitsTimeline =
-      !data.deliveryDaysWindow ||
-      scored.some((item) => item.estimatedDispatchDays <= data.deliveryDaysWindow!);
+    const fitsTimeline = !data.deliveryDaysWindow || scored.length > 0;
 
     return {
       success: true,

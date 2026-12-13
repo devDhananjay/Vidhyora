@@ -67,6 +67,14 @@ export function PrivacyDeletionPanel({
         </div>
       </div>
 
+      <div className="rounded-xl border p-4">
+        <h3 className="font-medium">Download account data</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Includes profile, saved addresses, preferences, wishlist, orders, reviews and product alerts.
+        </p>
+        <a className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
+          href="/api/account/export" download>Download JSON</a>
+      </div>
       {request ? (
         <div className="rounded-xl border border-red-200 bg-red-50/60 p-4 text-sm">
           <p className="font-semibold text-red-900">

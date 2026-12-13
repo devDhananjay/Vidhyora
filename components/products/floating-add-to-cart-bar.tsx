@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Ruler, Scale, ShoppingBag } from "lucide-react";
+import { sendStorefrontEvent } from "@/lib/analytics/storefront";
 import { addToCart } from "@/actions/cart/add-to-cart";
 import { cn, formatCurrency } from "@/lib/utils";
 import { appAlert } from "@/components/shared/app-dialog";
@@ -93,6 +94,7 @@ export function FloatingAddToCartBar({
 
       const result = await addToCart(formData);
       if (result.success) {
+        sendStorefrontEvent("add_to_cart", { items: [{ item_id: variantId, quantity: 1 }] });
         setAdded(true);
         window.setTimeout(() => setAdded(false), 2000);
         openCartDrawer();

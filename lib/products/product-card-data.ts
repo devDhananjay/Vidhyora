@@ -43,10 +43,8 @@ export function jewelleryCardMeta(attributes: unknown): {
   }
   const source = attributes as Record<string, unknown>;
   const metalRaw =
-    asAttrString(source.metal) ||
-    asAttrString(source.material) ||
-    asAttrString(source.colour) ||
-    asAttrString(source.materialColour);
+    asAttrString(source.metal) || asAttrString(source.material);
+  const colour = asAttrString(source.materialColour) || asAttrString(source.colour);
   const karat = normalizeKarat(
     asAttrString(source.karatage) ||
       asAttrString(source.karat) ||
@@ -58,10 +56,10 @@ export function jewelleryCardMeta(attributes: unknown): {
 
   let metal = metalRaw;
   if (metal) {
-    if (/yellow\s*gold/i.test(metal)) metal = "Yellow Gold";
-    else if (/white\s*gold/i.test(metal)) metal = "White Gold";
-    else if (/rose\s*gold/i.test(metal)) metal = "Rose Gold";
-    else if (/stainless\s*steel|steel/i.test(metal)) metal = "Stainless Steel";
+    if (/^yellow\s*gold$/i.test(metal)) metal = "Yellow Gold";
+    else if (/^white\s*gold$/i.test(metal)) metal = "White Gold";
+    else if (/^rose\s*gold$/i.test(metal)) metal = "Rose Gold";
+    else if (/^(?:stainless\s+)?steel$/i.test(metal)) metal = "Stainless Steel";
     else if (/^gold$/i.test(metal)) metal = "Gold";
   }
 
@@ -78,9 +76,7 @@ export function jewelleryCardMeta(attributes: unknown): {
     karat: karat || undefined,
     weight: weight || undefined,
     quality: quality || undefined,
-    label: parts.filter(Boolean).length
-      ? parts.filter(Boolean).join(" · ")
-      : undefined,
+    label: parts.filter(Boolean).join(" · ") || (colour ? `${colour} colour` : undefined),
   };
 }
 

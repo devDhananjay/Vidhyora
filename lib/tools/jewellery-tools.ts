@@ -71,6 +71,20 @@ export const JEWELLERY_TOOLS: JewelleryToolDef[] = [
       "Match finish tones and jewellery silhouettes to your saree, lehenga or western outfit colour and occasion.",
     searchQuery: "jhumka",
   },
+  {
+    slug: "face-shape-jewellery-finder",
+    title: "Face Shape Jewellery Finder",
+    shortTitle: "Face Shape Finder",
+    description: "Choose your face shape and explore earrings that suit the look you want.",
+    searchQuery: "earrings",
+  },
+  {
+    slug: "jewellery-style-quiz",
+    title: "Jewellery Style Quiz",
+    shortTitle: "Jewellery Style Quiz",
+    description: "Find your style profile and see available jewellery based on your taste, occasion and budget.",
+    searchQuery: "jewellery",
+  },
 ];
 
 export const TOOL_MAP: Record<string, JewelleryToolDef> = Object.fromEntries(

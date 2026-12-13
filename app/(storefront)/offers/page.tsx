@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Tag } from "lucide-react";
@@ -9,12 +10,11 @@ import { formatCurrency } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Offers & Contest Details",
-  description:
-    "Live coupon codes, festive discounts and Instagram style contests at VIDYORA.",
-  alternates: { canonical: "/offers" },
-};
+  description: "Live coupon codes, festive discounts and Instagram style contests at VIDYORA.",
+  path: "/offers",
+});
 
 function couponHeadline(offer: {
   discountType: "PERCENTAGE" | "FIXED";

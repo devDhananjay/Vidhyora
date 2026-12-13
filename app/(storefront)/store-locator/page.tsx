@@ -1,3 +1,5 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicStores, getStoreCities } from "@/actions/content/get-stores";
@@ -7,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Store Locator",
   description: "Find a VIDYORA jewellery store near you.",
-  alternates: { canonical: "/store-locator" },
-};
+  path: "/store-locator",
+});
 
 export default async function StoreLocatorPage({
   searchParams,
@@ -33,7 +35,7 @@ export default async function StoreLocatorPage({
       {localBusinessLd ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(localBusinessLd) }}
         />
       ) : null}
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">

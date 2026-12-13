@@ -93,6 +93,14 @@ async function applyReservedDelta(
         UPDATE "ProductVariant"
         SET "reservedStock" = "reservedStock" + ${line.quantity}
         WHERE "id" = ${line.variantId}
+          AND "isActive" = true
+          AND EXISTS (
+            SELECT 1 FROM "Product" product
+            JOIN "SellerProfile" seller ON seller."sellerId" = product."sellerId"
+            WHERE product."id" = "ProductVariant"."productId"
+              AND product."status" = 'ACTIVE' AND product."approvalStatus" = 'APPROVED'
+              AND seller."verificationStatus" = 'APPROVED'
+          )
           AND ("stock" - "reservedStock") >= ${line.quantity}
       `;
       if (affected !== 1) {
@@ -193,7 +201,7 @@ export async function releaseCheckoutHoldByRazorpayOrderId(
 }
 
 /**
- * Reserve stock for a Razorpay payment window. Releases prior holds for the user first.
+ * Reserve stock for a Razorpay payment window. Releases expired holds for the user first.
  */
 export async function createCheckoutStockHold(input: {
   userId: string;

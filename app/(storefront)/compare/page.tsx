@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { comparisonAttribute, comparisonIds } from "@/lib/products/compare-specifications";
 import { formatCurrency } from "@/lib/utils";
 import {
   imageUrlsForProduct,
@@ -19,16 +20,12 @@ export const metadata: Metadata = {
 export default async function ComparePage({
   searchParams,
 }: {
-  searchParams: Promise<{ ids?: string }>;
+  searchParams: Promise<{ ids?: string | string[] }>;
 }) {
   const { ids: rawIds } = await searchParams;
-  const ids = (rawIds || "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean)
-    .slice(0, 4);
+  const ids = comparisonIds(rawIds);
 
-  const products = ids.length
+  const catalogue = ids.length
     ? await prisma.product.findMany({
         where: {
           id: { in: ids },
@@ -52,6 +49,21 @@ export default async function ComparePage({
         },
       })
     : [];
+
+  const products = ids.flatMap((id) => catalogue.filter((product) => product.id === id));
+  const reviews = products.length ? await prisma.review.groupBy({
+    by: ["productId"],
+    where: { productId: { in: products.map((product) => product.id) }, status: "APPROVED", rating: { gte: 1, lte: 5 } },
+    _avg: { rating: true }, _count: { _all: true },
+  }) : [];
+  const ratings = new Map(reviews.map((review) => [review.productId, review]));
+  const specRows = [
+    ["Plating", ["plating", "platingtype", "coating"]],
+    ["Finish", ["finish", "surfacefinish"]],
+    ["Stone", ["stone", "stonetype"]],
+    ["Style", ["style", "design"]],
+    ["Care", ["care", "careinstructions", "careguide"]],
+  ] as const;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -88,15 +100,15 @@ export default async function ComparePage({
           </Link>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#ead9c4] bg-white">
+        <div role="region" aria-label="Product comparison table" tabIndex={0} className="overflow-x-auto rounded-2xl border border-[#ead9c4] bg-white">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[#ead9c4] bg-[#faf8f6]">
-                <th className="w-40 p-4 font-medium text-neutral-600">Piece</th>
+                <th scope="col" className="w-40 p-4 font-medium text-neutral-600">Piece</th>
                 {products.map((product) => {
                   const img = imageUrlsForProduct(product)[0] ?? null;
                   return (
-                    <th key={product.id} className="min-w-[200px] p-4 align-top">
+                    <th scope="col" key={product.id} className="min-w-[200px] p-4 align-top">
                       <Link href={`/products/${product.slug}`} className="group block">
                         <div className="relative aspect-square w-36 overflow-hidden rounded-xl bg-[#eef3f2]">
                           {img ? (
@@ -141,14 +153,42 @@ export default async function ComparePage({
                 ))}
               </tr>
               <tr>
-                <td className="p-4 font-medium text-neutral-600">Material / Finish</td>
+                <td className="p-4 font-medium text-neutral-600">Material</td>
                 {products.map((p) => {
                   const meta = jewelleryCardMeta(p.attributes);
                   return (
                     <td key={p.id} className="p-4 text-neutral-700">
-                      {meta.label || "—"}
+                      {meta.metal || "—"}
                     </td>
                   );
+                })}
+              </tr>
+              {specRows.map(([label, keys]) => (
+                <tr key={label}>
+                  <th scope="row" className="p-4 font-medium text-neutral-600">{label}</th>
+                  {products.map((product) => (
+                    <td key={product.id} className="p-4 text-neutral-700">
+                      {comparisonAttribute(product.attributes, ...keys) ?? "—"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row" className="p-4 font-medium text-neutral-600">Size options</th>
+                {products.map((product) => {
+                  const sizes = [...new Set(product.variants.map((variant) =>
+                    comparisonAttribute(variant.attributes, "size", "ringsize", "banglesize", "necklacelength")
+                    ?? (variant.length != null ? `${Number(variant.length)} cm` : undefined)).filter(Boolean))];
+                  return <td key={product.id} className="p-4 text-neutral-700">{sizes.join(", ") ||
+                    comparisonAttribute(product.attributes, "size", "ringsize", "banglesize") || "—"}</td>;
+                })}
+              </tr>
+              <tr>
+                <th scope="row" className="p-4 font-medium text-neutral-600">Customer rating</th>
+                {products.map((product) => {
+                  const rating = ratings.get(product.id);
+                  return <td key={product.id} className="p-4 text-neutral-700">{rating?._avg.rating != null
+                    ? `${rating._avg.rating.toFixed(1)}/5 (${rating._count._all})` : "No reviews yet"}</td>;
                 })}
               </tr>
               <tr>
@@ -190,7 +230,7 @@ export default async function ComparePage({
                   <td key={p.id} className="p-4 text-xs text-neutral-600">
                     {p.policy?.returnAllowed
                       ? `${p.policy.returnWindowDays}-day returns`
-                      : "Non-returnable"}
+                      : p.policy ? "Non-returnable" : "See product return policy"}
                     {p.policy?.warrantyAvailable
                       ? ` · ${p.policy.warrantyMonths}-month warranty`
                       : ""}

@@ -1,17 +1,15 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/storefront/content-page";
 import { ROUTES } from "@/lib/constants";
 import { getSiteSettings } from "@/lib/content/get-site-settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Terms & Conditions",
-  description:
-    "Terms of use for shopping on VIDYORA — orders, payments, sellers, returns and account rules.",
-  alternates: {
-    canonical: "/terms-and-conditions",
-  },
-};
+  description: "Terms of use for shopping on VIDYORA — orders, payments, sellers, returns and account rules.",
+  path: "/terms-and-conditions",
+});
 
 export default async function TermsAndConditionsPage() {
   const settings = await getSiteSettings();

@@ -62,7 +62,7 @@ export function JewelleryQaChecklistPanel({
       <div>
         <h3 className="font-serif text-xl text-brand">Jewellery QA checklist</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Optional review aid — tick items as you check the listing. Does not block approve.
+          Record the checks you completed. Fine gold and diamond checks control eligibility for those storefront filters.
         </p>
       </div>
 

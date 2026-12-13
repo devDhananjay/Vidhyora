@@ -12,11 +12,13 @@ import {
   createOrder,
 } from "@/actions/orders/create-order";
 import { releaseCheckoutHold } from "@/actions/orders/release-checkout-hold";
+import { sendStorefrontEvent } from "@/lib/analytics/storefront";
+import { pricedCartLines } from "@/lib/cart/line-pricing";
 import { calculateCartSummary } from "@/lib/cart/cart-utils";
 import type { CartWithItems } from "@/types/cart";
 import { appAlert } from "@/components/shared/app-dialog";
 import type { GuestAddressDraft } from "@/components/checkout/guest-address-form";
-import { buildRazorpayCheckoutOptions } from "@/lib/payments/razorpay-checkout";
+import { buildRazorpayCheckoutOptions, loadRazorpayScript } from "@/lib/payments/razorpay-checkout";
 
 type AddressLite = {
   id: string;
@@ -36,42 +38,6 @@ type CheckoutSummaryProps = {
   giftNotesEnabled?: boolean;
   buyNowItemId?: string;
 };
-
-declare global {
-  interface Window {
-    Razorpay: new (options: Record<string, unknown>) => {
-      open: () => void;
-      on: (event: string, handler: (response: unknown) => void) => void;
-    };
-  }
-}
-
-function loadRazorpayScript(): Promise<void> {
-  if (typeof window === "undefined") {
-    return Promise.reject(new Error("Window unavailable"));
-  }
-  if (window.Razorpay) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
-    );
-    if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () =>
-        reject(new Error("Failed to load Razorpay")),
-      );
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Razorpay"));
-    document.body.appendChild(script);
-  });
-}
 
 export function CheckoutSummary({
   summary: initialSummary,
@@ -128,6 +94,20 @@ export function CheckoutSummary({
     }
 
     startTransition(async () => {
+      try {
+        await loadRazorpayScript();
+      } catch {
+        await appAlert("Could not open Razorpay. Please try again.", {
+          variant: "error",
+        });
+        return;
+      }
+
+      const items = pricedCartLines(cart?.items.filter((item) => !item.savedForLater) ?? []).map((item) => ({
+        item_id: item.variantId, item_name: item.product.name,
+        quantity: item.quantity, price: item.variant.price,
+      }));
+      sendStorefrontEvent("begin_checkout", { currency: "INR", value: summary.subtotal, items });
       const formData = new FormData();
       if (selectedAddressId) {
         formData.append("addressId", selectedAddressId);
@@ -181,16 +161,8 @@ export function CheckoutSummary({
       const rpOrderId = result.data.razorpayOrderId;
       const payAddressId = result.data.addressId || selectedAddressId;
       if (!payAddressId) {
+        await releaseCheckoutHold(rpOrderId);
         await appAlert("Delivery address missing for payment", {
-          variant: "error",
-        });
-        return;
-      }
-
-      try {
-        await loadRazorpayScript();
-      } catch {
-        await appAlert("Could not open Razorpay. Please try again.", {
           variant: "error",
         });
         return;
@@ -224,6 +196,12 @@ export function CheckoutSummary({
             buyNowItemId,
           });
           if (confirmed.success) {
+            sendStorefrontEvent("purchase", {
+              transaction_id: confirmed.data.orderId,
+              currency: "INR",
+              value: Math.max(0, summary.subtotal - summary.discount),
+              items,
+            });
             if (usingGuest && confirmed.data.orderNumber) {
               router.push(
                 `/order-confirmed?n=${encodeURIComponent(confirmed.data.orderNumber)}`,
@@ -242,15 +220,20 @@ export function CheckoutSummary({
         },
       });
 
-      const razorpay = new window.Razorpay(options);
-      razorpay.on("payment.failed", () => {
-        void releaseCheckoutHold(rpOrderId);
-        void appAlert(
-          "Payment failed. Your cart is still saved — please try again.",
-          { variant: "error" },
-        );
-      });
-      razorpay.open();
+      try {
+        const razorpay = new window.Razorpay(options);
+        razorpay.on("payment.failed", () => {
+          void releaseCheckoutHold(rpOrderId);
+          void appAlert(
+            "Payment failed. Your cart is still saved — please try again.",
+            { variant: "error" },
+          );
+        });
+        razorpay.open();
+      } catch {
+        await releaseCheckoutHold(rpOrderId);
+        await appAlert("Could not open Razorpay. Please try again.", { variant: "error" });
+      }
     });
   };
 

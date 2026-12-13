@@ -10,6 +10,9 @@ export type BlogPost = {
   shopHref?: string;
   paragraphs: string[];
   tips?: string[];
+  author?: string;
+  status?: "draft" | "published" | "scheduled";
+  publishAt?: string;
 };
 
 export const BLOG_POSTS: BlogPost[] = [

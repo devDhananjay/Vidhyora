@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Bodoni_Moda, Caveat, Montserrat } from "next/font/google";
 import "./globals.css";
-import { FirebaseAnalytics } from "@/components/firebase/firebase-analytics";
+import { StorefrontAnalytics } from "@/components/storefront/storefront-analytics";
 import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
 import { AppDialogProvider } from "@/components/shared/app-dialog";
 import { ActionToastProvider } from "@/components/shared/action-toast";
@@ -17,6 +17,7 @@ import {
   SEO_BRAND_NAME,
 } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/site-url";
+import { siteIndexingEnabled } from "@/lib/seo/indexing";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -47,6 +48,7 @@ export const metadata: Metadata = {
     template: `%s | ${APP_NAME}`,
   },
   description: APP_DESCRIPTION,
+  verification: { google: process.env.GOOGLE_SEARCH_CONSOLE_VERIFICATION },
   metadataBase: new URL(getSiteUrl()),
   icons: {
     icon: [
@@ -83,8 +85,8 @@ export const metadata: Metadata = {
     images: [BRAND_OG_IMAGE_SRC],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: siteIndexingEnabled(),
+    follow: siteIndexingEnabled(),
   },
 };
 
@@ -98,12 +100,6 @@ export default function RootLayout({
       <body
         className={`${montserrat.variable} ${bodoni.variable} ${caveat.variable} font-sans antialiased`}
       >
-        {/* Dark / light mode — on hold for now
-        <ThemeProvider>
-          {children}
-          <FirebaseAnalytics />
-        </ThemeProvider>
-        */}
         <AppDialogProvider>
           <ActionToastProvider>
             <CartDrawerProvider>
@@ -115,7 +111,7 @@ export default function RootLayout({
                   <NavigationLoader />
                 </Suspense>
                 {children}
-                <FirebaseAnalytics />
+                <StorefrontAnalytics />
                 <ServiceWorkerRegister />
               </WishlistDrawerProvider>
             </CartDrawerProvider>

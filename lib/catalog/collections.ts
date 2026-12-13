@@ -35,7 +35,7 @@ export const COLLECTION_MAP: Record<string, CollectionDefinition> = {
     description:
       "Shop 316L stainless steel gold-finish rings, earrings, pendants and bracelets under ₹499 on VIDYORA with pan-India delivery.",
     intro:
-      "Everyday luxury under ₹499 — waterproof, anti tarnish gold-finish jewellery crafted for office, college and daily styling.",
+      "Browse jewellery under ₹499 for office, college and daily wear. Check individual listings for material and care information.",
     keywords: [
       "jewellery under 499",
       "gold finish earrings under 500",
@@ -91,9 +91,9 @@ export const COLLECTION_MAP: Record<string, CollectionDefinition> = {
     title: "College Wear Jewellery",
     metaTitle: "Simple & Trendy College Wear Jewellery",
     description:
-      "Shop simple, waterproof anti tarnish jewellery for college girls — trendy hoops, dainty pendants, bracelets and rings.",
+      "Shop simple jewellery for college wear, including hoops, pendants, bracelets and rings.",
     intro:
-      "Trend-forward, pocket-friendly everyday designs built for campus life — sweat-resistant and easy to layer.",
+      "Browse everyday designs for campus life, including pieces you can layer.",
     keywords: [
       "simple jewellery for college girls",
       "college wear earrings",
@@ -102,12 +102,12 @@ export const COLLECTION_MAP: Record<string, CollectionDefinition> = {
     filters: { occasion: "daily", maxPrice: "799", collection: "College Wear" },
   },
   "anti-tarnish": {
-    title: "316L Anti-Tarnish Jewellery",
-    metaTitle: "Anti Tarnish 316L Stainless Steel Jewellery",
+    title: "Anti-Tarnish Jewellery",
+    metaTitle: "Anti-Tarnish Jewellery Online",
     description:
-      "Shop verified 316L stainless steel anti tarnish jewellery on VIDYORA — waterproof everyday necklaces, rings, earrings and bracelets.",
+      "Browse anti-tarnish jewellery at VIDYORA and check each listing for its material and care guidance.",
     intro:
-      "Built for Indian weather — explore waterproof, hypoallergenic 316L stainless steel jewellery crafted to hold its gold-tone sheen.",
+      "Explore rings, earrings, necklaces and bracelets. Material and care requirements vary by piece.",
     keywords: [
       "anti tarnish jewellery India",
       "316L stainless steel jewellery",
@@ -161,9 +161,9 @@ export const COLLECTION_MAP: Record<string, CollectionDefinition> = {
     title: "Wedding Jewellery",
     metaTitle: "Wedding & Bridal Jewellery Online",
     description:
-      "Shop bridal and wedding jewellery online at VIDYORA — gold and diamond sets, earrings and necklaces for shaadi, engagement and reception.",
+      "Shop wedding jewellery at VIDYORA. Explore sets, earrings and necklaces for shaadi, engagement and reception.",
     intro:
-      "From subtle engagement favourites to statement bridal sets, explore wedding jewellery crafted for Indian celebrations — gold tone, diamond and festive looks in one place.",
+      "From subtle engagement styles to statement bridal sets, browse jewellery for Indian wedding celebrations.",
     keywords: [
       "wedding jewellery",
       "bridal jewellery online",

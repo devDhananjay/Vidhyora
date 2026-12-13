@@ -1,13 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calculator, Sparkles } from "lucide-react";
 import { JEWELLERY_TOOLS } from "@/lib/tools/jewellery-tools";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Vidyora Jewellery Studio — Free Size, Care & Gold Tools",
-  description:
-    "Use free Indian Ring Size Calculator, Bangle Size Finder, Necklace Length Visualizer, Gold Price Calculator, Wedding Budget Planner, Birthstone Finder and Jewellery Care guides.",
-};
+  description: "Use free Indian Ring Size Calculator, Bangle Size Finder, Necklace Length Visualizer, Gold Price Calculator, Wedding Budget Planner, Birthstone Finder and Jewellery Care guides.",
+  path: "/tools",
+});
 
 export default function JewelleryToolsHubPage() {
   return (

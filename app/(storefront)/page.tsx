@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -502,11 +503,11 @@ export default async function HomePage() {
     <div className="bg-white text-[#2b1a16]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteLd) }}
       />
 
       {/* Primary page heading for SEO / a11y — visually hidden so hero stays brand-led */}

@@ -47,6 +47,8 @@ const ADMIN_NAV = [
   { label: "Users", href: "/admin/users", icon: Users },
   { label: "Seller Admins", href: "/admin/sellers", icon: Store },
   { label: "Products", href: "/admin/products", icon: Package },
+  { label: "SEO Command Center", href: "/admin/seo", icon: Globe },
+  { label: "Merchant Catalogue", href: "/admin/merchant", icon: Share2 },
   { label: "Meesho Sync", href: "/admin/meesho", icon: Share2 },
   { label: "Inventory", href: "/admin/inventory", icon: TrendingUp },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
@@ -56,6 +58,7 @@ const ADMIN_NAV = [
   { label: "Stores", href: "/admin/stores", icon: MapPin },
   { label: "Blog", href: "/admin/blog", icon: BookOpen },
   { label: "Emails", href: "/admin/emails", icon: Mail },
+  { label: "Consultations", href: "/admin/consultations", icon: Clock },
   { label: "Contact", href: "/admin/contact-messages", icon: MessageSquare },
   { label: "Live Chat", href: "/admin/support-chat", icon: MessagesSquare },
   { label: "Help", href: "/admin/help", icon: CircleHelp },
@@ -88,6 +91,8 @@ const SELLER_NAV = [
 
 const SUPER_ADMIN_ONLY_HREFS = new Set([
   "/admin/settings",
+  "/admin/seo",
+  "/admin/consultations",
   "/admin/blog",
   "/admin/emails",
 ]);

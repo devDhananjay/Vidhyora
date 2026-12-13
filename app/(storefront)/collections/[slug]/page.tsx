@@ -1,10 +1,12 @@
+import { isVerifiedFineType } from "@/lib/products/jewellery-qa";
+import { hasReviewedFineProducts } from "@/lib/products/fine-catalogue";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/products/product-grid";
 import { TanishqFilterBar } from "@/components/products/tanishq-filter-bar";
-import { ProductListingSkeleton } from "@/components/products/product-listing-skeleton";
 import { COLLECTION_MAP } from "@/lib/catalog/collections";
 import {
   getListingTitle,
@@ -19,47 +21,28 @@ import {
 } from "@/lib/structured-data";
 import { BRAND_OG_IMAGE_SRC } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/site-url";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { listingSeo, normalizeListingQuery, type ListingQuery } from "@/lib/seo/listing-url";
 
 type CollectionPageProps = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<ProductListParams>;
+  searchParams: Promise<ListingQuery>;
 };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: CollectionPageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (!Object.hasOwn(COLLECTION_MAP, slug)) notFound();
   const collection = COLLECTION_MAP[slug];
-  if (!collection) notFound();
-
+  const seo = listingSeo(`/collections/${slug}`, await searchParams);
   return {
-    title: collection.metaTitle,
-    description: collection.description,
+    ...publicPageMetadata({
+      title: seo.page > 1 ? `${collection.metaTitle} – Page ${seo.page}` : collection.metaTitle,
+      description: collection.description,
+      path: seo.path,
+    }),
     keywords: collection.keywords,
-    alternates: {
-      canonical: `/collections/${slug}`,
-    },
-    openGraph: {
-      title: collection.metaTitle,
-      description: collection.description,
-      url: `/collections/${slug}`,
-      images: [
-        {
-          url: BRAND_OG_IMAGE_SRC,
-          width: 1200,
-          height: 630,
-          alt: collection.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: collection.metaTitle,
-      description: collection.description,
-      images: [BRAND_OG_IMAGE_SRC],
-    },
+    robots: isVerifiedFineType(slug) && !await hasReviewedFineProducts(slug)
+      ? { index: false, follow: true } : seo.robots,
   };
 }
 
@@ -72,10 +55,12 @@ export default async function CollectionLandingPage({
   searchParams,
 }: CollectionPageProps) {
   const { slug } = await params;
+  if (!Object.hasOwn(COLLECTION_MAP, slug)) notFound();
   const collection = COLLECTION_MAP[slug];
-  if (!collection) notFound();
-
-  const queryParams = await searchParams;
+  const query = await searchParams;
+  const path = `/collections/${slug}`;
+  const seo = listingSeo(path, query);
+  const queryParams = normalizeListingQuery(query);
   const merged: ProductListParams = {
     ...collection.filters,
     ...queryParams,
@@ -83,13 +68,13 @@ export default async function CollectionLandingPage({
     occasion: queryParams.occasion ?? collection.filters.occasion,
     maxPrice: queryParams.maxPrice ?? collection.filters.maxPrice,
     collection: collection.filters.collection,
-    page: undefined,
   };
 
   const [facets, listPage] = await Promise.all([
     getProductFacets(),
-    fetchProductListPage(merged, 1, 12),
+    fetchProductListPage(merged, seo.page),
   ]);
+  if (seo.page > 1 && listPage.items.length === 0) notFound();
 
   const title = getListingTitle(merged) || collection.title;
   const siteUrl = getSiteUrl();
@@ -103,13 +88,13 @@ export default async function CollectionLandingPage({
   const collectionLd = generateCollectionPageStructuredData({
     name: collection.title,
     description: collection.description,
-    url: `/collections/${slug}`,
+    url: seo.path,
     image: BRAND_OG_IMAGE_SRC,
   });
   const itemListLd = generateItemListStructuredData({
     name: collection.title,
     description: collection.description,
-    url: `/collections/${slug}`,
+    url: seo.path,
     items: listPage.items.map((item) => ({
       name: item.name,
       url: `/products/${item.slug}`,
@@ -121,15 +106,15 @@ export default async function CollectionLandingPage({
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(collectionLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListLd) }}
       />
 
       <nav className="mb-4 text-sm text-neutral-500" aria-label="Breadcrumb">
@@ -162,9 +147,7 @@ export default async function CollectionLandingPage({
         <TanishqFilterBar facets={facets} total={listPage.total} />
       </Suspense>
 
-      <Suspense fallback={<ProductListingSkeleton />}>
-        <ProductGrid searchParams={Promise.resolve(merged)} />
-      </Suspense>
+      <ProductGrid searchParams={Promise.resolve(merged)} initialResult={listPage} path={path} query={query} />
     </div>
   );
 }

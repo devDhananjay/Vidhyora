@@ -146,6 +146,18 @@ export function CommerceSettingsForm({ initialData }: CommerceSettingsFormProps)
             />
           </div>
           <div className="space-y-2">
+            <Label htmlFor="comboDiscountPercent">Custom combo discount (%)</Label>
+            <Input id="comboDiscountPercent" type="number" min={0} max={25}
+              value={commerce.comboDiscountPercent}
+              onChange={(e) => setField("comboDiscountPercent", Number(e.target.value))} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="comboMaximumPieces">Maximum pieces per custom combo</Label>
+            <Input id="comboMaximumPieces" type="number" min={2} max={5}
+              value={commerce.comboMaximumPieces}
+              onChange={(e) => setField("comboMaximumPieces", Number(e.target.value))} />
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="maxCodOrderAmount">
               Max COD order (₹, 0 = no cap)
             </Label>
@@ -164,6 +176,7 @@ export function CommerceSettingsForm({ initialData }: CommerceSettingsFormProps)
           {(
             [
               ["codEnabled", "Cash on delivery"],
+              ["comboDistinctCategories", "One piece per jewellery type in a combo"],
               ["razorpayEnabled", "Razorpay online pay"],
               ["fastDeliveryEnabled", "Fast delivery option"],
               ["productApprovalRequired", "Product approval required"],

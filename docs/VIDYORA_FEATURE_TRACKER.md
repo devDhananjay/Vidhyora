@@ -52,8 +52,8 @@ Local verification covered mobile trending chips, suppression of free-text entri
 
 | Checklist | Local implementation | Rollout status |
 |---|---|---|
-| §§11, 17 Complete curated sets | Checkout carries the server-confirmed set offer through the cart and order. Removing or saving a piece makes the offer ineligible while the set is incomplete. Swaps retain ordinary item pricing. | Production application and live payment acceptance remain open. |
-| §§15, 17 Personalized jewellery | The per-unit crafting fee appears in cart and checkout. Separate engravings on the same SKU keep separate records through order creation. Packing slips show the recorded request. | The [cart migration](../prisma/migrations/20261214_cart_offer_pricing/migration.sql) follows the expansion migration. It backfills existing personalized lines before adding the new uniqueness rule. |
+| §§11, 17 Complete curated sets | Checkout carries the server-confirmed set offer through the cart and order. Removing or saving a piece makes the offer ineligible while the set is incomplete. Swaps retain ordinary item pricing. | Prod schema + `3503e32` app deployed. Live Razorpay acceptance (sandbox success/failure/webhook) still open. |
+| §§15, 17 Personalized jewellery | The per-unit crafting fee appears in cart and checkout. Separate engravings on the same SKU keep separate records through order creation. Packing slips show the recorded request. | [cart migration](../prisma/migrations/20261214_cart_offer_pricing/migration.sql) applied on prod with `3503e32`. |
 
 Local checks covered the mobile cart-to-checkout journey, exact set discount allocation, separate engravings and pricing, shared stock across lines, and order persistence in an isolated PostgreSQL transaction. Razorpay sandbox retry, delayed webhooks and reconciliation remain open.
 

@@ -4,7 +4,7 @@
  *   npx tsx scripts/backfill-product-seo-meta.ts           # only empty fields
  *   npx tsx scripts/backfill-product-seo-meta.ts --force   # rebuild all SEO
  */
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import { buildProductSeoMeta } from "../lib/seo/product-meta";
 
 const prisma = new PrismaClient();
@@ -93,7 +93,7 @@ async function main() {
         ...(needsTitle ? { metaTitle: seo.title } : {}),
         ...(needsDesc ? { metaDescription: seo.description } : {}),
         ...(shortChanged ? { shortDescription } : {}),
-        ...(nextAttrs ? { attributes: nextAttrs } : {}),
+        ...(nextAttrs ? { attributes: nextAttrs as Prisma.InputJsonValue } : {}),
       },
     });
     updated += 1;

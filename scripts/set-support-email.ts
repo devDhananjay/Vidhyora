@@ -2,7 +2,7 @@
  * Force public support email to support@vidyora.co.in in SiteSettings.
  * Does not change admin login accounts.
  */
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 
 const SUPPORT_EMAIL = "support@vidyora.co.in";
 const prisma = new PrismaClient();
@@ -38,7 +38,7 @@ async function main() {
 
   await prisma.siteSettings.update({
     where: { id: row.id },
-    data: { data },
+    data: { data: data as Prisma.InputJsonValue },
   });
 
   console.log(`supportEmail: ${prev ?? "(missing)"} → ${SUPPORT_EMAIL}`);

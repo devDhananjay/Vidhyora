@@ -1,5 +1,6 @@
 "use server";
 
+import { giftVoucherPrefix } from "@/lib/coupons/gift-vouchers";
 import prisma from "@/lib/prisma";
 import { scheduledCouponExpiry } from "@/lib/content/campaign-window";
 import { getCouponCampaignWindows } from "@/lib/content/scheduled-campaigns";
@@ -10,6 +11,7 @@ export async function getPublicOffers() {
   const offers = await prisma.coupon.findMany({
     where: {
       isActive: true,
+      NOT: [{ code: { startsWith: giftVoucherPrefix } }, { code: { startsWith: "INSIDER-" } }],
       startDate: { lte: now },
       expiryDate: { gte: now },
     },

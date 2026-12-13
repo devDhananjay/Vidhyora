@@ -10,6 +10,8 @@ import { resolveCartCouponDiscount } from "@/lib/coupons/coupon-utils";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
 import { getIntegrationsSettings } from "@/lib/content/integrations-settings";
 import prisma from "@/lib/prisma";
+import { digitalGiftCardsEnabled, eligibleGiftCardSellers } from "@/lib/gifting/digital-gift-cards";
+import { releaseStaleCheckoutHolds } from "@/lib/orders/checkout-stock-hold";
 import { getCheckoutReward } from "@/lib/loyalty/checkout-rewards";
 import { auth } from "@/lib/auth";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
@@ -30,6 +32,9 @@ export default async function CheckoutPage({
   const buyNowItemId = buyNowParam?.trim() || "";
 
   const session = await auth();
+  if (session?.user?.id && digitalGiftCardsEnabled()) {
+    await releaseStaleCheckoutHolds({ userId: session.user.id, onlyExpired: true });
+  }
   const cart = await getCart();
 
   if (!cart || cart.items.filter((i) => !i.savedForLater).length === 0) {
@@ -74,6 +79,13 @@ export default async function CheckoutPage({
     getIntegrationsSettings(),
   ]);
   const reward = session?.user?.id && !applied ? await getCheckoutReward(session.user.id, subtotal) : null;
+  const giftCards = session?.user?.id && digitalGiftCardsEnabled() && commerce.razorpayEnabled &&
+    eligibleGiftCardSellers(checkoutCart.items.filter((item) => !item.savedForLater))
+    ? await prisma.digitalGiftCard.findMany({
+      where: { ownerId: session.user.id, suspended: false, activatedAt: { not: null }, balancePaise: { gt: 0 } },
+      select: { id: true, balancePaise: true, faceValuePaise: true },
+      orderBy: { createdAt: "desc" },
+    }) : undefined;
   const summary = calculateCartSummary(checkoutCart, {
     discount: applied?.discount ?? 0,
     couponCode: applied?.code ?? null,
@@ -116,6 +128,7 @@ export default async function CheckoutPage({
         cart={checkoutCart}
         summary={summary}
         reward={reward}
+        giftCards={giftCards}
         codEnabled={commerce.codEnabled}
         giftNotesEnabled={integrations.giftNotesEnabled}
         isGuest={isGuest}

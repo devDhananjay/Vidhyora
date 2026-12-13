@@ -1,3 +1,4 @@
+import { getSeasonalCollections } from "@/lib/catalog/get-seasonal";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getBlogPosts } from "@/lib/content/get-blog-posts";
@@ -63,6 +64,11 @@ async function blogPaths() {
 }
 
 const toolPaths = ["/tools", ...JEWELLERY_TOOLS.map(({ slug }) => `/tools/${slug}`)];
+async function publicStaticPaths() {
+  const festivals = await getSeasonalCollections();
+  return festivals.length ? [...staticPaths, "/festivals", ...festivals.map(({ data }) => `/festivals/${data.slug}`)] : staticPaths;
+}
+
 async function collectionPaths() {
   const paths = await Promise.all(COLLECTION_SLUGS.map(async (slug) => (
     !isVerifiedFineType(slug) || await hasReviewedFineProducts(slug) ? `/collections/${slug}` : null
@@ -71,15 +77,16 @@ async function collectionPaths() {
 }
 
 export async function getSitemapCounts() {
-  const [products, categories, blog, collections] = await Promise.all([
+  const [products, categories, blog, collections, pages] = await Promise.all([
     prisma.product.count({ where: publicProductWhere }),
     prisma.category.count({ where: publicCategoryWhere }),
     blogPaths(),
     collectionPaths(),
+    publicStaticPaths(),
   ]);
   return {
     products, categories, blog: blog.length,
-    collections: collections.length, tools: toolPaths.length, pages: staticPaths.length,
+    collections: collections.length, tools: toolPaths.length, pages: pages.length,
   };
 }
 
@@ -125,7 +132,7 @@ export async function getSitemapEntries(section: string, part: number): Promise<
     }));
   }
 
-  const paths = section === "pages" ? staticPaths
+  const paths = section === "pages" ? await publicStaticPaths()
     : section === "collections" ? await collectionPaths()
       : section === "tools" ? toolPaths
         : section === "blog" ? await blogPaths()

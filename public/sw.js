@@ -6,6 +6,7 @@ const SENSITIVE_PREFIXES = [
   "/api/",
   "/account",
   "/checkout",
+  "/gift-cards",
   "/orders",
   "/cart",
   "/wishlist",

@@ -55,10 +55,7 @@ export function PayCodOnlineButton({
       }
 
       const options = buildRazorpayCheckoutOptions({
-        key:
-          result.data.razorpayKeyId ||
-          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-          "",
+        key: result.data.razorpayKeyId ?? "",
         amountPaise: Math.round(result.data.amount * 100),
         orderId: result.data.razorpayOrderId,
         description: `Pay for order · ${formatCurrency(result.data.amount)}`,

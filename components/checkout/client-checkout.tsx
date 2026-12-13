@@ -18,6 +18,7 @@ type ClientCheckoutProps = {
   cart: CartWithItems;
   summary: CartSummary;
   reward?: CheckoutReward | null;
+  giftCards?: Array<{ id: string; balancePaise: number; faceValuePaise: number }>;
   codEnabled?: boolean;
   giftNotesEnabled?: boolean;
   isGuest?: boolean;
@@ -40,6 +41,7 @@ export function ClientCheckout({
   cart,
   summary,
   reward,
+  giftCards,
   codEnabled = true,
   giftNotesEnabled = true,
   isGuest = false,
@@ -72,6 +74,7 @@ export function ClientCheckout({
           <CheckoutSummary
             summary={summary}
             reward={reward}
+            giftCards={giftCards}
             cart={cart}
             itemCount={activeItems.length}
             selectedAddressId={

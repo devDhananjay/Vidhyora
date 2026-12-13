@@ -1,3 +1,5 @@
+import { reconcileOpenGiftCardPurchaseRefunds } from "@/lib/gifting/gift-card-purchase-refunds";
+import { expireDuePoints } from "@/lib/loyalty/points-expiry";
 import { NextResponse } from "next/server";
 import { releaseStaleCheckoutHolds } from "@/lib/orders/checkout-stock-hold";
 import { authorizeCronRequest } from "@/lib/security/cron-auth";
@@ -17,7 +19,12 @@ async function run(request: Request) {
 
   try {
     const released = await releaseStaleCheckoutHolds({ onlyExpired: true });
-    return NextResponse.json({ ok: true, released });
+    const pointsExpired = await expireDuePoints();
+    const giftCardRefunds = await reconcileOpenGiftCardPurchaseRefunds().catch((error) => {
+      console.error("Gift card refund reconciliation failed:", error instanceof Error ? error.name : "unknown");
+      return { checked: 0, failed: 1 };
+    });
+    return NextResponse.json({ ok: true, released, pointsExpired, giftCardRefunds });
   } catch (error) {
     console.error("release-checkout-holds cron failed:", error);
     return NextResponse.json(

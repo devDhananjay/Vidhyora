@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireAuthOrRedirect } from "@/lib/auth-helpers";
 import { getMyLoyaltyOverview } from "@/actions/account/loyalty";
 import { RewardsDashboard } from "@/components/account/rewards-dashboard";
+import { getInsiderClubConfig } from "@/lib/loyalty/insider-club";
 import { ROUTES } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function RewardsPage() {
   await requireAuthOrRedirect("/account/rewards");
-  const overview = await getMyLoyaltyOverview();
+  const [overview, club] = await Promise.all([getMyLoyaltyOverview(), getInsiderClubConfig()]);
 
   return (
     <div className="bg-[#faf8f6]">
@@ -34,6 +35,7 @@ export default async function RewardsPage() {
           Earn points on every verified order and invite friends for welcome bonuses.
         </p>
 
+        {club.isEnabled && <Link className="mt-4 inline-block underline" href="/account/insider">Vidyora Insider Club</Link>}
         <div className="mt-8">
           {overview ? <RewardsDashboard initial={overview} /> : null}
         </div>

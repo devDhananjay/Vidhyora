@@ -20,6 +20,32 @@ type RazorpayOrder = {
   created_at: number;
 };
 
+type RazorpayPayment = {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  order_id?: string | null;
+  amount_refunded?: number;
+  notes?: Record<string, string> | null;
+};
+
+export type RazorpayRefund = {
+  id: string;
+  status: string;
+  amount: number;
+  currency: string;
+  payment_id: string;
+  receipt?: string | null;
+};
+
+export class RazorpayRefundRequestError extends Error {
+  constructor(readonly httpStatus: number, message: string) {
+    super(`Razorpay error: ${message}`);
+    this.name = "RazorpayRefundRequestError";
+  }
+}
+
 type RazorpayVerificationData = {
   razorpay_order_id: string;
   razorpay_payment_id: string;
@@ -84,17 +110,20 @@ class RazorpayService {
     return a.length === b.length && timingSafeEqual(a, b);
   }
 
-  async getPaymentDetails(paymentId: string): Promise<{
-    id: string;
-    amount: number;
-    currency: string;
-    status: string;
-    order_id?: string | null;
-    notes?: Record<string, string> | null;
-  }> {
+  async getOrderPayments(orderId: string): Promise<{ items: RazorpayPayment[] }> {
+    const response = await fetch(`${this.baseUrl}/orders/${encodeURIComponent(orderId)}/payments`, {
+      headers: { Authorization: `Basic ${this.getAuthHeader()}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error("Failed to fetch Razorpay order payments");
+    return response.json();
+  }
+
+  async getPaymentDetails(paymentId: string): Promise<RazorpayPayment> {
     const auth = this.getAuthHeader();
 
-    const response = await fetch(`${this.baseUrl}/payments/${paymentId}`, {
+    const response = await fetch(`${this.baseUrl}/payments/${encodeURIComponent(paymentId)}`, {
+      signal: AbortSignal.timeout(10_000),
       headers: {
         Authorization: `Basic ${auth}`,
       },
@@ -125,21 +154,39 @@ class RazorpayService {
     return response.json();
   }
 
-  async refundPayment(paymentId: string, amountRupees?: number) {
+  async getPaymentRefunds(paymentId: string): Promise<RazorpayRefund[]> {
+    const refunds: RazorpayRefund[] = [];
+    const headers = { Authorization: `Basic ${this.getAuthHeader()}` };
+    for (let skip = 0; skip < 1000; skip += 100) {
+      const url = `${this.baseUrl}/payments/${encodeURIComponent(paymentId)}/refunds?count=100&skip=${skip}`;
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error("Failed to fetch Razorpay refunds");
+      const { items } = await response.json() as { items: RazorpayRefund[] };
+      if (!Array.isArray(items)) throw new Error("Invalid Razorpay refund list");
+      refunds.push(...items);
+      if (items.length < 100) return refunds;
+    }
+    throw new Error("Razorpay refund list is too large to reconcile");
+  }
+
+  async refundPayment(paymentId: string, amountRupees?: number, idempotencyKey?: string, receipt?: string) {
     const auth = this.getAuthHeader();
 
-    const body: { amount?: number; notes?: Record<string, string> } = {};
+    const body: { amount?: number; receipt?: string } = {};
+    if (receipt) body.receipt = receipt;
     if (amountRupees != null) {
       body.amount = Math.round(amountRupees * 100);
     }
 
     const response = await fetch(
-      `${this.baseUrl}/payments/${paymentId}/refund`,
+      `${this.baseUrl}/payments/${encodeURIComponent(paymentId)}/refund`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(10_000),
         headers: {
           Authorization: `Basic ${auth}`,
           "Content-Type": "application/json",
+          ...(idempotencyKey ? { "X-Refund-Idempotency": idempotencyKey } : {}),
         },
         body: JSON.stringify(body),
       },
@@ -150,10 +197,10 @@ class RazorpayService {
       const description =
         (error as { error?: { description?: string } }).error?.description ??
         "Refund failed";
-      throw new Error(`Razorpay error: ${description}`);
+      throw new RazorpayRefundRequestError(response.status, description);
     }
 
-    return response.json();
+    return response.json() as Promise<RazorpayRefund>;
   }
 } 
 

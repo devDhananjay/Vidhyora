@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { inferTryOnJewelleryKind, type TryOnJewelleryKind } from "@/lib/ar/jewellery-kind";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { safeSchemaQuery } from "@/lib/prisma-safe";
@@ -32,21 +33,14 @@ export type TryOnMirrorItem = {
   name: string;
   price: number;
   image: string;
-  jewelleryKind: "earring" | "necklace" | "ring" | "bangle" | "nose";
+  jewelleryKind: TryOnJewelleryKind;
   variantId: string;
   availableStock: number;
+  anchorX: number;
+  anchorY: number;
   scale: number;
   rotationDeg: number;
 };
-
-function inferKind(name: string, category: string): "earring" | "necklace" | "ring" | "bangle" | "nose" {
-  const hay = `${name} ${category}`.toLowerCase();
-  if (/earring|jhumka|stud|hoop|drop|bali/.test(hay)) return "earring";
-  if (/necklace|choker|pendant|chain|haar|mangalsutra/.test(hay)) return "necklace";
-  if (/bangle|bracelet|kada|kangan/.test(hay)) return "bangle";
-  if (/nose|nath/.test(hay)) return "nose";
-  return "ring";
-}
 
 export async function getVirtualTryOnCatalogue(): Promise<TryOnMirrorItem[]> {
   const products = await prisma.product.findMany({
@@ -91,7 +85,8 @@ export async function getVirtualTryOnCatalogue(): Promise<TryOnMirrorItem[]> {
 
     const kind =
       (cal?.jewelleryKind as TryOnMirrorItem["jewelleryKind"] | undefined) ||
-      inferKind(product.name, product.category.name);
+      inferTryOnJewelleryKind(product.name, product.category.name);
+    if (!kind) continue;
 
     items.push({
       id: product.id,
@@ -102,6 +97,8 @@ export async function getVirtualTryOnCatalogue(): Promise<TryOnMirrorItem[]> {
       jewelleryKind: kind,
       variantId: variant.id,
       availableStock: variant.stock - variant.reservedStock,
+      anchorX: cal?.anchorX ?? 0.5,
+      anchorY: cal?.anchorY ?? 0.5,
       scale: cal?.scale ?? 1.0,
       rotationDeg: cal?.rotationDeg ?? 0,
     });

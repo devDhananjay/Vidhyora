@@ -27,7 +27,11 @@ import {
 import { resolveCartCouponDiscount } from "@/lib/coupons/coupon-utils";
 import { notifyOrderConfirmed } from "@/lib/email/transactional";
 import { getCommerceSettings } from "@/lib/content/commerce-settings";
-import { createCheckoutStockHold } from "@/lib/orders/checkout-stock-hold";
+import { digitalGiftCardsEnabled, eligibleGiftCardSellers, GiftCardBalanceChangedError, reserveGiftCard, settleGiftCard } from "@/lib/gifting/digital-gift-cards";
+import { giftCardChargePaise } from "@/lib/gifting/gift-card-charge";
+import { recordEarningsForOrder } from "@/lib/payouts/record-earnings";
+import { creditPurchaseRewards } from "@/lib/loyalty/loyalty-engine";
+import { createCheckoutStockHold, releaseStaleCheckoutHolds } from "@/lib/orders/checkout-stock-hold";
 import { resolveGstPercent } from "@/lib/tax/jewellery-gst";
 import {
   getRequestIp,
@@ -42,6 +46,7 @@ type CreateOrderResult = {
   razorpayOrderId?: string;
   razorpayKeyId?: string;
   amount: number;
+  giftQuote?: { giftPaise: number; totalPaise: number };
   addressId?: string;
 };
 
@@ -112,6 +117,26 @@ export async function createOrder(
     });
 
     const commerce = await getCommerceSettings();
+    const giftCardId = String(formData.get("giftCardId") || "");
+    const checkoutToken = String(formData.get("checkoutToken") || "");
+    const expectedGiftTotal = Number(formData.get("giftOrderTotalPaise") || 0);
+    const expectedGiftPaise = Number(formData.get("giftCardPaise") || 0);
+    const signedInUserId = session?.user?.id;
+    if (giftCardId && (!signedInUserId || !digitalGiftCardsEnabled() ||
+        validatedData.paymentMethod !== "RAZORPAY" || !/^[a-z0-9-]{1,64}$/i.test(giftCardId) ||
+        !/^[a-f0-9-]{36}$/i.test(checkoutToken) || !Number.isSafeInteger(expectedGiftPaise) || expectedGiftPaise <= 0 || !Number.isSafeInteger(expectedGiftTotal) || expectedGiftTotal <= 0)) {
+      throw new GiftCardBalanceChangedError();
+    }
+    const giftCheckoutRef = giftCardId && signedInUserId
+      ? `gc_${hashGuestToken(`${signedInUserId}:${checkoutToken}`)}` : null;
+    if (giftCheckoutRef) {
+      const paid = await prisma.payment.findUnique({
+        where: { transactionId: giftCheckoutRef },
+        select: { orderId: true, order: { select: { orderNumber: true } } },
+      });
+      if (paid) return { success: true, data: { orderId: paid.orderId, orderNumber: paid.order.orderNumber, amount: 0 } };
+      await releaseStaleCheckoutHolds({ userId: signedInUserId });
+    }
 
     let userId: string | null = session?.user?.id ?? null;
     let address: Awaited<ReturnType<typeof prisma.address.findUnique>> = null;
@@ -320,7 +345,56 @@ export async function createOrder(
     const occasionNote = validatedData.occasionNote || null;
 
     if (validatedData.paymentMethod === "RAZORPAY") {
-      const amountPaise = Math.round(totals.total * 100);
+      const totalPaise = Math.round(totals.total * 100);
+      let amountPaise = totalPaise;
+      let giftCard;
+      if (giftCardId) {
+        if (!eligibleGiftCardSellers(checkoutItems)) throw new GiftCardBalanceChangedError();
+        const card = await prisma.digitalGiftCard.findFirst({
+          where: { id: giftCardId, ownerId: userId, suspended: false, activatedAt: { not: null } },
+          select: { balancePaise: true },
+        });
+        const amount = card ? giftCardChargePaise(card.balancePaise, totalPaise) : 0;
+        if (amount <= 0) throw new GiftCardBalanceChangedError();
+        if (amount !== expectedGiftPaise || totalPaise !== expectedGiftTotal) {
+          return { success: true, data: { amount: (totalPaise - amount) / 100, giftQuote: { giftPaise: amount, totalPaise } } };
+        }
+        giftCard = { cardId: giftCardId, amountPaise: amount };
+        amountPaise -= amount;
+      }
+
+      if (giftCard && giftCheckoutRef && amountPaise === 0) {
+        const charge = giftCard;
+        const result = await prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT pg_advisory_xact_lock(88442202, hashtext(${giftCheckoutRef}))::text`;
+          const prior = await tx.payment.findUnique({
+            where: { transactionId: giftCheckoutRef },
+            select: { orderId: true, order: { select: { orderNumber: true } } },
+          });
+          if (prior) return { id: prior.orderId, orderNumber: prior.order.orderNumber, created: false };
+          const placed = await createShopOrder(tx, {
+            userId, address, items: checkoutItems, cartId: cart.id, paymentStatus: "PAID",
+            orderStatus: "CONFIRMED", deductStock: true, verifyCart: true, hidePriceOnInvoice,
+            giftMessage, occasionNote, commerce: commerceShipping, distanceKm,
+            ...couponOptions, reward: reward ?? undefined,
+          });
+          await reserveGiftCard(tx, userId, giftCheckoutRef, charge);
+          await settleGiftCard(tx, giftCheckoutRef, placed.order.id);
+          await tx.payment.create({
+            data: { orderId: placed.order.id, provider: "GIFT_CARD", transactionId: giftCheckoutRef,
+              amount: charge.amountPaise / 100, currency: "INR", status: "CAPTURED" },
+          });
+          await recordEarningsForOrder(placed.order.id, tx);
+          return { id: placed.order.id, orderNumber: placed.order.orderNumber, created: true };
+        });
+        if (result.created) {
+          await creditPurchaseRewards({ userId, orderId: result.id, orderNumber: result.orderNumber, orderTotalInr: totalPaise / 100 })
+            .catch((error) => console.error("Gift card order referral reward failed", error));
+          void notifyOrderConfirmed(result.id).catch((error) => console.error("Gift card order email failed", error));
+        }
+        for (const path of ["/cart", "/orders", "/checkout", "/gift-cards", "/seller/orders", "/admin/orders"]) revalidatePath(path);
+        return { success: true, data: { orderId: result.id, orderNumber: result.orderNumber, amount: 0 } };
+      }
       const razorpayOrder = await razorpayService.createOrder({
         amount: amountPaise,
         currency: "INR",
@@ -360,6 +434,7 @@ export async function createOrder(
             commerce: commerceShipping,
             expectedTotalPaise: amountPaise,
             reward: reward ?? undefined,
+            giftCard,
             items: checkoutItems.map((item) => ({
               cartItemId: item.id,
               productId: item.productId,
@@ -398,11 +473,8 @@ export async function createOrder(
         success: true,
         data: {
           razorpayOrderId: razorpayOrder.id,
-          razorpayKeyId:
-            process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-            process.env.RAZORPAY_KEY_ID ||
-            "",
-          amount: totals.total,
+          razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? "",
+          amount: amountPaise / 100,
           addressId: address.id,
         },
       };
@@ -461,7 +533,7 @@ export async function createOrder(
     };
   } catch (error) {
     console.error("Create order error:", error);
-    if (error instanceof CheckoutCartChangedError || error instanceof RewardBalanceChangedError) {
+    if (error instanceof CheckoutCartChangedError || error instanceof RewardBalanceChangedError || error instanceof GiftCardBalanceChangedError) {
       return { success: false, error: error.message };
     }
     if (error instanceof GuestAccountConflictError) {

@@ -1,9 +1,14 @@
+import { reconcileGiftCardRefundWebhook } from "@/lib/gifting/gift-card-purchase-refunds";
+import { digitalGiftCardsEnabled, fulfillDigitalGiftCard } from "@/lib/gifting/digital-gift-cards";
+import { safeSchemaQuery } from "@/lib/prisma-safe";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
+import { razorpayService } from "@/lib/payments/razorpay-service";
 import { fulfillRazorpayCheckout } from "@/lib/payments/fulfill-razorpay";
 import { notifyOrderConfirmed } from "@/lib/email/transactional";
 import {
+  getCheckoutHoldOwner,
   releaseCheckoutHoldByRazorpayOrderId,
   releaseStaleCheckoutHolds,
 } from "@/lib/orders/checkout-stock-hold";
@@ -14,6 +19,7 @@ type RazorpayWebhookBody = {
   event?: string;
   id?: string;
   payload?: {
+    refund?: { entity?: { payment_id?: string; id?: string } };
     payment?: {
       entity?: {
         id?: string;
@@ -43,8 +49,8 @@ export async function POST(request: Request) {
   const eventType = body.event || "unknown";
   const payment = body.payload?.payment?.entity;
   const eventId =
-    body.id ||
-    `${eventType}:${payment?.id || "none"}:${payment?.order_id || "none"}`;
+    request.headers.get("x-razorpay-event-id") || body.id ||
+    `${eventType}:${payment?.id || body.payload?.refund?.entity?.id || "none"}:${payment?.order_id || "none"}`;
 
   const already = await prisma.processedWebhook.findUnique({
     where: {
@@ -68,16 +74,36 @@ export async function POST(request: Request) {
       await releaseCheckoutHoldByRazorpayOrderId(payment.order_id);
     }
 
+    const refund = body.payload?.refund?.entity;
+    const refundStatus = eventType === "refund.created" ? "pending" :
+      eventType === "refund.processed" ? "processed" : eventType === "refund.failed" ? "failed" : null;
+    if (refundStatus && refund?.payment_id && refund.id) {
+      await reconcileGiftCardRefundWebhook(refund.payment_id, { id: refund.id, status: refundStatus }, digitalGiftCardsEnabled());
+    }
+
     if (
       (eventType === "payment.captured" || eventType === "order.paid") &&
       payment?.id &&
       payment.order_id
     ) {
-      const notes = payment.notes || {};
+      const giftCard = await safeSchemaQuery(
+        () => fulfillDigitalGiftCard(payment.order_id!, payment.id!), false,
+      );
+      let notes = payment.notes || {};
+      if (!giftCard && (!notes.userId || !notes.addressId)) {
+        const hold = await getCheckoutHoldOwner(payment.order_id);
+        if (hold) {
+          const gatewayOrder = await razorpayService.getOrder(payment.order_id);
+          if (gatewayOrder.notes?.userId !== hold.userId || !gatewayOrder.notes?.addressId) {
+            throw new Error("Razorpay order details do not match the checkout hold");
+          }
+          notes = gatewayOrder.notes;
+        }
+      }
       const userId = notes.userId;
       const addressId = notes.addressId;
 
-      if (userId && addressId) {
+      if (!giftCard && userId && addressId) {
         const result = await fulfillRazorpayCheckout({
           userId,
           addressId,
@@ -96,7 +122,7 @@ export async function POST(request: Request) {
             console.error("Order email after webhook failed:", error),
           );
         }
-      } else {
+      } else if (!giftCard) {
         const existing = await prisma.payment.findUnique({
           where: { transactionId: payment.order_id },
           include: {
@@ -114,9 +140,6 @@ export async function POST(request: Request) {
 
           // Amount check for COD→online captures (existing order total is fixed)
           try {
-            const { razorpayService } = await import(
-              "@/lib/payments/razorpay-service"
-            );
             const rpPayment = await razorpayService.getPaymentDetails(
               payment.id,
             );
@@ -208,8 +231,8 @@ export async function POST(request: Request) {
       }
     }
 
-    await prisma.processedWebhook.create({
-      data: { provider: "RAZORPAY", eventId },
+    await prisma.processedWebhook.createMany({
+      data: [{ provider: "RAZORPAY", eventId }], skipDuplicates: true,
     });
 
     return NextResponse.json({ ok: true, event: eventType });

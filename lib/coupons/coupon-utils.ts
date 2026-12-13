@@ -1,3 +1,4 @@
+import { canUseInsiderCoupon, isInsiderCoupon } from "@/lib/loyalty/insider-club";
 import type { Coupon } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { scheduledCouponExpiry } from "@/lib/content/campaign-window";
@@ -87,6 +88,9 @@ export async function validateCouponForUser(
     return { ok: false, error: "Invalid or inactive promo code" };
   }
 
+  if (isInsiderCoupon(normalized) && !(await canUseInsiderCoupon(userId, normalized))) {
+    return { ok: false, error: "This promo code requires an eligible Insider membership" };
+  }
   const now = new Date();
   if (now < coupon.startDate) {
     return { ok: false, error: "This promo code is not active yet" };

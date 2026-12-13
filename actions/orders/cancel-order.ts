@@ -6,7 +6,8 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { cancelOrderSchema } from "@/lib/validations/order";
 import { canCancelOrder } from "@/lib/orders/order-utils";
 import { notifyOrderCancelled } from "@/lib/email/transactional";
-import { refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
+import { refundCapturedGiftOrderPayment, refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
+import { restoreGiftCard } from "@/lib/gifting/digital-gift-cards";
 import { reverseEarningForOrderItem } from "@/lib/payouts/record-earnings";
 import { reverseOrderRewards } from "@/lib/loyalty/loyalty-engine";
 import type { ActionResult } from "@/lib/utils";
@@ -40,20 +41,7 @@ export async function cancelOrder(
       };
     }
 
-    // Trigger external Razorpay refund first if already paid online so DB state matches gateway
-    if (existing.paymentStatus === "PAID") {
-      const capturedRazorpay = existing.payments.find(
-        (payment) =>
-          payment.provider === "RAZORPAY" && payment.status === "CAPTURED",
-      );
-      if (capturedRazorpay?.providerPaymentId) {
-        await refundRazorpayIfNeeded(
-          capturedRazorpay.providerPaymentId,
-          Number(existing.total),
-        );
-      }
-    }
-
+    const hasGiftCardSpend = existing.payments.some((payment) => payment.provider === "GIFT_CARD");
     const cancelled = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`
         SELECT id FROM "Order" WHERE id = ${existing.id} FOR UPDATE
@@ -61,7 +49,7 @@ export async function cancelOrder(
 
       const order = await tx.order.findUnique({
         where: { id: existing.id },
-        include: { items: true },
+        include: { items: true, payments: true },
       });
 
       if (!order || order.userId !== session.user.id) {
@@ -75,6 +63,15 @@ export async function cancelOrder(
       }
 
       const isPaid = order.paymentStatus === "PAID";
+      if (isPaid) {
+        const cash = order.payments.find((payment) => payment.provider === "RAZORPAY" && payment.status === "CAPTURED");
+        if (hasGiftCardSpend) {
+          if (cash) await refundCapturedGiftOrderPayment(cash.providerPaymentId, Math.round(Number(cash.amount) * 100), `cancel:${order.id}`);
+          await restoreGiftCard(tx, order.id);
+        } else if (cash?.providerPaymentId) {
+          await refundRazorpayIfNeeded(cash.providerPaymentId, Number(order.total));
+        }
+      }
 
       const claimed = await tx.order.updateMany({
         where: { id: order.id, orderStatus: order.orderStatus },
@@ -132,7 +129,7 @@ export async function cancelOrder(
       }
 
       return { ok: true as const };
-    });
+    }, { timeout: 20_000 });
 
     if (!cancelled.ok) {
       return { success: false, error: cancelled.error };

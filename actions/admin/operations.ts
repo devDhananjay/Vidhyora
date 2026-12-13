@@ -1,5 +1,9 @@
 "use server";
 
+import { isGiftVoucher } from "@/lib/coupons/gift-vouchers";
+import { seasonalSchema } from "@/lib/catalog/seasonal";
+import { availableSeasonalProducts } from "@/lib/catalog/get-seasonal";
+
 import { revalidatePath } from "next/cache";
 import { parseCampaignTime } from "@/lib/content/campaign-window";
 import { z } from "zod";
@@ -216,6 +220,7 @@ export async function toggleFeatureFlag(
 }
 
 const campaignSchema = z.object({
+  seasonal: seasonalSchema.optional(),
   title: z.string().trim().min(3).max(100),
   couponCode: z.string().trim().max(30).optional(),
   startsAt: z.string().min(4),
@@ -239,13 +244,21 @@ export async function createScheduledCampaign(
 
   try {
     const couponCode = parsed.data.couponCode?.toUpperCase() || null;
+    if (couponCode && isGiftVoucher(couponCode)) return { success: false, error: "Private gift vouchers cannot be attached to public campaigns." };
     if (couponCode && !await prisma.coupon.findUnique({ where: { code: couponCode }, select: { id: true } })) {
       return { success: false, error: "Create this coupon in Coupons before scheduling it" };
+    }
+    const seasonal = parsed.data.seasonal;
+    if (seasonal && await prisma.product.count({
+      where: { ...availableSeasonalProducts, slug: { in: seasonal.productSlugs } },
+    }) !== seasonal.productSlugs.length) {
+      return { success: false, error: "Use only active product slugs with available stock." };
     }
     const created = await prisma.scheduledCampaign.create({
       data: {
         title: parsed.data.title,
         couponCode,
+        ...(seasonal ? { seasonalCollection: seasonal, targetUrl: `/festivals/${seasonal.slug}` } : {}),
         startsAt,
         endsAt,
         isActive: true,
@@ -264,6 +277,8 @@ export async function createScheduledCampaign(
     });
     revalidatePath("/admin/operations");
     revalidatePath("/offers");
+    revalidatePath("/festivals");
+    if (seasonal) revalidatePath(`/festivals/${seasonal.slug}`);
     return { success: true, data: created };
   } catch (error) {
     console.error("createScheduledCampaign error:", error);

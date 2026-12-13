@@ -83,12 +83,15 @@ type JewelleryKind =
   | "nose"
   | "jewellery";
 
+type TryOnCalibration = { anchorX: number; anchorY: number; scale: number; rotationDeg: number };
+
 type LiveTryOnProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   productName: string;
   imageUrl: string;
   jewelleryKind?: JewelleryKind;
+  calibration?: TryOnCalibration;
 };
 
 type Landmark = { x: number; y: number; z?: number };
@@ -690,10 +693,14 @@ export function LiveTryOnDialog({
   productName,
   imageUrl,
   jewelleryKind = "jewellery",
+  calibration,
 }: LiveTryOnProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const cameraAttempt = useRef(0);
+  const photoRef = useRef<string | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const handRef = useRef<
     import("@mediapipe/tasks-vision").HandLandmarker | null
   >(null);
@@ -705,6 +712,11 @@ export function LiveTryOnDialog({
   const manualOverrideRef = useRef(false);
   const poseRef = useRef<Pose>({ x: 0, y: 0, scalePx: 56, rotation: 0 });
 
+  const baseScale = calibration?.scale ?? 1;
+  const baseRotation = calibration?.rotationDeg ?? 0;
+  const anchorX = (calibration?.anchorX ?? 0.5) * 100;
+  const anchorY = (calibration?.anchorY ?? 0.5) * 100;
+  const anchor = `${anchorX}% ${anchorY}%`;
   const arEnabled = supportsAr(jewelleryKind);
   const handMode = supportsHandAr(jewelleryKind);
   const faceMode = supportsFaceAr(jewelleryKind);
@@ -769,6 +781,9 @@ export function LiveTryOnDialog({
     setTracking(arEnabled);
     manualOverrideRef.current = !arEnabled;
     setTargetSeen(false);
+    const initialPose = { x: 0, y: 0, scalePx: 0, rotation: 0 };
+    poseRef.current = initialPose;
+    setPose(initialPose);
     setScaleBoost(
       jewelleryKind === "ring" ? 1.15 : jewelleryKind === "bangle" ? 1.25 : 1,
     );
@@ -800,6 +815,7 @@ export function LiveTryOnDialog({
   }, [open, arEnabled, jewelleryKind, imageUrl]);
 
   const stopCamera = useCallback(() => {
+    cameraAttempt.current++;
     if (rafRef.current != null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -946,6 +962,7 @@ export function LiveTryOnDialog({
   const startCamera = useCallback(async () => {
     setError("");
     stopCamera();
+    const attempt = cameraAttempt.current;
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         setError("Camera is not supported in this browser.");
@@ -959,6 +976,10 @@ export function LiveTryOnDialog({
           height: { ideal: 720 },
         },
       });
+      if (cameraAttempt.current !== attempt) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -966,10 +987,13 @@ export function LiveTryOnDialog({
       }
       if (arEnabled) {
         await loadModels();
-        startDetectLoop();
+        if (cameraAttempt.current === attempt) startDetectLoop();
       }
-    } catch {
-      setError("Camera permission denied. Allow camera access and try again.");
+    } catch (error) {
+      if (cameraAttempt.current !== attempt) return;
+      setError(error instanceof DOMException && error.name === "NotAllowedError"
+        ? "Camera access was denied. Allow access in your browser or choose a photo."
+        : "Camera could not be started. Try again or choose a photo.");
     }
   }, [arEnabled, facing, loadModels, startDetectLoop, stopCamera]);
 
@@ -979,19 +1003,30 @@ export function LiveTryOnDialog({
       return;
     }
     document.body.style.overflow = "hidden";
-    void startCamera();
+    if (!previewPhoto) void startCamera();
     return () => {
       document.body.style.overflow = "";
       stopCamera();
     };
-  }, [open, startCamera, stopCamera]);
+  }, [open, previewPhoto, startCamera, stopCamera]);
+
+  useEffect(() => () => {
+    if (photoRef.current) URL.revokeObjectURL(photoRef.current);
+  }, []);
 
   useEffect(() => {
-    if (!open || !arEnabled) return;
+    if (!open || !arEnabled || previewPhoto) return;
     startDetectLoop();
-  }, [open, arEnabled, startDetectLoop, tracking, scaleBoost, facing]);
+  }, [open, arEnabled, startDetectLoop, tracking, scaleBoost, facing, previewPhoto]);
+
+  function clearPhoto() {
+    if (photoRef.current) URL.revokeObjectURL(photoRef.current);
+    photoRef.current = null;
+    setPreviewPhoto(null);
+  }
 
   function close() {
+    clearPhoto();
     onOpenChange(false);
   }
 
@@ -1048,27 +1083,30 @@ export function LiveTryOnDialog({
 
   // Ensure pose has valid values before using for overlay
   // Don't require targetSeen - if we have a valid scale, use it
-  const hasValidPose = pose.scalePx > 40;
+  const hasValidPose = pose.scalePx > 0;
+  const calibratedWidth = pose.scalePx * baseScale;
+  const calibratedRotation = baseRotation + manualRotation;
 
   const overlayStyle = useArPose && hasValidPose
     ? {
         left: pose.x,
         top: pose.y,
-        width: pose.scalePx,
+        width: calibratedWidth,
         height:
           jewelleryKind === "bangle"
-            ? pose.scalePx * 0.48
+            ? calibratedWidth * 0.48
             : jewelleryKind === "necklace"
-              ? pose.scalePx * 1.05
+              ? calibratedWidth * 1.05
               : jewelleryKind === "ring"
-                ? pose.scalePx * 0.72
-                : pose.scalePx,
-        transform: `translate(-50%, -50%) rotate(${pose.rotation + manualRotation}deg)`,
+                ? calibratedWidth * 0.72
+                : calibratedWidth,
+        transformOrigin: anchor,
+        transform: `translate(-${anchorX}%, -${anchorY}%) rotate(${pose.rotation + calibratedRotation}deg)`,
       }
     : {
         left: "50%",
         top: "50%",
-        width: `${Math.round(manualScale * 100)}%`,
+        width: `${Math.round(manualScale * baseScale * 100)}%`,
         minWidth:
           jewelleryKind === "ring" || jewelleryKind === "nose"
             ? 80
@@ -1085,7 +1123,8 @@ export function LiveTryOnDialog({
               : jewelleryKind === "bangle"
                 ? 400
                 : 320,
-        transform: `translate(calc(-50% + ${manualPos.x}px), calc(-50% + ${manualPos.y}px)) rotate(${manualRotation}deg)`,
+        transformOrigin: anchor,
+        transform: `translate(calc(-${anchorX}% + ${manualPos.x}px), calc(-${anchorY}% + ${manualPos.y}px)) rotate(${calibratedRotation}deg)`,
       };
 
   const statusLabel = (() => {
@@ -1143,6 +1182,30 @@ export function LiveTryOnDialog({
           <p className="truncate text-xs text-white/60">{productName}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <label className="cursor-pointer rounded-full bg-white/15 px-3 py-2 text-xs text-white focus-within:ring-2">
+            Choose photo
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                  setError("Choose a JPG, PNG or WebP photo under 5 MB.");
+                  return;
+                }
+                stopCamera();
+                if (photoRef.current) URL.revokeObjectURL(photoRef.current);
+                photoRef.current = URL.createObjectURL(file);
+                setPreviewPhoto(photoRef.current);
+                setError("");
+                enableManual();
+              }} />
+          </label>
+          {previewPhoto ? <button type="button" className="min-h-10 px-2 text-xs text-white" onClick={() => {
+            clearPhoto();
+            if (arEnabled) resumeAr();
+          }}>Remove photo</button> : null}
+
           <button
             type="button"
             onClick={() =>
@@ -1168,7 +1231,7 @@ export function LiveTryOnDialog({
         ref={stageRef}
         className="relative mx-auto min-h-0 w-full max-w-3xl flex-1 overflow-hidden bg-black"
       >
-        {error && !streamRef.current ? (
+        {error && !streamRef.current && !previewPhoto ? (
           <div className="flex size-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
             <Camera className="size-10 text-white/70" />
             <p className="text-sm text-white/80">{error}</p>
@@ -1182,7 +1245,10 @@ export function LiveTryOnDialog({
           </div>
         ) : (
           <>
-            <video
+            {previewPhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element -- The local blob URL never leaves the browser.
+              <img src={previewPhoto} alt="Local try-on preview" className="absolute inset-0 size-full object-contain" />
+            ) : <video
               ref={videoRef}
               playsInline
               muted
@@ -1191,7 +1257,7 @@ export function LiveTryOnDialog({
                 "absolute inset-0 size-full object-cover",
                 facing === "user" && "scale-x-[-1]",
               )}
-            />
+            />}
 
             {/* Soft target guide while locking */}
             {useArPose && !targetSeen ? (
@@ -1290,6 +1356,7 @@ export function LiveTryOnDialog({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={displayUrl}
+                  data-tryon-overlay
                   alt=""
                   draggable={false}
                   onError={(e) => {
@@ -1335,7 +1402,7 @@ export function LiveTryOnDialog({
             </div>
 
             <p className="pointer-events-none absolute inset-x-4 bottom-4 rounded-2xl bg-black/55 px-4 py-3 text-center text-xs leading-relaxed text-white/90 backdrop-blur-sm">
-              {hint}
+              {previewPhoto ? "Photo stays on this device. Drag to position the jewellery. Fit and scale are approximate." : hint}
             </p>
           </>
         )}
@@ -1427,6 +1494,7 @@ type LiveTryOnButtonProps = {
   productName: string;
   imageUrl: string | null | undefined;
   jewelleryKind?: JewelleryKind;
+  calibration?: TryOnCalibration;
   className?: string;
   label?: string;
 };
@@ -1435,6 +1503,7 @@ export function LiveTryOnButton({
   productName,
   imageUrl,
   jewelleryKind,
+  calibration,
   className,
   label = "Try on with camera",
 }: LiveTryOnButtonProps) {
@@ -1460,6 +1529,7 @@ export function LiveTryOnButton({
         productName={productName}
         imageUrl={imageUrl}
         jewelleryKind={jewelleryKind}
+        calibration={calibration}
       />
     </>
   );

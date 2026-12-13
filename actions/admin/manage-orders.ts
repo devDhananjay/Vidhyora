@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import type { OrderStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { reverseOrderRewards } from "@/lib/loyalty/loyalty-engine";
 import { canCancelOrder } from "@/lib/orders/order-utils";
-import { refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
+import { refundCapturedGiftOrderPayment, refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
+import { restoreGiftCard } from "@/lib/gifting/digital-gift-cards";
 import { reverseEarningForOrderItem } from "@/lib/payouts/record-earnings";
 import type { ActionResult } from "@/lib/utils";
 
@@ -30,19 +32,7 @@ export async function adminCancelOrder(
       };
     }
 
-    if (existing.paymentStatus === "PAID") {
-      const capturedRazorpay = existing.payments.find(
-        (payment) =>
-          payment.provider === "RAZORPAY" && payment.status === "CAPTURED",
-      );
-      if (capturedRazorpay?.providerPaymentId) {
-        await refundRazorpayIfNeeded(
-          capturedRazorpay.providerPaymentId,
-          Number(existing.total),
-        );
-      }
-    }
-
+    const hasGiftCardSpend = existing.payments.some((payment) => payment.provider === "GIFT_CARD");
     const cancelled = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`
         SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE
@@ -50,7 +40,7 @@ export async function adminCancelOrder(
 
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        include: { items: true },
+        include: { items: true, payments: true },
       });
       if (!order) {
         return { ok: false as const, error: "Order not found" };
@@ -63,6 +53,15 @@ export async function adminCancelOrder(
       }
 
       const isPaid = order.paymentStatus === "PAID";
+      if (isPaid) {
+        const cash = order.payments.find((payment) => payment.provider === "RAZORPAY" && payment.status === "CAPTURED");
+        if (hasGiftCardSpend) {
+          if (cash) await refundCapturedGiftOrderPayment(cash.providerPaymentId, Math.round(Number(cash.amount) * 100), `cancel:${orderId}`);
+          await restoreGiftCard(tx, orderId);
+        } else if (cash?.providerPaymentId) {
+          await refundRazorpayIfNeeded(cash.providerPaymentId, Number(order.total));
+        }
+      }
       const restoreReserved = order.orderStatus === "ORDERED" && !isPaid;
 
       const claimed = await tx.order.updateMany({
@@ -118,7 +117,7 @@ export async function adminCancelOrder(
       });
 
       return { ok: true as const };
-    });
+    }, { timeout: 20_000 });
 
     if (!cancelled.ok) {
       return { success: false, error: cancelled.error };
@@ -131,6 +130,8 @@ export async function adminCancelOrder(
     revalidatePath("/seller/orders");
     revalidatePath("/seller/payments");
 
+    void reverseOrderRewards({ userId: existing.userId, orderId, orderNumber: existing.orderNumber })
+      .catch((error) => console.error("Admin cancellation reward reversal failed", error));
     return { success: true, data: undefined };
   } catch (error) {
     console.error("adminCancelOrder error:", error);

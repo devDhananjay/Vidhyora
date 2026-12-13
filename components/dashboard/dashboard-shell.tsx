@@ -66,6 +66,8 @@ const ADMIN_NAV = [
   { label: "Order SLA", href: "/admin/orders/sla", icon: Clock },
   { label: "Returns", href: "/admin/returns", icon: RotateCcw },
   { label: "Reviews", href: "/admin/reviews", icon: Star },
+  { label: "Gift Vouchers", href: "/admin/gift-vouchers", icon: Tag },
+  { label: "Gift card refunds", href: "/admin/gift-card-refunds", icon: RotateCcw },
   { label: "Coupons", href: "/admin/coupons", icon: Tag },
   { label: "Loyalty & Rewards", href: "/admin/loyalty", icon: Award },
   { label: "Operations & Flags", href: "/admin/operations", icon: Sliders },
@@ -92,6 +94,7 @@ const SELLER_NAV = [
 const SUPER_ADMIN_ONLY_HREFS = new Set([
   "/admin/settings",
   "/admin/seo",
+  "/admin/gift-vouchers",
   "/admin/consultations",
   "/admin/blog",
   "/admin/emails",

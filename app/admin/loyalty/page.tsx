@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { isSuperAdmin } from "@/lib/roles";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { getAdminLoyaltyRules } from "@/actions/admin/loyalty-config";
@@ -8,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLoyaltyPage() {
-  await requireAdmin();
+  const session = await requireAdmin();
   const rules = await getAdminLoyaltyRules();
 
   return (
@@ -21,6 +23,7 @@ export default async function AdminLoyaltyPage() {
           Configure Vidyora Silver, Gold, Platinum and Elite point rates and referral incentives.
         </p>
       </div>
+      {isSuperAdmin(session.user.role) && <Link className="inline-block underline" href="/admin/loyalty/insider">Configure Insider Club</Link>}
       <LoyaltyConfigForm initial={rules} />
     </div>
   );

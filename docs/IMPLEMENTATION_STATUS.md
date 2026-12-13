@@ -1,6 +1,6 @@
 # VIDYORA master brief implementation status
 
-This tracks the new brief. See the [storefront, admin and operations batch](VIDYORA_REMAINING_WORKFLOWS_REPORT.md), [Google and payment setup](VIDYORA_GOOGLE_AND_SANDBOX_SETUP.md), [magazine briefs](VIDYORA_MAGAZINE_BRIEFS.md), the [P0 batch report](VIDYORA_MASTER_P0_REPORT.md), [master plan](VIDYORA_MASTER_PLAN.md), [baseline audit](VIDYORA_MASTER_TECHNICAL_AUDIT.md) and [prior feature tracker](VIDYORA_FEATURE_TRACKER.md). Existing modules are recorded as present in code where their full workflow remains unverified.
+This tracks the new brief. See the [seasonal, gifting and loyalty batch](VIDYORA_SEASONAL_GIFT_LOYALTY_REPORT.md), the [storefront, admin and operations batch](VIDYORA_REMAINING_WORKFLOWS_REPORT.md), [Google and payment setup](VIDYORA_GOOGLE_AND_SANDBOX_SETUP.md), [magazine briefs](VIDYORA_MAGAZINE_BRIEFS.md), the [P0 batch report](VIDYORA_MASTER_P0_REPORT.md), [master plan](VIDYORA_MASTER_PLAN.md), [baseline audit](VIDYORA_MASTER_TECHNICAL_AUDIT.md) and [prior feature tracker](VIDYORA_FEATURE_TRACKER.md). Existing modules are recorded as present in code where their full workflow remains unverified.
 
 | Brief phase | Current status | Delivered and remaining work |
 |---|---|---|
@@ -59,7 +59,7 @@ Section numbers refer to the master brief. A section may have tested changes and
 | 25 | Additional Google Readiness | Requires enhancement | Google-related assets and Maps integration exist. Verify each provider setup. |
 | 26 | Search-Intent-Based Collections | Requires enhancement | Existing collection presets and reviewed fine-type discovery. Verify intent and assortment for additional landings. |
 | 27 | Gifting Landing Pages | Requires enhancement | Existing gifting finder and collection. Recipient and occasion pages remain open. |
-| 28 | Indian Festival and Seasonal Collections | Requires enhancement | Existing festival banners and campaign windows. Curated festival inventory/pages remain open. |
+| 28 | Indian Festival and Seasonal Collections | Implemented | Admin-curated pages for 13 seasons, scheduled promotions, an evergreen catalogue and inventory-gated sitemap inclusion. Staff must assign real products and review copy before publishing. |
 | 29 | Vidyora Magazine | Implemented | CMS drafts, scheduled release, bylines, category/search discovery, and publication-aware sitemap entries implemented. Author profile and team approval workflow pending. |
 | 30 | Initial Editorial Content Plan | Implemented | All 20 briefs documented. Publication requires editorial review. |
 | 31 | Vidyora Tools Hub | Requires enhancement | Tools hub and existing tools are linked and indexed. Remaining tools and end-to-end QA are open. |
@@ -72,19 +72,19 @@ Section numbers refer to the master brief. A section may have tested changes and
 | 38 | Jewellery Style Quiz | Implemented | Seven answers generate a style profile and in-stock SKU links. |
 | 39 | Smart Gift Finder | Implemented | Material, stock, variant budget and estimated dispatch filters, wishlist saving and packaged cart insertion. Provider-backed delivery guarantees require checkout logistics. |
 | 40 | Vidyora AI Jewellery Stylist | Requires enhancement | Existing AI stylist and catalogue-backed ranking. Provider, privacy and acceptance checks are open. |
-| 41 | Virtual Jewellery Try-On | Requires enhancement | Existing Vidyora Mirror. Permission-denial, device, calibration and catalogue acceptance are open. |
-| 42 | Visual Jewellery Search | Requires enhancement | Existing visual search and indexing cron. Real photo accuracy and provider/privacy QA are open. |
+| 41 | Virtual Jewellery Try-On | Requires enhancement | Manual photo preview and camera teardown are implemented. Physical iPhone 16 Safari validated camera, rendered overlays, and track termination for all 39 catalogue entries on production. Automatic face and hand landmark alignment remains a separate QA check. |
+| 42 | Visual Jewellery Search | Implemented | Explicit upload consent, authenticated configuration flag, available SKU price and budget matching. External dataset accuracy acceptance remains open. |
 | 43 | Intelligent Product Recommendations | Requires enhancement | Existing related products and looks. Validate sales and session signals before expanding. |
 | 44 | Vidyora Reels — Shop the Look | Requires enhancement | Existing shoppable reels. Video publishing, attribution and QA are open. |
 | 45 | Bridal Jewellery Planner | Requires enhancement | Existing bridal studio. Outfit and event planning acceptance is open. |
-| 46 | Personalized Gifting Studio | Requires enhancement | Existing gift finder, gift packaging and notes. Dedicated personalized workflow remains open. |
+| 46 | Personalized Gifting Studio | Requires enhancement | Shopper-paid digital cards support claim, carry-forward balance, online split tender and purchase/order refund restoration. Isolated fixtures cover a ₹300 processed purchase refund and a Razorpay HTTP 400 remainder that stays rejected without changing the remaining balance. Production is deployed. Paid card issuance remains disabled pending merchant seller configuration. |
 | 47 | Build Your Own Jewellery Combo | Implemented | Configurable discount and restrictions, preview, stock validation, all-or-nothing cart insertion and packaging. |
-| 48 | Jewellery Comparison | Requires enhancement | Existing product comparison. Complete attribute coverage and browser QA are open. |
+| 48 | Jewellery Comparison | Implemented | Added recorded specifications, variant sizes and approved review averages. Comparison browser acceptance remains open. |
 | 49 | Shareable Wishlist | Implemented | Share revocation, guest-to-account token reset and adding saved available variants to the bag. Named multiple wishlist collections remain open. |
 | 50 | Video Shopping Consultation | Implemented | Staff-managed slots, self-service booking/rescheduling/cancellation, confirmed private Meet or Zoom links and in-app reminder job. Staff availability, provider setup and production scheduling remain operational inputs. |
-| 51 | Vidyora Rewards | Requires enhancement | Existing rewards ledger and checkout redemption. Full lifecycle and rate controls need QA. |
-| 52 | Vidyora Insider Club | Requires approval | Membership benefits and commercial terms need business sign-off. |
-| 53 | Refer and Earn | Requires enhancement | Existing referral logic. Fraud, limits and multi-account lifecycle verification are open. |
+| 51 | Vidyora Rewards | Requires enhancement | Unused points now expire through checkout, the rewards dashboard and authenticated housekeeping. Existing credits keep recorded dates and reservations can be returned safely. Wider promotion rules remain open. |
+| 52 | Vidyora Insider Club | Requires approval | Super-admin configuration, optional enrolment, tier history and protected member coupon eligibility are implemented. Live with opt-in and Silver, Gold, and Platinum styling guides at 0, 1,000, and 5,000 lifetime points. Coupon and early-access controls are available for future campaigns. |
+| 53 | Refer and Earn | Requires enhancement | First-eligible-paid-order qualification and both-side refund/cancellation reversals verified. Advanced abuse controls and full admin reporting remain open. |
 | 54 | Customer Engagement Automation | Blocked by external dependency | Existing notification preferences, jobs and providers. Verify sender credentials, consent and delivery. |
 | 55 | Verified Review System | Requires enhancement | Verified purchase and moderation workflows exist. Media, helpful votes and role acceptance remain open. |
 | 56 | Trust and Transparency | Requires approval | Existing policy pages. Business/legal review and independently reviewed catalogue evidence remain open. |

@@ -1,3 +1,4 @@
+import { inferTryOnJewelleryKind } from "@/lib/ar/jewellery-kind";
 import { merchantVariantUrl } from "@/lib/merchant/variant-url";
 import { cache } from "react";
 import { publicPageMetadata } from "@/lib/seo/page-metadata";
@@ -144,15 +145,7 @@ export default async function ProductDetailPage({
   const inStock = (requestedVariant ? [requestedVariant] : product.variants).some(
     (v) => v.stock - v.reservedStock > 0,
   );
-  const jewelleryKind = (() => {
-    const hay = `${product.name} ${product.category.name}`.toLowerCase();
-    if (/bangle|bracelet|kada/.test(hay)) return "bangle" as const;
-    if (/earring|jhumka|stud|hoop/.test(hay)) return "earring" as const;
-    if (/\bring\b|\brings\b|\bband\b/.test(hay)) return "ring" as const;
-    if (/necklace|chain|pendant|haar/.test(hay)) return "necklace" as const;
-    if (/nose|nath/.test(hay)) return "nose" as const;
-    return "jewellery" as const;
-  })();
+  const jewelleryKind = inferTryOnJewelleryKind(product.name, product.category.name) ?? "jewellery";
   const onModelImages = product.images
     .filter(
       (image) =>

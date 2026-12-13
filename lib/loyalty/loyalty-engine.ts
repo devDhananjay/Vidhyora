@@ -1,3 +1,4 @@
+import { lockAndExpirePoints } from "@/lib/loyalty/points-expiry";
 import { randomBytes } from "crypto";
 import prisma from "@/lib/prisma";
 import { safeSchemaQuery } from "@/lib/prisma-safe";
@@ -100,14 +101,11 @@ export async function getLoyaltyRules(): Promise<LoyaltyRuleSet> {
 
 export async function ensureLoyaltyAccount(userId: string) {
   return safeSchemaQuery(async () => {
-    const existing = await prisma.loyaltyAccount.findUnique({
+    const code = `VID-${randomBytes(5).toString("hex").toUpperCase()}`;
+    return prisma.loyaltyAccount.upsert({
       where: { userId },
-    });
-    if (existing) return existing;
-
-    const code = `VID-${randomBytes(3).toString("hex").toUpperCase()}`;
-    return prisma.loyaltyAccount.create({
-      data: {
+      update: {},
+      create: {
         userId,
         referralCode: code,
         tier: "SILVER",
@@ -132,14 +130,13 @@ export async function creditPurchaseRewards(input: {
     if (!rules.isEnabled) return 0;
 
     const points = calculateEarnedPoints(input.orderTotalInr, rules);
-    if (points <= 0) return 0;
 
     await ensureLoyaltyAccount(input.userId);
     const expiresAt = new Date(
       Date.now() + rules.pointsExpiryDays * 24 * 60 * 60 * 1000,
     );
 
-    const credited = await prisma.$transaction(async (tx) => {
+    const credited = points > 0 ? await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "LoyaltyAccount" WHERE "userId" = ${input.userId} FOR UPDATE`;
       const alreadyCredited = await tx.rewardTransaction.findFirst({
         where: { orderId: input.orderId, type: "EARN_PURCHASE" }, select: { id: true },
@@ -183,7 +180,7 @@ export async function creditPurchaseRewards(input: {
       });
 
       return points;
-    });
+    }) : 0;
 
     if (credited > 0) {
       await emitInAppNotification({
@@ -212,9 +209,8 @@ export async function reverseOrderRewards(input: {
 }): Promise<number> {
   return safeSchemaQuery(async () => {
     const rules = await getLoyaltyRules();
-    return prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "LoyaltyAccount" WHERE "userId" = ${input.userId} FOR UPDATE`;
-      const account = await tx.loyaltyAccount.findUnique({ where: { userId: input.userId } });
+    const reversed = await prisma.$transaction(async (tx) => {
+      const account = await lockAndExpirePoints(tx, input.userId);
       if (!account) return 0;
 
       const events = await tx.rewardTransaction.findMany({
@@ -230,33 +226,79 @@ export async function reverseOrderRewards(input: {
         ? existingEarn.points : 0;
       if (!restore && !reverse) return 0;
 
-      const restoredBalance = account.pointsBalance + restore;
-      const deduction = Math.min(restoredBalance, reverse);
-      const balanceAfter = restoredBalance - deduction;
-      const lifetimePoints = Math.max(0, account.lifetimePoints - reverse);
+      if (restore) {
+        const restored = await tx.loyaltyAccount.update({
+          where: { userId: input.userId }, data: { pointsBalance: { increment: restore } },
+        });
+        await tx.rewardTransaction.create({ data: {
+          userId: input.userId, orderId: input.orderId, type: "RESTORE_REDEMPTION",
+          points: restore, balanceAfter: restored.pointsBalance, description: `Restored points for order ${input.orderNumber}`,
+        } });
+      }
+      const current = restore ? await lockAndExpirePoints(tx, input.userId) : account;
+      if (!current || !reverse || !existingEarn) return 0;
+
+      const expired = await tx.rewardTransaction.aggregate({
+        where: { userId: input.userId, type: "EXPIRE_POINTS", sourceCreditId: existingEarn.id }, _sum: { points: true },
+      });
+      const deduction = Math.min(current.pointsBalance, Math.max(0, reverse + (expired._sum.points ?? 0)));
+      const balanceAfter = current.pointsBalance - deduction;
+      const lifetimePoints = Math.max(0, current.lifetimePoints - reverse);
       await tx.loyaltyAccount.update({
         where: { userId: input.userId },
         data: { pointsBalance: balanceAfter, lifetimePoints, tier: resolveLoyaltyTier(lifetimePoints, rules) },
       });
-      if (restore) {
-        await tx.rewardTransaction.create({ data: {
-          userId: input.userId, orderId: input.orderId, type: "RESTORE_REDEMPTION",
-          points: restore, balanceAfter: restoredBalance, description: `Restored points for order ${input.orderNumber}`,
-        } });
-      }
-      if (reverse) {
-        await tx.rewardTransaction.create({ data: {
-          userId: input.userId, orderId: input.orderId, type: "REVERSAL_CANCEL_RETURN",
-          points: -deduction, balanceAfter, description: `Reversed earned points for order ${input.orderNumber}`,
-        } });
-        await tx.referral.updateMany({
-          where: { refereeId: input.userId, orderId: input.orderId, status: "CREDITED" },
-          data: { status: "REVERSED" },
-        });
-      }
+      await tx.rewardTransaction.create({ data: {
+        userId: input.userId, orderId: input.orderId, type: "REVERSAL_CANCEL_RETURN",
+        points: -deduction, balanceAfter, sourceCreditId: existingEarn.id,
+        description: `Reversed earned points for order ${input.orderNumber}`,
+      } });
       return deduction;
     });
+    await reverseReferralRewards(input.userId, input.orderId, rules);
+    return reversed;
   }, 0);
+}
+
+async function lockReferralOrder(tx: import("@prisma/client").Prisma.TransactionClient, orderId: string, referralId: string) {
+  await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "Referral" WHERE id = ${referralId} FOR UPDATE`;
+}
+
+async function reverseReferralRewards(refereeId: string, orderId: string, rules: LoyaltyRuleSet) {
+  const referral = await prisma.referral.findUnique({ where: { refereeId } });
+  if (!referral || referral.orderId !== orderId || referral.status !== "CREDITED") return;
+  await prisma.$transaction(async (tx) => {
+    await lockReferralOrder(tx, orderId, referral.id);
+    const updated = await tx.referral.updateMany({
+      where: { id: referral.id, orderId, status: "CREDITED" }, data: { status: "REVERSED" },
+    });
+    if (!updated.count) return;
+    const credits = await tx.rewardTransaction.findMany({
+      orderBy: { userId: "asc" },
+      where: { referralId: referral.id, orderId, type: { in: ["REFERRAL_BONUS", "REFERRAL_WELCOME"] } },
+      select: { id: true, points: true, userId: true },
+    });
+    for (const credit of credits) {
+      const points = credit.points;
+      if (points <= 0) continue;
+      const account = await lockAndExpirePoints(tx, credit.userId);
+      if (!account) continue;
+      const expired = await tx.rewardTransaction.aggregate({
+        where: { userId: credit.userId, type: "EXPIRE_POINTS", sourceCreditId: credit.id }, _sum: { points: true },
+      });
+      const deducted = Math.min(account.pointsBalance, Math.max(0, points + (expired._sum.points ?? 0)));
+      const balance = account.pointsBalance - deducted;
+      const lifetime = Math.max(0, account.lifetimePoints - points);
+      await tx.loyaltyAccount.update({ where: { userId: credit.userId }, data: {
+        pointsBalance: balance, lifetimePoints: lifetime, tier: resolveLoyaltyTier(lifetime, rules),
+      } });
+      await tx.rewardTransaction.create({ data: {
+        userId: credit.userId, orderId, referralId: referral.id, type: "REFERRAL_REVERSAL", sourceCreditId: credit.id,
+        points: -deducted, balanceAfter: balance, description: "Referral reward reversed following cancellation or full return",
+      } });
+    }
+  });
 }
 
 async function creditReferralOnEligibleOrder(
@@ -267,9 +309,26 @@ async function creditReferralOnEligibleOrder(
   const referral = await prisma.referral.findUnique({
     where: { refereeId: refereeUserId },
   });
-  if (!referral || referral.status !== "PENDING") return;
+  if (!referral || referral.status !== "PENDING" || referral.referrerId === refereeUserId ||
+      (!rules.referralBonusReferrer && !rules.referralBonusReferee)) return;
+  await ensureLoyaltyAccount(refereeUserId);
+  await ensureLoyaltyAccount(referral.referrerId);
+
+  const expiresAt = new Date(Date.now() + rules.pointsExpiryDays * 86_400_000);
 
   await prisma.$transaction(async (tx) => {
+    await lockReferralOrder(tx, orderId, referral.id);
+    const firstPaid = await tx.order.findFirst({
+      where: {
+        userId: refereeUserId, paymentStatus: "PAID",
+        orderStatus: { notIn: ["CANCELLED", "REFUNDED", "RETURNED"] },
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, createdAt: true },
+    });
+    if (firstPaid?.id !== orderId || firstPaid.createdAt < referral.createdAt) return;
+    const active = await tx.user.count({ where: { id: { in: [refereeUserId, referral.referrerId] }, isActive: true } });
+    if (active !== 2) return;
     for (const userId of [referral.referrerId, refereeUserId].sort()) {
       await tx.$queryRaw`SELECT id FROM "LoyaltyAccount" WHERE "userId" = ${userId} FOR UPDATE`;
     }
@@ -302,6 +361,7 @@ async function creditReferralOnEligibleOrder(
         balanceAfter: nextReferrerBal,
         orderId,
         referralId: referral.id,
+        expiresAt,
         description: "Referral bonus for inviting a friend",
       },
     });
@@ -325,6 +385,7 @@ async function creditReferralOnEligibleOrder(
         balanceAfter: nextRefereeBal,
         orderId,
         referralId: referral.id,
+        expiresAt,
         description: "Referral first-order welcome bonus",
       },
     });

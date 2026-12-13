@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { lockAndExpirePoints } from "@/lib/loyalty/points-expiry";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { safeSchemaQuery } from "@/lib/prisma-safe";
@@ -41,7 +42,10 @@ export async function getMyLoyaltyOverview(): Promise<LoyaltyOverviewData | null
   if (!session?.user?.id) return null;
 
   const rules = await getLoyaltyRules().catch(() => DEFAULT_LOYALTY_RULES);
-  const account = await ensureLoyaltyAccount(session.user.id);
+  const existing = await ensureLoyaltyAccount(session.user.id);
+  const account = existing && await safeSchemaQuery(
+    () => prisma.$transaction((tx) => lockAndExpirePoints(tx, session.user.id)), existing,
+  );
 
   if (!account) {
     return {
@@ -64,7 +68,7 @@ export async function getMyLoyaltyOverview(): Promise<LoyaltyOverviewData | null
     safeSchemaQuery(
       () =>
         prisma.rewardTransaction.findMany({
-          where: { userId: session.user.id },
+          where: { userId: session.user.id, type: { notIn: ["HOLD_CHECKOUT", "RELEASE_CHECKOUT"] } },
           orderBy: { createdAt: "desc" },
           take: 40,
         }),

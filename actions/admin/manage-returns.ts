@@ -8,9 +8,12 @@ import type { ActionResult } from "@/lib/utils";
 import { reverseEarningForOrderItem } from "@/lib/payouts/record-earnings";
 import {
   refundRazorpayIfNeeded,
+  refundCapturedGiftOrderPayment,
   remainingPaidItemCount,
 } from "@/lib/payouts/refund-return";
 import { notifyReturnStatus } from "@/lib/email/transactional";
+import { restoreGiftCard } from "@/lib/gifting/digital-gift-cards";
+import { splitGiftCardRefund } from "@/lib/gifting/gift-card-charge";
 import { reverseOrderRewards } from "@/lib/loyalty/loyalty-engine";
 
 const RETURN_INCLUDE = {
@@ -213,7 +216,7 @@ export async function completeReturnRequest(
       where: { id },
       include: {
         orderItem: {
-          select: { sellerId: true },
+          select: { sellerId: true, orderId: true },
         },
       },
     });
@@ -228,6 +231,7 @@ export async function completeReturnRequest(
 
     const outcome = await prisma.$transaction(
       async (tx) => {
+        await tx.$executeRaw`SELECT id FROM "Order" WHERE id = ${initial.orderItem.orderId} FOR UPDATE`;
         await tx.$executeRaw`
           SELECT id FROM "ReturnRequest" WHERE id = ${id} FOR UPDATE
         `;
@@ -291,11 +295,27 @@ export async function completeReturnRequest(
             (payment) =>
               payment.provider === "RAZORPAY" && payment.status === "CAPTURED",
           );
-          if (razorpayPayment && refundAmount > 0) {
-            await refundRazorpayIfNeeded(
-              razorpayPayment.providerPaymentId,
-              refundAmount,
-            );
+          const remaining = await remainingPaidItemCount(item.orderId, item.id, tx);
+          const giftTender = item.order.payments.some((payment) => payment.provider === "GIFT_CARD");
+          if (giftTender) {
+            const spend = await tx.giftCardSpend.findUniqueOrThrow({ where: { orderId: item.orderId } });
+            const total = Math.round(Number(item.order.total) * 100);
+            const returnedValuePaise = remaining === 0 ? total :
+              Math.min(total, spend.returnedValuePaise + Math.round(refundAmount * 100));
+            const split = splitGiftCardRefund(returnedValuePaise, total, spend.amountPaise);
+            // Accumulate sub-rupee gateway refunds and keep at least one rupee for the final refund.
+            const maxCash = total - spend.amountPaise;
+            let cashTarget = split.cash;
+            if (remaining > 0) cashTarget = Math.min(maxCash, Math.max(0, maxCash - 100), cashTarget - cashTarget % 100);
+            const cash = cashTarget - spend.cashRefundedPaise;
+            if (cash > 0) await refundCapturedGiftOrderPayment(razorpayPayment?.providerPaymentId ?? null, cash, `return:${id}`);
+            await restoreGiftCard(tx, item.orderId, split.gift - spend.restoredPaise);
+            await tx.giftCardSpend.update({
+              where: { id: spend.id },
+              data: { returnedValuePaise, cashRefundedPaise: cashTarget },
+            });
+          } else if (razorpayPayment && refundAmount > 0) {
+            await refundRazorpayIfNeeded(razorpayPayment.providerPaymentId, refundAmount);
           }
 
           await reverseEarningForOrderItem(item.id, tx);
@@ -304,7 +324,6 @@ export async function completeReturnRequest(
             data: { stock: { increment: item.quantity } },
           });
 
-          const remaining = await remainingPaidItemCount(item.orderId, item.id);
           const paymentStatus =
             remaining > 0 ? "PARTIALLY_REFUNDED" : "REFUNDED";
           await tx.order.update({

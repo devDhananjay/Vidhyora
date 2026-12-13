@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { releaseGiftCard, reserveGiftCard, type GiftCardCharge } from "@/lib/gifting/digital-gift-cards";
 import { debitCheckoutPoints, releaseCheckoutPoints, type CheckoutReward } from "@/lib/loyalty/checkout-rewards";
 
 export const CHECKOUT_HOLD_TTL_MS = 30 * 60 * 1000;
@@ -44,6 +45,7 @@ export type CheckoutSnapshot = {
   };
   expectedTotalPaise: number;
   reward?: CheckoutReward;
+  giftCard?: GiftCardCharge;
   rewardRefundRequired?: boolean;
   items: CheckoutSnapshotLine[];
 };
@@ -128,14 +130,16 @@ async function releaseCheckoutHoldById(holdId: string) {
 
     const hold = await tx.checkoutStockHold.findUnique({
       where: { id: holdId },
-      select: { lines: true, userId: true },
+      select: { lines: true, userId: true, razorpayOrderId: true },
     });
     if (!hold) return;
 
     const lines = parseLines(hold.lines);
     await applyReservedDelta(tx, lines, "decrement");
-    const reward = parseHoldSnapshot(hold.lines)?.reward;
-    if (reward) await releaseCheckoutPoints(tx, hold.userId, reward.pointsUsed);
+    const snapshot = parseHoldSnapshot(hold.lines);
+    const reward = snapshot?.reward;
+    if (reward) await releaseCheckoutPoints(tx, hold.userId, reward.pointsUsed, hold.razorpayOrderId);
+    if (snapshot?.giftCard) await releaseGiftCard(tx, hold.razorpayOrderId);
   });
 }
 
@@ -227,7 +231,8 @@ export async function createCheckoutStockHold(input: {
 
   await prisma.$transaction(async (tx) => {
     await applyReservedDelta(tx, lines, "increment");
-    if (input.snapshot?.reward) await debitCheckoutPoints(tx, input.userId, input.snapshot.reward.pointsUsed);
+    if (input.snapshot?.reward) await debitCheckoutPoints(tx, input.userId, input.snapshot.reward.pointsUsed, input.razorpayOrderId);
+    if (input.snapshot?.giftCard) await reserveGiftCard(tx, input.userId, input.razorpayOrderId, input.snapshot.giftCard);
     await tx.checkoutStockHold.create({
       data: {
         razorpayOrderId: input.razorpayOrderId,

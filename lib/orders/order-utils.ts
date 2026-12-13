@@ -135,6 +135,8 @@ export function getOrderStatusColor(status: string): string {
 
 export function getPaymentProviderLabel(provider?: string | null): string {
   if (provider === "COD") return "Cash on Delivery";
+  if (provider === "GIFT_CARD") return "Gift Card";
+  if (provider === "GIFT_CARD_AND_RAZORPAY") return "Gift Card + Razorpay";
   if (provider === "RAZORPAY") return "Razorpay";
   if (provider === "STRIPE") return "Stripe";
   return "Online";
@@ -164,6 +166,8 @@ export function paymentProviderFrom(
     (payment) =>
       payment.provider === "RAZORPAY" && payment.status === "CAPTURED",
   );
+  const giftCard = payments.some((payment) => payment.provider === "GIFT_CARD");
+  if (giftCard) return payments.some((payment) => payment.provider === "RAZORPAY") ? "GIFT_CARD_AND_RAZORPAY" : "GIFT_CARD";
   if (capturedOnline) return "RAZORPAY";
   const cod = payments.find((payment) => payment.provider === "COD");
   if (cod && cod.status !== "FAILED") return "COD";

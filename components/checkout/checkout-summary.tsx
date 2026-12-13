@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { giftCardChargePaise } from "@/lib/gifting/gift-card-charge";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import type { CheckoutReward } from "@/lib/loyalty/checkout-rewards";
@@ -28,6 +30,7 @@ type AddressLite = {
 type CheckoutSummaryProps = {
   summary: CartSummary;
   reward?: CheckoutReward | null;
+  giftCards?: Array<{ id: string; balancePaise: number; faceValuePaise: number }>;
   cart?: CartWithItems;
   itemCount: number;
   selectedAddressId?: string;
@@ -42,6 +45,7 @@ type CheckoutSummaryProps = {
 export function CheckoutSummary({
   summary: initialSummary,
   reward,
+  giftCards,
   cart,
   itemCount,
   selectedAddressId,
@@ -56,6 +60,9 @@ export function CheckoutSummary({
   const [occasionNote, setOccasionNote] = useState("");
   const [fastDelivery, setFastDelivery] = useState(false);
   const [useRewards, setUseRewards] = useState(false);
+  const [selectedGiftCard, setSelectedGiftCard] = useState("");
+  const checkoutToken = useRef<string | null>(null);
+  const [giftQuote, setGiftQuote] = useState<{ giftPaise: number; totalPaise: number; key: string }>();
   const activeReward = useRewards && !initialSummary.couponCode ? reward : null;
 
   const summary = useMemo(() => {
@@ -71,6 +78,14 @@ export function CheckoutSummary({
       gstPercent: initialSummary.gstPercent,
     });
   }, [cart, initialSummary, fastDelivery, activeReward]);
+
+  const giftCard = giftCards?.find((card) => card.id === selectedGiftCard);
+  const estimatedTotal = Math.round(summary.total * 100);
+  const quoteKey = JSON.stringify([giftCard?.id, selectedAddressId, guestAddress?.postalCode, estimatedTotal, fastDelivery]);
+  const currentQuote = giftQuote?.key === quoteKey ? giftQuote : undefined;
+  const giftPaise = currentQuote?.giftPaise ?? (giftCard ? giftCardChargePaise(giftCard.balancePaise, estimatedTotal) : 0);
+  const giftTotalPaise = currentQuote?.totalPaise ?? estimatedTotal;
+  const giftCoversTotal = giftPaise > 0 && giftPaise === giftTotalPaise;
 
   const handlePlaceOrder = async () => {
     const usingGuest = Boolean(guestAddress);
@@ -95,7 +110,7 @@ export function CheckoutSummary({
 
     startTransition(async () => {
       try {
-        await loadRazorpayScript();
+        if (!giftCoversTotal) await loadRazorpayScript();
       } catch {
         await appAlert("Could not open Razorpay. Please try again.", {
           variant: "error",
@@ -143,6 +158,14 @@ export function CheckoutSummary({
         formData.append("buyNowItemId", buyNowItemId);
       }
 
+      if (giftCard && giftPaise > 0) {
+        checkoutToken.current ??= crypto.randomUUID();
+        formData.append("checkoutToken", checkoutToken.current);
+        formData.append("giftCardId", giftCard.id);
+        formData.append("giftCardPaise", String(giftPaise));
+        formData.append("giftOrderTotalPaise", String(giftTotalPaise));
+      }
+
       const result = await createOrder(formData);
 
       if (!result.success) {
@@ -150,7 +173,22 @@ export function CheckoutSummary({
         return;
       }
 
-      if (!result.data?.razorpayOrderId) {
+      if (result.data.giftQuote) {
+        setGiftQuote({ ...result.data.giftQuote, key: quoteKey });
+        await appAlert("The gift card and payment amounts have been updated. Review the total before placing your order.");
+        return;
+      }
+
+      if (result.data.orderId) {
+        sendStorefrontEvent("purchase", {
+          transaction_id: result.data.orderId, currency: "INR", value: Math.max(0, summary.subtotal - summary.discount), items,
+        });
+        router.push(`/orders/${result.data.orderId}?success=true`);
+        router.refresh();
+        return;
+      }
+
+      if (!result.data.razorpayOrderId) {
         await appAlert(
           "Online payment could not start. Please try again in a moment.",
           { variant: "error" },
@@ -169,10 +207,7 @@ export function CheckoutSummary({
       }
 
       const options = buildRazorpayCheckoutOptions({
-        key:
-          result.data.razorpayKeyId ||
-          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-          "",
+        key: result.data.razorpayKeyId ?? "",
         amountPaise: Math.round(result.data.amount * 100),
         orderId: rpOrderId,
         description: "Jewellery order",
@@ -322,11 +357,31 @@ export function CheckoutSummary({
           <span>{formatCurrency(summary.tax)}</span>
         </div>
 
+        {giftCards?.length ? (
+          <div>
+            <label className="mb-1 block font-medium" htmlFor="checkout-gift-card">Gift card</label>
+            <select id="checkout-gift-card" className="w-full rounded-md border bg-white p-2" disabled={isPending}
+              value={selectedGiftCard} onChange={(event) => { setSelectedGiftCard(event.target.value); setGiftQuote(undefined); }}>
+              <option value="">Pay without a gift card</option>
+              {giftCards.map((card, index) => (
+                <option key={card.id} value={card.id}>
+                  Gift card {index + 1} · {formatCurrency(card.balancePaise / 100)} available
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : giftCards ? <Link href="/gift-cards" className="underline underline-offset-4">Claim a gift card</Link> : null}
         <div className="border-t pt-3">
           <div className="mb-1 flex justify-between text-base font-semibold">
             <span>Total Amount</span>
-            <span>{formatCurrency(summary.total)}</span>
+            <span>{formatCurrency((giftPaise > 0 ? giftTotalPaise : estimatedTotal) / 100)}</span>
           </div>
+          {giftPaise > 0 ? (
+            <dl className="mt-2 space-y-1">
+              <div className="flex justify-between"><dt>Gift card payment</dt><dd>{formatCurrency(giftPaise / 100)}</dd></div>
+              <div className="flex justify-between font-semibold"><dt>Pay online</dt><dd>{formatCurrency((giftTotalPaise - giftPaise) / 100)}</dd></div>
+            </dl>
+          ) : null}
           {summary.youSave > 0 ? (
             <p className="rounded-md bg-emerald-50 px-2 py-1.5 text-xs font-medium text-emerald-800">
               You will save {formatCurrency(summary.youSave)} on this order
@@ -412,7 +467,7 @@ export function CheckoutSummary({
         </div>
       ) : null}
 
-      <div className="my-6">
+      {!giftCoversTotal ? <div className="my-6">
         <div className="flex items-center gap-3 rounded-xl border border-[#ead9c4]/80 bg-[#faf8f6] px-4 py-3">
           <span className="size-4 rounded-full border-[5px] border-[#8b2e2e] bg-white" />
           <span className="text-sm">
@@ -422,7 +477,7 @@ export function CheckoutSummary({
             </span>
           </span>
         </div>
-      </div>
+      </div> : null}
 
       <Button
         size="lg"
@@ -432,7 +487,7 @@ export function CheckoutSummary({
           isPending || (!selectedAddressId && !guestAddress)
         }
       >
-        {isPending ? "Processing..." : "Pay with Razorpay"}
+        {isPending ? "Processing..." : giftCoversTotal ? "Place order with gift card" : "Pay with Razorpay"}
       </Button>
 
       <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">

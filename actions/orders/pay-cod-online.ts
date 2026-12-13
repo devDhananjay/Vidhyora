@@ -129,10 +129,7 @@ export async function createCodOnlinePayment(
       success: true,
       data: {
         razorpayOrderId: razorpayOrder.id,
-        razorpayKeyId:
-          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-          process.env.RAZORPAY_KEY_ID ||
-          "",
+        razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? "",
         amount,
       },
     };

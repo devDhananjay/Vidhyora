@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { razorpayService } from "@/lib/payments/razorpay-service";
 
@@ -40,8 +42,9 @@ export async function refundRazorpayIfNeeded(
 export async function remainingPaidItemCount(
   orderId: string,
   excludingItemId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
 ) {
-  const remaining = await prisma.orderItem.count({
+  const remaining = await db.orderItem.count({
     where: {
       orderId,
       id: { not: excludingItemId },
@@ -52,4 +55,15 @@ export async function remainingPaidItemCount(
     },
   });
   return remaining;
+}
+
+export async function refundCapturedGiftOrderPayment(paymentId: string | null, amountPaise: number, reference: string) {
+  if (!amountPaise) return;
+  if (!isLiveRazorpayPaymentId(paymentId) || !paymentId) throw new Error("Razorpay payment is missing for gift card order refund");
+  const key = createHash("sha256").update(reference).digest("hex");
+  const refund = await razorpayService.refundPayment(paymentId, amountPaise / 100, key);
+  if (!refund.id || refund.amount !== amountPaise || refund.currency !== "INR" || refund.payment_id !== paymentId ||
+      !["pending", "processed"].includes(refund.status)) {
+    throw new Error("Razorpay did not accept the gift card order refund");
+  }
 }

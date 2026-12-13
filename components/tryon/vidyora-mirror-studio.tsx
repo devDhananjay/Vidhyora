@@ -40,7 +40,7 @@ export function VidyoraMirrorStudio({ items }: { items: TryOnMirrorItem[] }) {
       ? items
       : items.filter((item) => item.jewelleryKind === activeKind);
 
-  const visibleList = filtered.length > 0 ? filtered : items;
+  const visibleList = filtered;
 
   function handleAddToBag(item: TryOnMirrorItem) {
     startTransition(async () => {
@@ -132,7 +132,7 @@ export function VidyoraMirrorStudio({ items }: { items: TryOnMirrorItem[] }) {
         {visibleList.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-neutral-200 p-10 text-center">
             <p className="font-medium text-[#2b1a16]">
-              No active try-on pieces available yet
+              No try-on pieces in this selection
             </p>
             <p className="mt-1 text-xs text-neutral-500">
               Explore our active collections and try on any eligible piece directly from its product page.
@@ -218,6 +218,7 @@ export function VidyoraMirrorStudio({ items }: { items: TryOnMirrorItem[] }) {
           productName={selected.name}
           imageUrl={selected.image}
           jewelleryKind={selected.jewelleryKind}
+          calibration={selected}
         />
       ) : null}
     </div>

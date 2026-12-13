@@ -1,5 +1,6 @@
 "use client";
 
+import { festivalNames } from "@/lib/catalog/seasonal";
 import { useState, useTransition } from "react";
 import { Calendar, Check, Flag, Shield, Sliders, UserX, X } from "lucide-react";
 import {
@@ -43,10 +44,18 @@ export function AdminOperationsClient({
 
   function handleCreateCampaign(e: React.FormEvent) {
     e.preventDefault();
+    const form = new FormData(e.currentTarget as HTMLFormElement);
+    const festival = String(form.get("festival") ?? "") as keyof typeof festivalNames;
+    const seasonal = festival ? {
+      slug: festival, title, description: String(form.get("seasonDescription") ?? ""),
+      productSlugs: String(form.get("seasonProducts") ?? "").split(/[\s,]+/).filter(Boolean),
+      banner: String(form.get("seasonBanner") ?? "").trim() || undefined,
+    } : undefined;
     startTransition(async () => {
       const res = await createScheduledCampaign({
         title,
         couponCode: couponCode || undefined,
+        seasonal,
         startsAt,
         endsAt,
       });
@@ -175,6 +184,24 @@ export function AdminOperationsClient({
             onChange={(e) => setEndsAt(e.target.value)}
             className="h-10 rounded-lg border px-3 text-sm"
           />
+          <fieldset className="grid gap-2 rounded border p-3 sm:col-span-full">
+            <legend className="px-1 text-sm font-medium">Seasonal collection (optional)</legend>
+            <label className="text-sm">Festival
+              <select name="festival" className="ml-2 rounded border p-2">
+                <option value="">Campaign only</option>
+                {Object.entries(festivalNames).map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Collection introduction
+              <textarea name="seasonDescription" maxLength={300} className="block w-full rounded border p-2" />
+            </label>
+            <label className="text-sm">Available product slugs (2–36)
+              <textarea name="seasonProducts" className="block w-full rounded border p-2" />
+            </label>
+            <label className="text-sm">Optional banner image path
+              <input name="seasonBanner" className="block w-full rounded border p-2" placeholder="/uploads/homepage/festival.webp" />
+            </label>
+          </fieldset>
           <Button type="submit" disabled={pending}>
             Schedule Campaign
           </Button>

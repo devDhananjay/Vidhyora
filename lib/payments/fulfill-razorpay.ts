@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { GiftCardBalanceChangedError, settleGiftCard } from "@/lib/gifting/digital-gift-cards";
 import { RewardBalanceChangedError } from "@/lib/loyalty/checkout-rewards";
 import { cartLineInclude } from "@/lib/cart/cart-lines";
 import { recordEarningsForOrder } from "@/lib/payouts/record-earnings";
@@ -15,9 +16,10 @@ import { razorpayService } from "@/lib/payments/razorpay-service";
 import {
   consumeCheckoutStockHold,
   parseHoldSnapshot,
+  releaseCheckoutHoldByRazorpayOrderId,
   type CheckoutSnapshot,
 } from "@/lib/orders/checkout-stock-hold";
-import { refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
+import { refundCapturedGiftOrderPayment, refundRazorpayIfNeeded } from "@/lib/payouts/refund-return";
 
 type FulfillInput = {
   userId: string;
@@ -103,6 +105,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
     razorpayService.getOrder(input.razorpayOrderId),
   ]);
 
+  if (rpOrder.notes?.purpose === "digital_gift_card") throw new Error("This payment is for a digital gift card");
   const paidStatus = (rpPayment.status || "").toLowerCase();
   if (paidStatus !== "captured" && paidStatus !== "authorized") {
     throw new Error(`Payment not successful (status: ${rpPayment.status})`);
@@ -152,6 +155,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
     orderId: string;
     orderNumber: string;
     created: boolean;
+    giftTenderPaise?: number;
   };
 
   let result: TxResult;
@@ -191,7 +195,10 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
         }
 
         if (snapshot) {
-          if (snapshot.rewardRefundRequired) throw new RewardBalanceChangedError();
+          if (snapshot.rewardRefundRequired) throw snapshot.giftCard ? new GiftCardBalanceChangedError() : new RewardBalanceChangedError();
+          if (snapshot.giftCard && (paidStatus !== "captured" || rpPayment.currency !== "INR" ||
+              rpPayment.order_id !== input.razorpayOrderId)) throw new Error("Gift card checkout is awaiting payment capture");
+          if (snapshot.giftCard && !consumed) throw new GiftCardBalanceChangedError();
           if (snapshot.expectedTotalPaise !== paidPaise) {
             throw new Error(
               "Payment total mismatch against checkout snapshot.",
@@ -216,8 +223,19 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
             couponCode: snapshot.couponCode,
             couponId: snapshot.couponId,
             reward: snapshot.reward,
-            rewardAlreadyReserved: consumed,
+            rewardCheckoutRef: consumed ? input.razorpayOrderId : undefined,
           });
+
+          if (snapshot.giftCard) {
+            if (Math.round(placed.totals.total * 100) !== paidPaise + snapshot.giftCard.amountPaise) {
+              throw new GiftCardBalanceChangedError();
+            }
+            await settleGiftCard(tx, input.razorpayOrderId, placed.order.id);
+            await tx.payment.create({ data: {
+              orderId: placed.order.id, provider: "GIFT_CARD", transactionId: `gift_${input.razorpayOrderId}`,
+              amount: snapshot.giftCard.amountPaise / 100, currency: "INR", status: "CAPTURED",
+            } });
+          }
 
           await tx.payment.create({
             data: {
@@ -241,6 +259,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
             orderId: placed.order.id,
             orderNumber: placed.order.orderNumber,
             created: true,
+            giftTenderPaise: snapshot.giftCard?.amountPaise,
           };
         }
 
@@ -393,7 +412,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
       }
     }
 
-    if (error instanceof RewardBalanceChangedError) {
+    if (error instanceof RewardBalanceChangedError || error instanceof GiftCardBalanceChangedError) {
       // Once a late payment is queued for refund, a later retry must not create an order.
       const completed = await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`
@@ -408,7 +427,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
         }
         const hold = await tx.checkoutStockHold.findUnique({ where: { razorpayOrderId: input.razorpayOrderId } });
         const saved = parseHoldSnapshot(hold?.lines);
-        if (hold && saved?.reward && !saved.rewardRefundRequired) {
+        if (hold && (saved?.reward || saved?.giftCard) && !saved.rewardRefundRequired) {
           if (typeof hold.lines !== "object" || !hold.lines || Array.isArray(hold.lines)) throw error;
           await tx.checkoutStockHold.update({
             where: { id: hold.id },
@@ -421,12 +440,18 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
     }
 
     if (
-      error instanceof RewardBalanceChangedError ||
+      error instanceof RewardBalanceChangedError || error instanceof GiftCardBalanceChangedError ||
       (error instanceof Error && error.message.includes("enough available stock"))
     ) {
       try {
-        const refund = await refundRazorpayIfNeeded(input.razorpayPaymentId, paidPaise / 100);
+        const refund = error instanceof GiftCardBalanceChangedError
+          ? await refundCapturedGiftOrderPayment(input.razorpayPaymentId, paidPaise, `expired-checkout:${input.razorpayOrderId}`)
+            .then(() => ({ skipped: false }))
+          : await refundRazorpayIfNeeded(input.razorpayPaymentId, paidPaise / 100);
         if (!refund.skipped) {
+          if (error instanceof GiftCardBalanceChangedError) {
+            await releaseCheckoutHoldByRazorpayOrderId(input.razorpayOrderId);
+          }
           throw new Error(
             "Availability changed after your payment session expired. An automatic refund has been initiated.",
           );
@@ -456,7 +481,7 @@ export async function fulfillRazorpayCheckout(input: FulfillInput): Promise<{
         userId: input.userId,
         orderId: result.orderId,
         orderNumber: result.orderNumber,
-        orderTotalInr: paidPaise / 100,
+        orderTotalInr: (paidPaise + (result.giftTenderPaise ?? 0)) / 100,
       });
     } catch (error) {
       console.error("Credit purchase rewards error:", error);

@@ -86,6 +86,7 @@ enum OrderStatus {
 }
 
 enum PaymentProvider {
+  GIFT_CARD
   RAZORPAY
   STRIPE
   COD
@@ -212,6 +213,7 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  insiderMembershipEvents InsiderMembershipEvent[]
   accounts       Account[]
   sessions       Session[]
   sellerProfile  SellerProfile?
@@ -673,6 +675,7 @@ model Order {
   payments       Payment[]
   shipments      Shipment[]
   statusHistory  OrderStatusHistory[]
+  giftCardSpend  GiftCardSpend?
 
   @@index([userId])
   @@index([orderNumber])
@@ -1294,12 +1297,16 @@ model RewardTransaction {
   referralId   String?
   description  String
   expiresAt    DateTime?
+  checkoutRef  String?
+  sourceCreditId String?
+  pointSequence BigInt? @default(dbgenerated("nextval('reward_event_sequence'::regclass)"))
   createdAt    DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([orderId])
+  @@index([expiresAt, userId])
 }
 
 model LoyaltyConfig {
@@ -1506,6 +1513,7 @@ model ScheduledCampaign {
   bannerUrl   String?
   targetUrl   String?
   couponCode  String?
+  seasonalCollection Json?
   startsAt    DateTime
   endsAt      DateTime
   isActive    Boolean  @default(true)
@@ -1588,4 +1596,80 @@ model SiteVisitorDevice {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model DigitalGiftCard {
+  id                 String   @id @default(cuid())
+  purchaserId        String
+  ownerId            String?
+  codeHash           String   @unique
+  gatewayOrderId     String   @unique
+  gatewayPaymentId   String?  @unique
+  faceValuePaise     Int
+  balancePaise       Int      @default(0)
+  purchaseRefundedPaise Int   @default(0)
+  purchaseRefundPendingPaise Int @default(0)
+  purchaseRefundVerifiedAt DateTime?
+  suspended          Boolean  @default(false)
+  activatedAt        DateTime?
+  createdAt          DateTime @default(now())
+
+  spends GiftCardSpend[]
+  purchaseRefunds GiftCardPurchaseRefund[]
+
+  @@index([purchaserId, createdAt])
+  @@index([ownerId, createdAt])
+}
+
+model GiftCardPurchaseRefund {
+  id              String   @id @default(uuid())
+  cardId          String
+  requestedById   String
+  amountPaise     Int
+  status          String
+  gatewayRefundId String?  @unique
+  providerError   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  card DigitalGiftCard @relation(fields: [cardId], references: [id], onDelete: Restrict)
+
+  @@index([cardId, createdAt])
+}
+
+model GiftCardSpend {
+  id           String   @id @default(cuid())
+  cardId       String
+  checkoutRef  String   @unique
+  orderId      String?  @unique
+  amountPaise  Int
+  restoredPaise Int     @default(0)
+  returnedValuePaise Int @default(0)
+  cashRefundedPaise Int @default(0)
+  releasedAt   DateTime?
+  createdAt    DateTime @default(now())
+
+  card DigitalGiftCard @relation(fields: [cardId], references: [id])
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([cardId])
+}
+
+model InsiderClubConfig {
+  id        String   @id @default("default")
+  tiers     Json
+  isEnabled Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model InsiderMembershipEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  tier      String?
+  isMember  Boolean
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

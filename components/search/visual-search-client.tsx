@@ -10,6 +10,7 @@ import {
 } from "@/actions/search/visual-search";
 import { appAlert } from "@/components/shared/app-dialog";
 import { Button } from "@/components/ui/button";
+import { merchantVariantUrl } from "@/lib/merchant/variant-url";
 import { formatCurrency } from "@/lib/utils";
 
 const CATEGORIES = ["", "Earrings", "Necklaces", "Rings", "Bangles", "Bracelets", "Mangalsutra"];
@@ -17,6 +18,7 @@ const CATEGORIES = ["", "Earrings", "Necklaces", "Rings", "Bangles", "Bracelets"
 export function VisualSearchClient() {
   const cameraRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [consent, setConsent] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string>("");
   const [mime, setMime] = useState<"image/jpeg" | "image/png" | "image/webp">("image/jpeg");
@@ -45,6 +47,7 @@ export function VisualSearchClient() {
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result || "");
+      setConsent(false);
       setPreview(dataUrl);
       setImageBase64(dataUrl);
       setMime(fileMime);
@@ -54,9 +57,10 @@ export function VisualSearchClient() {
   }
 
   function handleSearch() {
-    if (!imageBase64) return;
+    if (!imageBase64 || !consent) return;
     startTransition(async () => {
       const res = await runVisualProductSearch({
+        consent: true,
         imageBase64,
         imageMimeType: mime,
         categoryHint: categoryHint || undefined,
@@ -126,6 +130,7 @@ export function VisualSearchClient() {
                   aria-label="Remove image"
                   disabled={pending}
                   onClick={() => {
+                    setConsent(false);
                     setPreview(null);
                     setImageBase64("");
                     setOutput(null);
@@ -152,6 +157,10 @@ export function VisualSearchClient() {
                 </span>
               </button>
             )}
+            {imageBase64 ? <label className="flex gap-2 text-sm">
+              <input type="checkbox" checked={consent} disabled={pending} onChange={(event) => setConsent(event.target.checked)} />
+              Allow VIDYORA to process this photo for visual matching. The upload is used in memory and is not saved.
+            </label> : null}
             <Button
               type="button"
               variant="outline"
@@ -199,7 +208,7 @@ export function VisualSearchClient() {
 
             <Button
               type="button"
-              disabled={!imageBase64 || pending}
+              disabled={!imageBase64 || !consent || pending}
               onClick={handleSearch}
               className="h-11 w-full rounded-full bg-[#8b2e2e] text-sm font-semibold text-white hover:bg-[#702222]"
             >
@@ -245,7 +254,7 @@ export function VisualSearchClient() {
                     {output.matches.map((item) => (
                       <Link
                         key={item.id}
-                        href={`/products/${item.slug}`}
+                        href={merchantVariantUrl(item.slug, item.sku)}
                         className="group rounded-2xl border border-neutral-200 bg-white p-3 transition hover:border-[#8b2e2e]/50"
                       >
                         <div className="relative aspect-square overflow-hidden rounded-xl bg-[#faf8f6]">

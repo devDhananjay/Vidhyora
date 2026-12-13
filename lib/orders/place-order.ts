@@ -119,7 +119,8 @@ export async function createShopOrder(
     couponCode?: string | null;
     couponId?: string | null;
     reward?: CheckoutReward;
-    rewardAlreadyReserved?: boolean;
+    rewardCheckoutRef?: string;
+    verifyCart?: boolean;
     hidePriceOnInvoice?: boolean;
     notes?: string | null;
     giftMessage?: string | null;
@@ -133,7 +134,8 @@ export async function createShopOrder(
 ) {
   const cartItemIds = options.items.map((item) => item.id).filter(Boolean);
   const isCashOnDelivery = options.paymentStatus === "PENDING";
-  if (isCashOnDelivery) {
+  const verifyCart = isCashOnDelivery || options.verifyCart;
+  if (verifyCart) {
     await lockCart(tx, options.cartId);
     const currentLines = await tx.cartItem.findMany({
       where: { cartId: options.cartId, id: { in: cartItemIds }, savedForLater: false },
@@ -201,7 +203,7 @@ export async function createShopOrder(
     }
   }
 
-  if (options.reward && !options.rewardAlreadyReserved) {
+  if (options.reward && !options.rewardCheckoutRef) {
     await debitCheckoutPoints(tx, options.userId, options.reward.pointsUsed);
   }
 
@@ -295,7 +297,7 @@ export async function createShopOrder(
   });
 
   if (options.reward) {
-    await recordRedeemedPoints(tx, options.userId, order.id, orderNumber, options.reward);
+    await recordRedeemedPoints(tx, options.userId, order.id, orderNumber, options.reward, options.rewardCheckoutRef);
   }
 
   if (options.couponId && options.couponCode && totals.discount > 0) {
@@ -312,10 +314,10 @@ export async function createShopOrder(
     const deleted = await tx.cartItem.deleteMany({
       where: {
         id: { in: cartItemIds },
-        ...(isCashOnDelivery ? { cartId: options.cartId, savedForLater: false } : {}),
+        ...(verifyCart ? { cartId: options.cartId, savedForLater: false } : {}),
       },
     });
-    if (isCashOnDelivery && deleted.count !== cartItemIds.length) {
+    if (verifyCart && deleted.count !== cartItemIds.length) {
       throw new CheckoutCartChangedError();
     }
   }

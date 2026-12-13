@@ -15,6 +15,7 @@ import { matchesMagicBytes } from "@/lib/storage";
 import type { ActionResult } from "@/lib/utils";
 
 const searchInputSchema = z.object({
+  consent: z.literal(true),
   imageBase64: z.string().min(32).max(7_500_000),
   imageMimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   categoryHint: z.string().trim().max(40).optional(),
@@ -24,6 +25,7 @@ const searchInputSchema = z.object({
 type VisualSearchMatch = {
   id: string;
   slug: string;
+  sku: string;
   name: string;
   categoryName: string;
   price: number;
@@ -51,10 +53,18 @@ export async function runVisualProductSearch(
 
   const parsed = searchInputSchema.safeParse(rawInput);
   if (!parsed.success) {
-    return { success: false, error: "Choose a valid photo and enter a price between ₹100 and ₹5,00,000." };
+    return { success: false, error: "Confirm photo analysis consent and choose a valid photo. Any budget must be between ₹100 and ₹5,00,000." };
   }
 
   const { imageBase64, imageMimeType, categoryHint, maxPrice } = parsed.data;
+  const enabled = await safeSchemaQuery(
+    () => prisma.featureFlag.findUnique({ where: { key: "visual_search" }, select: { enabled: true } }), null,
+  );
+  if (enabled?.enabled === false) return { success: false, error: "Photo search is paused. Try searching by product name or material." };
+  const eligible = {
+    isActive: true, stock: { gt: prisma.productVariant.fields.reservedStock },
+    ...(maxPrice == null ? {} : { price: { lte: maxPrice } }),
+  };
   const image = Buffer.from(imageBase64.replace(/^data:[^;]+;base64,/, ""), "base64");
   if (image.length > 5 * 1024 * 1024 || !matchesMagicBytes(image, imageMimeType)) {
     return { success: false, error: "Choose a valid JPG, PNG or WebP photo under 5 MB." };
@@ -91,8 +101,7 @@ export async function runVisualProductSearch(
             status: "ACTIVE",
             approvalStatus: "APPROVED",
             seller: { verificationStatus: "APPROVED" },
-            variants: { some: { isActive: true, stock: { gt: prisma.productVariant.fields.reservedStock } } },
-            ...(maxPrice ? { basePrice: { lte: maxPrice } } : {}),
+            variants: { some: eligible },
             ...(categoryHint ? { category: { name: { contains: categoryHint.replace(/s$/i, ""), mode: "insensitive" } } } : {}),
           },
         },
@@ -104,7 +113,8 @@ export async function runVisualProductSearch(
           vector: true,
           product: {
             select: {
-              name: true, slug: true, basePrice: true, thumbnail: true,
+              name: true, slug: true, thumbnail: true,
+              variants: { where: eligible, orderBy: [{ price: "asc" }, { sku: "asc" }], take: 1, select: { price: true, sku: true } },
               category: { select: { name: true } },
               images: {
                 where: { kind: "IMAGE" },
@@ -120,7 +130,8 @@ export async function runVisualProductSearch(
       for (const entry of batch) {
         const { product } = entry;
         const currentSource = product.thumbnail || product.images[0]?.url;
-        if (currentSource !== entry.sourceUrl) continue;
+        const variant = product.variants[0];
+        if (currentSource !== entry.sourceUrl || !variant) continue;
         const distance = visualDistance(queryVector, entry.vector);
         if (!Number.isFinite(distance) ||
             (ranked.length === MATCH_LIMIT && distance >= ranked[ranked.length - 1].distance)) continue;
@@ -131,7 +142,8 @@ export async function runVisualProductSearch(
             name: product.name,
             slug: product.slug,
             categoryName: product.category.name,
-            price: Number(product.basePrice),
+            price: Number(variant.price),
+            sku: variant.sku,
             image: currentSource,
           },
         });
@@ -146,7 +158,7 @@ export async function runVisualProductSearch(
     await safeSchemaQuery(
       () => prisma.analyticsEvent.create({
         data: {
-          userId: session?.user?.id ?? null,
+          userId: null,
           eventName: "VISUAL_SEARCH_USED",
           path: "/visual-search",
           metadata: { categoryHint: categoryHint ?? null, matchCount: ranked.length },

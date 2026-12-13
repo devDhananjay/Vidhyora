@@ -32,6 +32,18 @@ echo "=== 1) PROD MIGRATIONS ==="
 "${SCP[@]}" \
   "$ROOT/prisma/migrations/20261214_consultation_slots/migration.sql" \
   "$HOST:/tmp/vidyora-migrations/consultation_slots.sql"
+"${SCP[@]}" \
+  "$ROOT/prisma/migrations/20261215_seasonal_collections/migration.sql" \
+  "$HOST:/tmp/vidyora-migrations/seasonal_collections.sql"
+"${SCP[@]}" \
+  "$ROOT/prisma/migrations/20261216_customer_growth/migration.sql" \
+  "$HOST:/tmp/vidyora-migrations/customer_growth.sql"
+"${SCP[@]}" \
+  "$ROOT/prisma/migrations/20261217_insider_launch/migration.sql" \
+  "$HOST:/tmp/vidyora-migrations/insider_launch.sql"
+"${SCP[@]}" \
+  "$ROOT/prisma/migrations/20261218_gift_card_purchase_refunds/migration.sql" \
+  "$HOST:/tmp/vidyora-migrations/gift_card_purchase_refunds.sql"
 
 "${SSH[@]}" "$HOST" bash <<'REMOTE'
 set -euo pipefail
@@ -52,9 +64,13 @@ psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/site_visitor_devi
 psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/visual_search_embeddings.sql
 psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/cart_offer_pricing.sql
 psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/consultation_slots.sql
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/seasonal_collections.sql
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/customer_growth.sql
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/insider_launch.sql
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /tmp/vidyora-migrations/gift_card_purchase_refunds.sql
 
 echo "AFTER:"
-psql "$PSQL_URL" -v ON_ERROR_STOP=1 -c "SELECT to_regclass('\"SiteVisitorDevice\"') AS visitor, to_regclass('\"LoyaltyAccount\"') AS loyalty, to_regclass('\"ProductVisualEmbedding\"') AS visual_emb, to_regclass('\"JewelleryLook\"') AS look, to_regclass('\"ConsultationSlot\"') AS consultation_slot; SELECT column_name FROM information_schema.columns WHERE table_name='CartItem' AND column_name IN ('lineKey','bundlePercent','bundleSize') ORDER BY 1; SELECT column_name FROM information_schema.columns WHERE table_name='BridalConsultation' AND column_name IN ('slotId','meetingUrl') ORDER BY 1;"
+psql "$PSQL_URL" -v ON_ERROR_STOP=1 -c "SELECT to_regclass('\"SiteVisitorDevice\"') AS visitor, to_regclass('\"LoyaltyAccount\"') AS loyalty, to_regclass('\"ProductVisualEmbedding\"') AS visual_emb, to_regclass('\"JewelleryLook\"') AS look, to_regclass('\"ConsultationSlot\"') AS consultation_slot, to_regclass('\"GiftCardPurchaseRefund\"') AS gift_card_refund; SELECT column_name FROM information_schema.columns WHERE table_name='CartItem' AND column_name IN ('lineKey','bundlePercent','bundleSize') ORDER BY 1; SELECT column_name FROM information_schema.columns WHERE table_name='BridalConsultation' AND column_name IN ('slotId','meetingUrl') ORDER BY 1;"
 
 psql "$PSQL_URL" -v ON_ERROR_STOP=0 <<'SQL' || true
 DO $$
@@ -75,6 +91,18 @@ BEGIN
     INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
     SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261214_consultation_slots', NULL, NULL, NOW(), 1
     WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261214_consultation_slots');
+    INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
+    SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261215_seasonal_collections', NULL, NULL, NOW(), 1
+    WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261215_seasonal_collections');
+    INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
+    SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261216_customer_growth', NULL, NULL, NOW(), 1
+    WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261216_customer_growth');
+    INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
+    SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261217_insider_launch', NULL, NULL, NOW(), 1
+    WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261217_insider_launch');
+    INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count)
+    SELECT gen_random_uuid()::text, 'manual-sql', NOW(), '20261218_gift_card_purchase_refunds', NULL, NULL, NOW(), 1
+    WHERE NOT EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE migration_name = '20261218_gift_card_purchase_refunds');
   END IF;
 END $$;
 SQL

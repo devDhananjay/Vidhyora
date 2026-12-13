@@ -1,4 +1,5 @@
 import { AnalyticsPreferencesLink } from "@/components/storefront/storefront-analytics";
+import { digitalGiftCardsEnabled } from "@/lib/gifting/digital-gift-cards";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
@@ -28,6 +29,7 @@ const USEFUL_LINKS = [
 
 const INFO_LINKS = [
   { href: ROUTES.blog, label: "Magazine" },
+  { href: "/festivals", label: "Festival jewellery" },
   { href: "/jewellery-combo", label: "Build a jewellery combo" },
   { href: "/video-consultation", label: "Video consultations" },
   { href: ROUTES.offers, label: "Offers & Contest Details" },
@@ -78,7 +80,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
             <BrandLogo size="lg" className="h-24 w-24 md:h-44 md:w-44" />
           </div>
 
-          <FooterColumn title="Useful Links" links={USEFUL_LINKS} />
+          <FooterColumn title="Useful Links" links={digitalGiftCardsEnabled() ? [...USEFUL_LINKS, { href: "/gift-cards", label: "Gift Cards" }] : USEFUL_LINKS} />
           <FooterColumn title="Information" links={INFO_LINKS} />
 
           <div className="border-t border-white/15 pt-6 md:border-0 md:pt-0">

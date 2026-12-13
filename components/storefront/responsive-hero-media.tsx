@@ -5,7 +5,7 @@ import { getImageProps } from "next/image";
 import { isVideoUrl } from "@/lib/media/is-video-url";
 import { WorldBannerVideo } from "@/components/storefront/world-banner-video";
 import {
-  HERO_MEDIA_MOBILE_CLASS,
+  HERO_MEDIA_CLASS,
   HERO_SIZES,
 } from "@/lib/storefront/hero-banner-layout";
 import { cn } from "@/lib/utils";
@@ -26,12 +26,7 @@ type ResponsiveHeroMediaProps = {
   onVideoEnded?: () => void;
 };
 
-/**
- * Mobile: intrinsic full-width media (no forced crop).
- * Desktop (md+): absolute object-cover fill of the framed hero.
- * Optional `srcMobile` / poster use CSS `<picture>` / `<source media>` so both
- * desktop+mobile files are not downloaded together.
- */
+/** Art-direction sources share a fixed frame. Mobile keeps artwork uncropped. */
 export function ResponsiveHeroMedia({
   src,
   srcMobile,
@@ -51,7 +46,7 @@ export function ResponsiveHeroMedia({
   const desktopIsVideo = isVideoUrl(src);
   const mobileIsVideo = mobile ? isVideoUrl(mobile) : desktopIsVideo;
   const selected = mobileViewport && mobile ? mobile : src;
-  const mediaClass = cn(HERO_MEDIA_MOBILE_CLASS, className);
+  const mediaClass = cn(HERO_MEDIA_CLASS, className);
 
   if (isVideoUrl(selected)) {
     return (
@@ -66,7 +61,6 @@ export function ResponsiveHeroMedia({
         priority={priority}
         className={mediaClass}
         style={style}
-        intrinsicMobile
       />
     );
   }
@@ -87,42 +81,44 @@ export function ResponsiveHeroMedia({
     priority,
   });
 
-  const {
-    width: _w,
-    height: _h,
-    style: desktopStyle,
-    ...desktopImg
-  } = desktop.props;
+  const { style: imageStyle, ...imageProps } = desktop.props;
+  const phone = mobile && !desktopIsVideo && !mobileIsVideo
+    ? getImageProps({
+        ...shared,
+        src: mobile,
+        unoptimized: mobile.startsWith("/uploads/"),
+        width: 1080,
+        height: 1350,
+      }).props
+    : null;
 
-  const img = (
-    // eslint-disable-next-line @next/next/no-img-element -- getImageProps art-direction
-    <img
-      {...desktopImg}
-      alt={alt}
-      className={mediaClass}
-      style={{ ...desktopStyle, ...style }}
-    />
-  );
+  function imageLayer(decorative: boolean) {
+    const layer = (
+      // eslint-disable-next-line @next/next/no-img-element -- getImageProps provides responsive sources.
+      <img
+        {...imageProps}
+        alt={decorative ? "" : alt}
+        aria-hidden={decorative || undefined}
+        className={decorative ? "absolute inset-0 size-full scale-110 object-cover opacity-55 blur-xl" : mediaClass}
+        loading={decorative ? "lazy" : imageProps.loading}
+        style={decorative ? imageStyle : { ...imageStyle, ...style }}
+      />
+    );
 
-  if (!mobile || desktopIsVideo || mobileIsVideo) return img;
-
-  const mobileProps = getImageProps({
-    ...shared,
-    src: mobile,
-    unoptimized: mobile.startsWith("/uploads/"),
-    width: 1080,
-    height: 1350,
-    priority,
-  });
+    return phone ? (
+      <picture className="contents">
+        <source media="(max-width: 767px)" srcSet={phone.srcSet || phone.src} sizes={phone.sizes} />
+        {layer}
+      </picture>
+    ) : layer;
+  }
 
   return (
-    <picture className="contents">
-      <source
-        media="(max-width: 767px)"
-        srcSet={mobileProps.props.srcSet || mobileProps.props.src}
-        sizes={mobileProps.props.sizes}
-      />
-      {img}
-    </picture>
+    <>
+      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden md:hidden">
+        {imageLayer(true)}
+      </span>
+      {imageLayer(false)}
+    </>
   );
 }

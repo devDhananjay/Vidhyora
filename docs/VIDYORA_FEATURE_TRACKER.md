@@ -75,3 +75,5 @@ Public 390px browser checks passed for home, catalogue, Shop the Look, cart and 
 Build `KbyOM9tXjbjh2Za-E6JQu` deployed mobile banner and video sizing, the Help and Santa launcher stack, rewards redemption, scheduled campaign windows, and compatible dependency updates. The production search routes were verified, and the checkout-hold and image-index jobs responded successfully. Existing production carts and uploads were preserved.
 
 Live browser checks at 320, 390 and 430 pixels verified two banner images, one banner video, a 44-pixel Help launcher and a 6-pixel Santa gap. The signed-in rewards control and summary passed in isolated browser QA. External Razorpay sandbox verification remains pending. The runtime dependency audit returned 0 critical, 14 high and 1 moderate findings.
+
+The subsequent homepage release `I3Tsj0XagCR1c7v_dzlZh` standardizes mobile banner images and video on a shared 16:9 frame. Live checks at 320, 390 and 430 pixels confirmed equal media and carousel heights through all three published slides. Desktop cover framing was verified at 1440 pixels.

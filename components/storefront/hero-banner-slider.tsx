@@ -20,7 +20,6 @@ import {
   HERO_CTA_CLASS,
   HERO_DESKTOP_SCRIM_CLASS,
   HERO_FRAME_CLASS,
-  HERO_MEDIA_ONLY_STAGE_EXTRA,
   HERO_MEDIA_STAGE_CLASS,
 } from "@/lib/storefront/hero-banner-layout";
 import { cn } from "@/lib/utils";
@@ -74,9 +73,9 @@ function mediaObjectProps(slide: HomepageHeroSlide) {
   const mobilePos = slide.objectPositionMobile?.trim();
 
   return {
-    className: "md:[object-position:var(--hero-pos-desktop)]",
+    className: "[object-position:var(--hero-pos-mobile)] md:[object-position:var(--hero-pos-desktop)]",
     style: {
-      ...(mobilePos ? { objectPosition: mobilePos } : null),
+      "--hero-pos-mobile": mobilePos || "center",
       "--hero-pos-desktop": desktopPos,
     } as CSSProperties,
   };
@@ -163,7 +162,7 @@ export function HeroBannerSlider({
     >
       <div className="relative w-full md:h-full">
         <div
-          className="flex items-start motion-reduce:transition-none md:h-full md:items-stretch md:translate-x-[var(--hero-track)] md:transition-transform md:duration-700 md:ease-in-out"
+          className="grid items-stretch bg-[#faf4ec] motion-reduce:transition-none md:flex md:h-full md:bg-transparent md:translate-x-[var(--hero-track)] md:transition-transform md:duration-700 md:ease-in-out"
           style={{ "--hero-track": `-${active * 100}%` } as CSSProperties}
         >
           {slides.map((slide, index) => {
@@ -173,15 +172,10 @@ export function HeroBannerSlider({
             return (
               <div
                 key={slide.id}
-                className={cn("relative flex w-full shrink-0 flex-col md:h-full md:bg-[#5c7a6a]", index !== active && "max-md:hidden")}
+                className={cn("relative col-start-1 row-start-1 flex w-full shrink-0 flex-col md:h-full md:bg-[#5c7a6a]", index !== active && "max-md:invisible")}
                 aria-hidden={index !== active}
               >
-                <div
-                  className={cn(
-                    HERO_MEDIA_STAGE_CLASS,
-                    isMediaOnly && HERO_MEDIA_ONLY_STAGE_EXTRA,
-                  )}
-                >
+                <div className={HERO_MEDIA_STAGE_CLASS} data-hero-frame>
                   <ResponsiveHeroMedia
                     src={slide.image}
                     srcMobile={slide.imageMobile}

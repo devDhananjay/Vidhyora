@@ -38,10 +38,9 @@ async function measure(page) {
     const hero = document.querySelector('[aria-label="Featured collections"]');
     if (!hero) return { ok: false, reason: "hero missing" };
     const hr = hero.getBoundingClientRect();
-    const media = [...hero.querySelectorAll("img,video")].find((m) => {
-      const r = m.getBoundingClientRect();
-      return r.width > 40 && r.height > 20;
-    });
+    const stage = hero.querySelector('[aria-hidden="false"] [data-hero-frame]');
+    const media = stage?.querySelector("img:not([aria-hidden]), video");
+    const frame = stage?.getBoundingClientRect();
     const mr = media?.getBoundingClientRect();
     const ms = media ? getComputedStyle(media) : null;
     const cta = hero.querySelector("a[href]");
@@ -50,10 +49,7 @@ async function measure(page) {
       document.documentElement.scrollWidth > window.innerWidth + 1;
     const naturalW = media?.naturalWidth || media?.videoWidth || 0;
     const naturalH = media?.naturalHeight || media?.videoHeight || 0;
-    const ratio = mr && mr.height > 0 ? mr.width / mr.height : 0;
-    const naturalRatio = naturalH > 0 ? naturalW / naturalH : 0;
-    const matchesIntrinsic =
-      naturalRatio > 0 && Math.abs(ratio - naturalRatio) < 0.08;
+    const matchesFrame = Boolean(frame && mr && Math.abs(mr.width - frame.width) <= 1 && Math.abs(mr.height - frame.height) <= 1);
 
     return {
       ok: true,
@@ -72,7 +68,9 @@ async function measure(page) {
             position: ms.position,
             visible: mr.width > 0 && mr.height > 0,
             fullBleed: Math.abs(mr.width - window.innerWidth) <= 2,
-            matchesIntrinsic,
+            matchesFrame,
+            frameW: frame?.width,
+            frameH: frame?.height,
             naturalW,
             naturalH,
           }
@@ -96,9 +94,10 @@ function assertMobile(result, label) {
   if (result.media && result.media.w === 0) fails.push("media zero width");
   if (result.vw < 768) {
     if (result.media && !result.media.fullBleed) fails.push("media not full width");
-    if (result.media?.fit === "cover" && result.media?.position === "absolute") {
-      // Desktop cover styles should not win below md
-      fails.push("desktop cover styles active on mobile");
+    if (result.media?.fit !== "contain") fails.push("mobile media does not preserve the full artwork");
+    if (!result.media?.matchesFrame) fails.push("media does not fill the shared frame");
+    if (Math.abs((result.media?.frameW ?? 0) * 9 / 16 - (result.media?.frameH ?? 0)) > 1) {
+      fails.push("mobile frame is not 16:9");
     }
   }
   return { label, pass: fails.length === 0, fails, result };
@@ -125,6 +124,7 @@ async function runViewport(width, height, mobile) {
     isMobile: mobile,
     hasTouch: mobile,
     deviceScaleFactor: 1,
+    reducedMotion: "reduce",
     userAgent: mobile
       ? devices["iPhone 12"].userAgent
       : undefined,
@@ -141,11 +141,29 @@ async function runViewport(width, height, mobile) {
   await page.waitForSelector('[aria-label="Featured collections"]', {
     timeout: 20000,
   });
-  await page.waitForTimeout(800);
+  const offer = page.locator('[role="dialog"][aria-labelledby="festival-offer-title"]');
+  if (await offer.waitFor({ timeout: 3500 }).then(() => true, () => false)) {
+    await offer.getByRole("button", { name: "Close", exact: true }).click();
+    await offer.waitFor({ state: "hidden" });
+  }
   const measured = await measure(page);
   const checked = mobile
     ? assertMobile(measured, `${width}x${height}`)
     : assertDesktop(measured, `desktop-${width}`);
+  if (width < 768) {
+    const controls = page.getByRole("region", { name: "Featured collections" })
+      .getByRole("button", { name: /Go to slide/ });
+    for (let i = 0; i < await controls.count(); i++) {
+      await controls.nth(i).click();
+      const switched = await measure(page);
+      const everySlide = assertMobile(switched, checked.label);
+      checked.fails.push(...everySlide.fails.map((failure) => `slide ${i + 1}: ${failure}`));
+      if (Math.abs(switched.heroH - measured.heroH) > 1) {
+        checked.fails.push(`slide ${i + 1}: hero height changed`);
+      }
+    }
+    checked.pass = checked.fails.length === 0;
+  }
   results.push(checked);
   await page.screenshot({
     path: join(OUT, `${checked.label.replace(/[^\w.-]+/g, "_")}.png`),

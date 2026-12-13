@@ -1,19 +1,4 @@
-/**
- * Homepage hero layout tokens — mobile and desktop are intentionally different.
- *
- * Mobile (<768 / max-md):
- *   Media keeps its intrinsic landscape ratio at 100vw width.
- *   Never force a taller frame + object-cover (that side-crops baked-in text/video).
- *   Overlay copy stacks under the media.
- *
- * Desktop (md+):
- *   Framed cinematic strip (5:2 → 10:3) with absolute cover fill — unchanged.
- *
- * Live failure (Dec 2026): CMS WhatsApp landscape video 832×464 was forced into
- * aspect 16/10 + min-height 320px + object-cover → right-side text cropped.
- */
-
-/** Outer frame. Mobile height = content. Desktop = ratio + max-height caps. */
+/** The mobile carousel uses a common media frame. Campaign artwork fits inside it. */
 export const HERO_FRAME_CLASS = [
   "relative w-full overflow-hidden bg-[#5c7a6a] max-md:mt-3",
   "md:aspect-[5/2] md:max-h-[min(42vw,420px)]",
@@ -22,27 +7,13 @@ export const HERO_FRAME_CLASS = [
   "2xl:max-h-[min(28vw,640px)]",
 ].join(" ");
 
-/**
- * Media stage.
- * Mobile: no forced aspect / min-height — child media is intrinsic width:100%.
- * Desktop: absolute fill inside the outer frame.
- */
-export const HERO_MEDIA_STAGE_CLASS = [
-  "relative w-full overflow-hidden bg-[#5c7a6a]",
-  "md:absolute md:inset-0",
-].join(" ");
-
-/** mediaOnly mobile: no min-height (previous min-h caused cover cropping). */
-export const HERO_MEDIA_ONLY_STAGE_EXTRA = "max-md:bg-[#281c19]";
+export const HERO_MEDIA_STAGE_CLASS =
+  "relative aspect-video w-full overflow-hidden bg-[#243b34] md:absolute md:inset-0 md:aspect-auto";
 
 export const HERO_SIZES = "100vw";
 
-/**
- * Mobile media: block, full width, natural height (no crop).
- * Desktop: absolute cover fill.
- */
-export const HERO_MEDIA_MOBILE_CLASS =
-  "relative z-0 block h-auto w-full max-md:!static max-md:!inset-auto max-md:!h-auto max-md:!w-full max-md:max-h-[min(74svh,32rem)] max-md:object-contain md:absolute md:inset-0 md:h-full md:w-full md:object-cover";
+export const HERO_MEDIA_CLASS =
+  "absolute inset-0 z-10 block h-full w-full object-contain md:object-cover";
 
 export const HERO_DESKTOP_SCRIM_CLASS =
   "absolute inset-y-0 right-0 hidden bg-gradient-to-l from-black/55 via-black/28 to-transparent md:block";

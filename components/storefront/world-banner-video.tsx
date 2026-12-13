@@ -14,7 +14,6 @@ type WorldBannerVideoProps = {
   loop?: boolean;
   onEnded?: () => void;
   priority?: boolean;
-  intrinsicMobile?: boolean;
 };
 
 export function WorldBannerVideo({
@@ -27,12 +26,10 @@ export function WorldBannerVideo({
   loop = true,
   onEnded,
   priority = false,
-  intrinsicMobile = false,
 }: WorldBannerVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [needsTap, setNeedsTap] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [intrinsicRatio, setIntrinsicRatio] = useState<string>();
   const [playing, setPlaying] = useState(false);
 
   const tryPlay = useCallback(async () => {
@@ -52,9 +49,6 @@ export function WorldBannerVideo({
     const video = ref.current;
     if (!video) return;
     setFailed(false);
-    setIntrinsicRatio(
-      video.videoWidth && video.videoHeight ? `${video.videoWidth} / ${video.videoHeight}` : undefined,
-    );
     setNeedsTap(false);
     setPlaying(false);
     if (!active || !autoPlay) {
@@ -71,10 +65,7 @@ export function WorldBannerVideo({
   }, [active, autoPlay, src, tryPlay]);
 
   return (
-    <div className={cn(
-      "overflow-hidden",
-      intrinsicMobile ? "relative w-full md:absolute md:inset-0" : "absolute inset-0",
-    )}>
+    <div className="absolute inset-0 overflow-hidden">
       <video
         ref={ref}
         src={active ? src : undefined}
@@ -84,24 +75,12 @@ export function WorldBannerVideo({
         poster={poster || undefined}
         preload={priority ? "auto" : "metadata"}
         aria-hidden
-        onLoadedMetadata={({ currentTarget: video }) => {
-          if (video.videoWidth && video.videoHeight) {
-            setIntrinsicRatio(`${video.videoWidth} / ${video.videoHeight}`);
-          }
-        }}
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={onEnded}
         onError={() => setFailed(true)}
-        className={cn(
-          "pointer-events-none bg-[#29201c]",
-          intrinsicMobile
-            ? "relative block h-auto w-full max-md:max-h-[min(74svh,32rem)] max-md:object-contain md:absolute md:inset-0 md:h-full md:w-full md:object-cover"
-            : "absolute inset-0 h-full w-full object-cover",
-          intrinsicMobile && !intrinsicRatio && "max-md:aspect-video",
-          className,
-        )}
-        style={intrinsicMobile && intrinsicRatio ? { ...style, aspectRatio: intrinsicRatio } : style}
+        className={cn("pointer-events-none absolute inset-0 h-full w-full bg-[#243b34] object-cover", className)}
+        style={style}
       />
 
       {active && !failed && (needsTap || (!autoPlay && !playing)) ? (

@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { type MegaLink, type MegaMenuItem } from "@/lib/nav/mega-menu-data";
+import { vidyoraAiEntryHref } from "@/lib/vidyora-ai/entry";
 import { cn } from "@/lib/utils";
 import {
   IconBangles,
@@ -18,6 +19,7 @@ import {
   IconGiftFinder,
   IconNecklace,
   IconRing,
+  IconVidyoraAi,
   IconWedding,
   JewelleryLineIcon,
 } from "@/components/storefront/jewellery-icons";
@@ -33,6 +35,7 @@ const NAV_ICONS = {
   gifting: IconGift,
   "gift-card": IconGiftCard,
   "gift-finder": IconGiftFinder,
+  "vidyora-ai": IconVidyoraAi,
   under50k: IconRing,
 } as const;
 
@@ -213,6 +216,7 @@ export function MegaNav({
           <Link
             href={mobileActive.href}
             onClick={() => setMobileOpenId(null)}
+            {...toolLinkProps(mobileActive.href)}
             className="mt-3 flex items-center justify-center gap-1 rounded-full bg-[#8b2e2e] px-4 py-2.5 text-[13px] text-white"
           >
             View all {mobileActive.label}
@@ -229,12 +233,12 @@ export function MegaNav({
     mounted && active
       ? createPortal(
           <div
-            className="fixed inset-x-0 z-[60]"
+            className="fixed inset-x-0 bottom-0 z-[60]"
             style={{ top: panelTop }}
             onMouseEnter={() => open(active.id)}
             onMouseLeave={scheduleClose}
           >
-            <div className="border-t border-border bg-background shadow-[0_18px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+            <div className="border-t border-[#ead9c4] bg-[#fffaf6] shadow-[0_18px_40px_rgba(43,26,22,0.14)]">
               <MegaPanel
                 item={active}
                 sidebar={sidebar}
@@ -242,7 +246,11 @@ export function MegaNav({
                 onNavigate={() => setOpenId(null)}
               />
             </div>
-            <div className="h-[40vh] bg-black/25" onClick={() => setOpenId(null)} />
+            <div
+              className="min-h-[min(48vh,420px)] flex-1 bg-[#2b1a16]/45 backdrop-blur-[2px]"
+              onClick={() => setOpenId(null)}
+              aria-hidden
+            />
           </div>,
           document.body,
         )
@@ -273,6 +281,7 @@ export function MegaNav({
                 if (event.key === "Escape") setOpenId(null);
               }}
               onClick={() => setOpenId(null)}
+              {...toolLinkProps(item.href)}
               className={`relative flex flex-col items-center gap-1 py-1.5 transition ${
                 isActive ? "text-[#8b2e2e]" : "text-[#8b2e2e]/85 hover:text-[#8b2e2e]"
               }`}
@@ -325,6 +334,7 @@ function MobileOptions({
             key={link.label}
             href={link.href}
             onClick={onNavigate}
+            {...toolLinkProps(link.href)}
             className="rounded-xl bg-[#faf7f5] p-3 text-center"
           >
             <span className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-white">
@@ -359,8 +369,8 @@ function MegaPanel({
   const panel = resolvePanel(item, sidebar);
 
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-[200px_minmax(0,1fr)_230px] items-stretch">
-      <aside className="border-r border-neutral-100 py-4 pr-3">
+    <div className="mx-auto grid max-w-7xl grid-cols-[200px_minmax(0,1fr)_230px] items-stretch bg-[#fffaf6]">
+      <aside className="border-r border-neutral-100 bg-[#fffaf6] py-4 pr-3">
         {item.sidebar.map((tab) => {
           const selected = sidebar === tab;
           return (
@@ -382,7 +392,7 @@ function MegaPanel({
         })}
       </aside>
 
-      <div className="flex min-h-[320px] flex-col justify-between px-6 py-5">
+      <div className="flex min-h-[320px] flex-col justify-between bg-[#fffaf6] px-6 py-5">
         <div>
           {sidebar === "Smart Gift Finder" ? (
             <GiftFinderSpotlight onNavigate={onNavigate} />
@@ -410,6 +420,27 @@ function MegaPanel({
   );
 }
 
+function isVidyoraAiHref(href: string) {
+  return (
+    href === "/vidyora-ai" ||
+    href.startsWith("/vidyora-ai/") ||
+    href.startsWith("/vidyora-ai#") ||
+    href.startsWith("/api/vidyora-ai/sso")
+  );
+}
+
+function toolLinkProps(href: string) {
+  if (!isVidyoraAiHref(href)) return {};
+  // Guests hit login via SSO entry; open in a new tab after auth.
+  return {
+    href: href.startsWith("/api/vidyora-ai/sso")
+      ? href
+      : vidyoraAiEntryHref(href),
+    target: "_blank" as const,
+    rel: "noopener noreferrer",
+  };
+}
+
 function OptionRow({
   link,
   onNavigate,
@@ -421,6 +452,7 @@ function OptionRow({
     <Link
       href={link.href}
       onClick={onNavigate}
+      {...toolLinkProps(link.href)}
       className="flex items-center gap-3 rounded-lg px-1 py-1.5 text-neutral-700 transition hover:bg-[#faf7f5] hover:text-[#8b2e2e]"
     >
       {link.swatch ? (
@@ -589,6 +621,7 @@ function PhotoCards({
           key={item.label}
           href={item.href}
           onClick={onNavigate}
+          {...toolLinkProps(item.href)}
           className="group text-center"
         >
           <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-[#faf6f0]">
@@ -665,6 +698,7 @@ function Banner({
       <Link
         href={item.banner.href}
         onClick={onNavigate}
+        {...toolLinkProps(item.banner.href)}
         className="shrink-0 rounded-full bg-[#8b2e2e] px-5 py-2 text-xs text-white"
       >
         View All
@@ -680,26 +714,30 @@ function Promo({
   item: MegaMenuItem;
   onNavigate: () => void;
 }) {
-  if (item.id === "gift-card" || item.id === "gift-finder") {
+  if (item.id === "gift-card" || item.id === "gift-finder" || item.id === "vidyora-ai") {
     const giftCard = item.id === "gift-card";
+    const ai = item.id === "vidyora-ai";
     return (
       <div className="border-l border-[#ead7c0] bg-[#fbf7f2] p-4">
         <Link
           href={item.promo.href}
           onClick={onNavigate}
+          {...toolLinkProps(item.promo.href)}
           className="block overflow-hidden rounded-[18px] border border-[#d4af37]/35 bg-[#3d1418] px-5 py-8 text-[#f6ead7] shadow-[0_12px_28px_rgba(61,20,24,0.16)]"
         >
           <p className="text-[9px] font-semibold tracking-[0.26em] uppercase">
-            {giftCard ? "Vidyora Gift Card" : "Gift Concierge"}
+            {giftCard ? "Vidyora Gift Card" : ai ? "Seller Studio" : "Gift Concierge"}
           </p>
           <p className="mt-6 font-serif text-[26px] leading-tight">
-            {giftCard ? "From ₹500" : "Chosen for them"}
+            {giftCard ? "From ₹500" : ai ? "List everywhere" : "Chosen for them"}
           </p>
           <span className="mt-4 block h-px w-10 bg-[#d4af37]" />
           <p className="mt-4 text-[12px] leading-relaxed text-[#e4c9a5]">
             {giftCard
               ? "A private code. Spend it on VIDYORA Jewellery."
-              : "Three questions. Jewellery they will actually wear."}
+              : ai
+                ? "Upload once. Map once. Sell on every marketplace."
+                : "Three questions. Jewellery they will actually wear."}
           </p>
           <span className="mt-8 inline-flex items-center gap-1 text-[11px] tracking-[0.16em] text-[#f0d9b8] uppercase">
             {item.promo.cta}
@@ -711,8 +749,13 @@ function Promo({
   }
 
   return (
-    <div className="border-l border-neutral-100 p-4">
-      <Link href={item.promo.href} onClick={onNavigate} className="block">
+    <div className="border-l border-neutral-100 bg-[#fffaf6] p-4">
+      <Link
+        href={item.promo.href}
+        onClick={onNavigate}
+        {...toolLinkProps(item.promo.href)}
+        className="block"
+      >
         <div className="relative h-44 overflow-hidden bg-[#f4f1ec]">
           <Image
             src={item.promo.image}

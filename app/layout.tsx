@@ -87,6 +87,15 @@ export const metadata: Metadata = {
   robots: {
     index: siteIndexingEnabled(),
     follow: siteIndexingEnabled(),
+    googleBot: siteIndexingEnabled()
+      ? {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+          "max-video-preview": -1,
+        }
+      : { index: false, follow: false },
   },
 };
 

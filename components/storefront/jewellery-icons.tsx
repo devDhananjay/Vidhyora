@@ -183,6 +183,110 @@ export function IconGiftFinder(props: IconProps) {
   );
 }
 
+export function IconVidyoraAi(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m12 3.2-1.4 4.2H6.4L10 10.2 8.6 14.4 12 11.8l3.4 2.6L14 10.2l3.6-2.8h-4.2L12 3.2Z" />
+      <path d="M5.5 17.8h13" />
+      <path d="M7.2 20.2h9.6" />
+    </Svg>
+  );
+}
+
+/** Spark + plus — add listing with AI */
+export function IconAiAdd(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5.2 5.2v3.4M3.5 6.9h3.4" />
+      <path d="m4.2 4.2 1 1M4.2 9.6l1-1" />
+      <rect x="8.2" y="7.4" width="11.2" height="11.2" rx="2" />
+      <path d="M13.8 10.6v4.8M11.4 13h4.8" />
+    </Svg>
+  );
+}
+
+/** Stacked product cards — master catalogue */
+export function IconCatalogue(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="6.8" y="4.8" width="12" height="9.2" rx="1.4" />
+      <path d="M5.2 8v8.6c0 .9.7 1.6 1.6 1.6H16" />
+      <path d="M9.2 8h6.8M9.2 10.6h5" />
+      <circle cx="10" cy="13.2" r="0.75" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+/** Outbound tray — marketplace export */
+export function IconExport(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 15.6V6.2" />
+      <path d="M8.4 9.6 12 6l3.6 3.6" />
+      <path d="M5.4 18.4h13.2" />
+      <path d="M6.6 18.4c.5-2 2.5-3.4 5.4-3.4s4.9 1.4 5.4 3.4" />
+    </Svg>
+  );
+}
+
+/** Inbound tray — bulk import */
+export function IconBulkImport(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 5.2v9.4" />
+      <path d="M8.4 11.2 12 14.8l3.6-3.6" />
+      <path d="M5.4 18.6h13.2" />
+      <path d="M6.6 18.6c.5-2 2.5-3.4 5.4-3.4s4.9 1.4 5.4 3.4" />
+    </Svg>
+  );
+}
+
+/** Layered sheets — templates & mapping */
+export function IconTemplates(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="4.6" y="5" width="9" height="11" rx="1.3" />
+      <rect x="10.4" y="8" width="9" height="11" rx="1.3" />
+      <path d="M6.8 8.6h4.2M6.8 11h3.2" />
+      <path d="M12.8 12.2h4.2M12.8 14.6h3" />
+    </Svg>
+  );
+}
+
+/** Framed images — image library */
+export function IconImageLibrary(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="4.4" y="5.8" width="11.4" height="9.8" rx="1.3" />
+      <path d="M4.4 12.8 7.6 9.8l2.5 2.2 1.7-1.5 3.4 2.3" />
+      <circle cx="8" cy="8.6" r="1" />
+      <path d="M9.2 17.8h9c.8 0 1.4-.6 1.4-1.4V9" />
+    </Svg>
+  );
+}
+
+/** Quill + spark — AI content studio */
+export function IconContentStudio(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M14.6 4.6 19 9l-8.6 8.6H5.4v-5L14.6 4.6Z" />
+      <path d="M13 6.2 17.4 10.6" />
+      <path d="M5.4 17.6h5" />
+      <path d="M5 4.8v2.6M3.7 6.1h2.6" />
+    </Svg>
+  );
+}
+
+/** Ticket / claim code */
+export function IconClaimCode(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.5 9c0-1.1.9-2 2-2h11c1.1 0 2 .9 2 2v1.1a1.5 1.5 0 1 0 0 3V15c0 1.1-.9 2-2 2h-11c-1.1 0-2-.9-2-2v-1.1a1.5 1.5 0 1 0 0-3V9Z" />
+      <path d="M10 7.8v8.4" strokeDasharray="1.5 1.5" />
+    </Svg>
+  );
+}
+
 export function IconWedding(props: IconProps) {
   return (
     <Svg {...props}>
@@ -280,6 +384,29 @@ const BY_LABEL: Record<string, (props: IconProps) => ReactNode> = {
   "4 gram": IconCoin,
   "8 gram": IconCoin,
   "10 gram": IconCoin,
+  // Vidyora AI workspace
+  "open vidyora ai": IconVidyoraAi,
+  "add product with ai": IconAiAdd,
+  "master catalogue": IconCatalogue,
+  "export centre": IconExport,
+  "bulk import": IconBulkImport,
+  "templates & mapping": IconTemplates,
+  "image library": IconImageLibrary,
+  "ai content studio": IconContentStudio,
+  // Gifting
+  "buy a gift card": IconGiftCard,
+  "buy gift card": IconGiftCard,
+  "claim a code": IconClaimCode,
+  "smart gift finder": IconGiftFinder,
+  "for her": IconEarrings,
+  "for him": IconChain,
+  "for mum": IconMangalsutra,
+  "for a friend": IconGift,
+  wife: IconEarrings,
+  mother: IconMangalsutra,
+  sister: IconBracelet,
+  girlfriend: IconPendant,
+  friend: IconGift,
 };
 
 export function jewelleryIconFor(label: string) {
@@ -314,7 +441,25 @@ export function jewelleryIconFor(label: string) {
   )
     return IconDiamond;
   if (key.includes("finder") || key.includes("smart gift")) return IconGiftFinder;
+  if (key.includes("claim") && key.includes("code")) return IconClaimCode;
+  if (key.includes("catalogue")) return IconCatalogue;
+  if (key.includes("export")) return IconExport;
+  if (key.includes("bulk import") || key.endsWith(" import") || key === "import")
+    return IconBulkImport;
+  if (key.includes("template") || key.includes("mapping")) return IconTemplates;
+  if (key.includes("image library") || key.endsWith(" library")) return IconImageLibrary;
+  if (key.includes("content studio") || (key.includes("content") && key.includes("ai")))
+    return IconContentStudio;
+  if (key.includes("add product") || key.includes("photo to marketplace"))
+    return IconAiAdd;
+  if (key.includes("vidyora ai") || key.includes("seller ai") || key.includes("open vidyora"))
+    return IconVidyoraAi;
   if (key.includes("gift card") || key.includes("₹") || key.includes("rs")) return IconGiftCard;
+  if (key.includes("for her") || key === "wife" || key === "girlfriend") return IconEarrings;
+  if (key.includes("for him") || key === "husband" || key === "boyfriend") return IconChain;
+  if (key.includes("for mum") || key === "mother" || key === "mom") return IconMangalsutra;
+  if (key === "sister") return IconBracelet;
+  if (key.includes("friend")) return IconGift;
   if (key.includes("accessor") || key.includes("gift") || key.includes("gram"))
     return IconGift;
   if (key.includes("gold")) return IconBangles;

@@ -55,8 +55,9 @@ export async function generateMetadata({
       image: category.image || undefined,
     }),
     keywords: category.metaKeywords?.trim() || undefined,
-    robots: isVerifiedFineType(slug) && !await hasReviewedFineProducts(slug, slug)
-      ? { index: false, follow: true } : seo.robots,
+    ...((isVerifiedFineType(slug) && !await hasReviewedFineProducts(slug, slug))
+      ? { robots: { index: false, follow: true } }
+      : seo.robots ? { robots: seo.robots } : {}),
   };
 }
 

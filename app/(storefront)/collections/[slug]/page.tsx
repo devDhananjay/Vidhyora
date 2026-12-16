@@ -41,8 +41,9 @@ export async function generateMetadata({ params, searchParams }: CollectionPageP
       path: seo.path,
     }),
     keywords: collection.keywords,
-    robots: isVerifiedFineType(slug) && !await hasReviewedFineProducts(slug)
-      ? { index: false, follow: true } : seo.robots,
+    ...((isVerifiedFineType(slug) && !await hasReviewedFineProducts(slug))
+      ? { robots: { index: false, follow: true } }
+      : seo.robots ? { robots: seo.robots } : {}),
   };
 }
 

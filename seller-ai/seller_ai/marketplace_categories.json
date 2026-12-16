@@ -1,0 +1,271 @@
+{
+  "jewellery": {
+    "default": {
+      "flipkart": {
+        "category": "Jewellery",
+        "subcategory": "Jewellery Sets",
+        "category_label": "Jewellery Set",
+        "path": ["Jewellery", "Jewellery Sets"]
+      },
+      "meesho": {
+        "category": "Jewellery",
+        "subcategory": "Jewellery Set",
+        "category_label": "Jewellery Set",
+        "path": ["Women", "Jewellery", "Jewellery Set"]
+      },
+      "myntra": {
+        "category": "Jewellery",
+        "subcategory": "Jewellery Set",
+        "category_label": "Jewellery Set",
+        "path": ["Jewellery", "Jewellery Set"]
+      },
+      "amazon_in": {
+        "category": "Jewelry",
+        "subcategory": "Jewelry Sets",
+        "category_label": "JEWELRY",
+        "path": ["Jewellery", "Jewellery Sets"],
+        "product_type": "JEWELRY"
+      }
+    },
+    "by_jewellery_type": {
+      "Ring": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Rings", "category_label": "Ring", "path": ["Jewellery", "Rings"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Ring", "category_label": "Ring", "path": ["Women", "Jewellery", "Ring"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Ring", "category_label": "Ring", "path": ["Jewellery", "Ring"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Rings", "category_label": "RING", "path": ["Jewellery", "Rings"], "product_type": "JEWELRY"}
+      },
+      "Earrings": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Earrings", "category_label": "Earrings", "path": ["Jewellery", "Earrings"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Earrings", "category_label": "Earrings", "path": ["Women", "Jewellery", "Earrings"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Earrings", "category_label": "Earrings", "path": ["Jewellery", "Earrings"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Earrings", "category_label": "EARRING", "path": ["Jewellery", "Earrings"], "product_type": "JEWELRY"}
+      },
+      "Necklace": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Necklaces & Chains", "category_label": "Necklace", "path": ["Jewellery", "Necklaces & Chains"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Necklace", "category_label": "Necklace", "path": ["Women", "Jewellery", "Necklace"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Necklace", "category_label": "Necklace", "path": ["Jewellery", "Necklace"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Necklaces", "category_label": "NECKLACE", "path": ["Jewellery", "Necklaces"], "product_type": "JEWELRY"}
+      },
+      "Pendant": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Pendants & Lockets", "category_label": "Pendant", "path": ["Jewellery", "Pendants & Lockets"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Pendant", "category_label": "Pendant", "path": ["Women", "Jewellery", "Pendant"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Pendant", "category_label": "Pendant", "path": ["Jewellery", "Pendant"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Pendants", "category_label": "PENDANT", "path": ["Jewellery", "Pendants"], "product_type": "JEWELRY"}
+      },
+      "Bracelet": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Bracelets & Bangles", "category_label": "Bracelet", "path": ["Jewellery", "Bracelets & Bangles"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Bracelet", "category_label": "Bracelet", "path": ["Women", "Jewellery", "Bracelet"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Bracelet", "category_label": "Bracelet", "path": ["Jewellery", "Bracelet"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Bracelets", "category_label": "BRACELET", "path": ["Jewellery", "Bracelets"], "product_type": "JEWELRY"}
+      },
+      "Bangle": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Bracelets & Bangles", "category_label": "Bangle", "path": ["Jewellery", "Bracelets & Bangles"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Bangle", "category_label": "Bangle", "path": ["Women", "Jewellery", "Bangle"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Bangle", "category_label": "Bangle", "path": ["Jewellery", "Bangle"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Bangles", "category_label": "BANGLES", "path": ["Jewellery", "Bangles"], "product_type": "JEWELRY"}
+      },
+      "Chain": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Necklaces & Chains", "category_label": "Chain", "path": ["Jewellery", "Necklaces & Chains"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Chain", "category_label": "Chain", "path": ["Women", "Jewellery", "Chain"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Chain", "category_label": "Chain", "path": ["Jewellery", "Chain"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Chains", "category_label": "CHAIN", "path": ["Jewellery", "Chains"], "product_type": "JEWELRY"}
+      },
+      "Jewellery Set": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Jewellery Sets", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Sets"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Jewellery Set", "path": ["Women", "Jewellery", "Jewellery Set"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Set"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Jewelry Sets", "category_label": "JEWELRY", "path": ["Jewellery", "Jewellery Sets"], "product_type": "JEWELRY"}
+      },
+      "Anklet": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Anklets", "category_label": "Anklet", "path": ["Jewellery", "Anklets"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Anklet", "category_label": "Anklet", "path": ["Women", "Jewellery", "Anklet"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Anklet", "category_label": "Anklet", "path": ["Jewellery", "Anklet"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Anklets", "category_label": "ANKLET", "path": ["Jewellery", "Anklets"], "product_type": "JEWELRY"}
+      },
+      "Nose Pin": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Nose Pins & Rings", "category_label": "Nose Pin", "path": ["Jewellery", "Nose Pins & Rings"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Nose Pin", "category_label": "Nose Pin", "path": ["Women", "Jewellery", "Nose Pin"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Nose Pin", "category_label": "Nose Pin", "path": ["Jewellery", "Nose Pin"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Nose Rings & Studs", "category_label": "NOSE_RING", "path": ["Jewellery", "Nose Rings"], "product_type": "JEWELRY"}
+      },
+      "Mangalsutra": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Mangalsutra", "category_label": "Mangalsutra", "path": ["Jewellery", "Mangalsutra"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Mangalsutra", "category_label": "Mangalsutra", "path": ["Women", "Jewellery", "Mangalsutra"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Mangalsutra", "category_label": "Mangalsutra", "path": ["Jewellery", "Mangalsutra"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Mangalsutra", "category_label": "MANGALSUTRA", "path": ["Jewellery", "Mangalsutra"], "product_type": "JEWELRY"}
+      },
+      "Brooch": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Brooches", "category_label": "Brooch", "path": ["Jewellery", "Brooches"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Brooch", "category_label": "Brooch", "path": ["Women", "Jewellery", "Brooch"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Brooch", "category_label": "Brooch", "path": ["Jewellery", "Brooch"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Brooches & Pins", "category_label": "BROOCH", "path": ["Jewellery", "Brooches"], "product_type": "JEWELRY"}
+      },
+      "Toe Ring": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Toe Rings", "category_label": "Toe Ring", "path": ["Jewellery", "Toe Rings"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Toe Ring", "category_label": "Toe Ring", "path": ["Women", "Jewellery", "Toe Ring"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Toe Ring", "category_label": "Toe Ring", "path": ["Jewellery", "Toe Ring"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Toe Rings", "category_label": "TOE_RING", "path": ["Jewellery", "Toe Rings"], "product_type": "JEWELRY"}
+      },
+      "Hair Accessory": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Hair Accessories", "category_label": "Hair Accessory", "path": ["Jewellery", "Hair Accessories"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Hair Accessory", "category_label": "Hair Accessory", "path": ["Women", "Jewellery", "Hair Accessory"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Hair Accessory", "category_label": "Hair Accessory", "path": ["Jewellery", "Hair Accessory"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Hair Accessories", "category_label": "HAIR_ACCESSORY", "path": ["Jewellery", "Hair Accessories"], "product_type": "JEWELRY"}
+      },
+      "Maangtika and Earrings": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Jewellery Sets", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Sets"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Maangtika and Earrings", "path": ["Women", "Jewellery", "Jewellery Set"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Set"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Jewelry Sets", "category_label": "JEWELRY", "path": ["Jewellery", "Jewellery Sets"], "product_type": "JEWELRY"}
+      },
+      "Necklace and Earrings": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Jewellery Sets", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Sets"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Necklace and Earrings", "path": ["Women", "Jewellery", "Jewellery Set"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Set"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Jewelry Sets", "category_label": "JEWELRY", "path": ["Jewellery", "Jewellery Sets"], "product_type": "JEWELRY"}
+      },
+      "Full Bridal Set": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Jewellery Sets", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Sets"]},
+        "meesho": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Full Bridal Set", "path": ["Women", "Jewellery", "Jewellery Set"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Jewellery Set", "category_label": "Jewellery Set", "path": ["Jewellery", "Jewellery Set"]},
+        "amazon_in": {"category": "Jewelry", "subcategory": "Jewelry Sets", "category_label": "JEWELRY", "path": ["Jewellery", "Jewellery Sets"], "product_type": "JEWELRY"}
+      }
+    }
+  },
+  "home_decor": {
+    "default": {
+      "flipkart": {"category": "Home Decor", "subcategory": "Showpieces & Decoratives", "category_label": "Showpiece", "path": ["Home Decor", "Showpieces & Decoratives"]},
+      "meesho": {"category": "Home Decor", "subcategory": "Home Decor", "category_label": "Home Decor", "path": ["Home", "Home Decor"]},
+      "myntra": {"category": "Home", "subcategory": "Home Decor", "category_label": "Home Decor", "path": ["Home", "Home Decor"]},
+      "amazon_in": {"category": "Home", "subcategory": "Home Décor", "category_label": "HOME", "path": ["Home & Kitchen", "Home Décor"], "product_type": "HOME"}
+    },
+    "cues": {
+      "latkan|applique|embroidered leaf|decorative leaf|embellishment|felt": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Brooches", "category_label": "Brooch", "path": ["Jewellery", "Brooches"], "note": "Flipkart QC often routes garment embellishment / latkan to Brooch"},
+        "meesho": {"category": "Jewellery", "subcategory": "Brooch", "category_label": "Brooch", "path": ["Women", "Jewellery", "Brooch"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Brooch", "category_label": "Brooch", "path": ["Jewellery", "Brooch"]},
+        "amazon_in": {"category": "Arts, Crafts & Sewing", "subcategory": "Appliques", "category_label": "ART_AND_CRAFT_SUPPLY", "path": ["Arts, Crafts & Sewing", "Embroidery", "Appliques"], "product_type": "ART_AND_CRAFT_SUPPLY"}
+      }
+    }
+  },
+  "shirt": {
+    "default": {
+      "flipkart": {"category": "Clothing", "subcategory": "Shirts", "category_label": "Shirt", "path": ["Clothing and Accessories", "Topwear", "Shirts"]},
+      "meesho": {"category": "Men", "subcategory": "Shirts", "category_label": "Shirt", "path": ["Men", "Topwear", "Shirts"]},
+      "myntra": {"category": "Apparel", "subcategory": "Shirts", "category_label": "Shirts", "path": ["Men", "Topwear", "Shirts"]},
+      "amazon_in": {"category": "Clothing", "subcategory": "Shirts", "category_label": "SHIRT", "path": ["Clothing", "Shirts"], "product_type": "SHIRT"}
+    }
+  },
+  "jeans": {
+    "default": {
+      "flipkart": {"category": "Clothing", "subcategory": "Jeans", "category_label": "Jeans", "path": ["Clothing and Accessories", "Bottomwear", "Jeans"]},
+      "meesho": {"category": "Men", "subcategory": "Jeans", "category_label": "Jeans", "path": ["Men", "Bottomwear", "Jeans"]},
+      "myntra": {"category": "Apparel", "subcategory": "Jeans", "category_label": "Jeans", "path": ["Men", "Bottomwear", "Jeans"]},
+      "amazon_in": {"category": "Clothing", "subcategory": "Jeans", "category_label": "PANTS", "path": ["Clothing", "Jeans"], "product_type": "PANTS"}
+    }
+  },
+  "saree": {
+    "default": {
+      "flipkart": {"category": "Clothing", "subcategory": "Sarees", "category_label": "Saree", "path": ["Clothing and Accessories", "Ethnic Wear", "Sarees"]},
+      "meesho": {"category": "Women", "subcategory": "Sarees", "category_label": "Saree", "path": ["Women", "Ethnic Wear", "Sarees"]},
+      "myntra": {"category": "Apparel", "subcategory": "Sarees", "category_label": "Sarees", "path": ["Women", "Saree"]},
+      "amazon_in": {"category": "Clothing", "subcategory": "Sarees", "category_label": "SAREE", "path": ["Clothing", "Sarees"], "product_type": "SAREE"}
+    }
+  },
+  "kids_clothing": {
+    "default": {
+      "flipkart": {"category": "Kids", "subcategory": "Clothing", "category_label": "Kids Clothing", "path": ["Baby & Kids", "Kids Clothing"]},
+      "meesho": {"category": "Kids", "subcategory": "Clothing", "category_label": "Kids Clothing", "path": ["Kids", "Clothing"]},
+      "myntra": {"category": "Apparel", "subcategory": "Kids Wear", "category_label": "Kids Wear", "path": ["Kids", "Clothing"]},
+      "amazon_in": {"category": "Clothing", "subcategory": "Kids", "category_label": "SHIRT", "path": ["Clothing", "Kids"], "product_type": "SHIRT"}
+    }
+  },
+  "footwear": {
+    "default": {
+      "flipkart": {"category": "Footwear", "subcategory": "Casual Shoes", "category_label": "Casual Shoes", "path": ["Footwear", "Men's Footwear", "Casual Shoes"]},
+      "meesho": {"category": "Footwear", "subcategory": "Footwear", "category_label": "Footwear", "path": ["Footwear"]},
+      "myntra": {"category": "Footwear", "subcategory": "Casual Shoes", "category_label": "Casual Shoes", "path": ["Footwear", "Casual Shoes"]},
+      "amazon_in": {"category": "Shoes", "subcategory": "Fashion Sneakers", "category_label": "SHOES", "path": ["Shoes"], "product_type": "SHOES"}
+    }
+  },
+  "bags": {
+    "default": {
+      "flipkart": {"category": "Bags, Wallets & Belts", "subcategory": "Handbags", "category_label": "Handbag", "path": ["Bags, Wallets & Belts", "Handbags"]},
+      "meesho": {"category": "Bags", "subcategory": "Handbags", "category_label": "Handbag", "path": ["Bags", "Handbags"]},
+      "myntra": {"category": "Bags", "subcategory": "Handbags", "category_label": "Handbags", "path": ["Bags", "Handbags"]},
+      "amazon_in": {"category": "Handbags", "subcategory": "Fashion Handbags", "category_label": "HANDBAG", "path": ["Handbags"], "product_type": "HANDBAG"}
+    }
+  },
+  "kitchenware": {
+    "default": {
+      "flipkart": {"category": "Kitchen, Cookware & Serveware", "subcategory": "Cookware", "category_label": "Cookware", "path": ["Home & Kitchen", "Kitchen, Cookware & Serveware"]},
+      "meesho": {"category": "Home", "subcategory": "Kitchen", "category_label": "Kitchen", "path": ["Home", "Kitchen"]},
+      "myntra": {"category": "Home", "subcategory": "Kitchen & Dining", "category_label": "Kitchen", "path": ["Home", "Kitchen & Dining"]},
+      "amazon_in": {"category": "Kitchen", "subcategory": "Cookware", "category_label": "COOKWARE", "path": ["Home & Kitchen", "Cookware"], "product_type": "COOKWARE"}
+    }
+  },
+  "furniture": {
+    "default": {
+      "flipkart": {"category": "Furniture", "subcategory": "Furniture", "category_label": "Furniture", "path": ["Home & Furniture", "Furniture"]},
+      "meesho": {"category": "Home", "subcategory": "Furniture", "category_label": "Furniture", "path": ["Home", "Furniture"]},
+      "myntra": {"category": "Home", "subcategory": "Furniture", "category_label": "Furniture", "path": ["Home", "Furniture"]},
+      "amazon_in": {"category": "Furniture", "subcategory": "Home Furniture", "category_label": "FURNITURE", "path": ["Furniture"], "product_type": "FURNITURE"}
+    }
+  },
+  "beauty": {
+    "default": {
+      "flipkart": {"category": "Beauty and Grooming", "subcategory": "Beauty", "category_label": "Beauty", "path": ["Beauty and Grooming"]},
+      "meesho": {"category": "Beauty", "subcategory": "Beauty", "category_label": "Beauty", "path": ["Beauty"]},
+      "myntra": {"category": "Beauty", "subcategory": "Beauty", "category_label": "Beauty", "path": ["Beauty"]},
+      "amazon_in": {"category": "Beauty", "subcategory": "Skin Care", "category_label": "BEAUTY", "path": ["Beauty"], "product_type": "BEAUTY"}
+    }
+  },
+  "headphones": {
+    "default": {
+      "flipkart": {"category": "Audio & Video", "subcategory": "Headphones", "category_label": "Headphones", "path": ["Electronics", "Audio & Video", "Headphones"]},
+      "meesho": {"category": "Electronics", "subcategory": "Headphones", "category_label": "Headphones", "path": ["Electronics", "Headphones"]},
+      "myntra": {"category": "Electronics", "subcategory": "Headphones", "category_label": "Headphones", "path": ["Gadgets", "Headphones"]},
+      "amazon_in": {"category": "Headphones", "subcategory": "Over-Ear Headphones", "category_label": "HEADPHONES", "path": ["Electronics", "Headphones"], "product_type": "HEADPHONES"}
+    }
+  },
+  "mobile_accessories": {
+    "default": {
+      "flipkart": {"category": "Mobile Accessories", "subcategory": "Mobile Accessories", "category_label": "Mobile Accessory", "path": ["Mobiles & Accessories", "Mobile Accessories"]},
+      "meesho": {"category": "Electronics", "subcategory": "Mobile Accessories", "category_label": "Mobile Accessories", "path": ["Electronics", "Mobile Accessories"]},
+      "myntra": {"category": "Electronics", "subcategory": "Mobile Accessories", "category_label": "Mobile Accessories", "path": ["Gadgets", "Mobile Accessories"]},
+      "amazon_in": {"category": "Cell Phones & Accessories", "subcategory": "Accessories", "category_label": "CELLULAR_PHONE_CASE", "path": ["Mobiles", "Accessories"], "product_type": "CELLULAR_PHONE_CASE"}
+    }
+  },
+  "toys": {
+    "default": {
+      "flipkart": {"category": "Toys", "subcategory": "Toys", "category_label": "Toys", "path": ["Toys"]},
+      "meesho": {"category": "Kids", "subcategory": "Toys", "category_label": "Toys", "path": ["Kids", "Toys"]},
+      "myntra": {"category": "Toys", "subcategory": "Toys", "category_label": "Toys", "path": ["Toys"]},
+      "amazon_in": {"category": "Toys & Games", "subcategory": "Toys", "category_label": "TOYS_AND_GAMES", "path": ["Toys & Games"], "product_type": "TOYS_AND_GAMES"}
+    }
+  },
+  "sports": {
+    "default": {
+      "flipkart": {"category": "Sports", "subcategory": "Fitness Accessories", "category_label": "Fitness", "path": ["Sports, Books and Stationery", "Sports & Fitness"]},
+      "meesho": {"category": "Sports", "subcategory": "Sports", "category_label": "Sports", "path": ["Sports"]},
+      "myntra": {"category": "Sports", "subcategory": "Sports Equipment", "category_label": "Sports Equipment", "path": ["Sports"]},
+      "amazon_in": {"category": "Sports", "subcategory": "Exercise & Fitness", "category_label": "SPORTING_GOODS", "path": ["Sports & Outdoors"], "product_type": "SPORTING_GOODS"}
+    }
+  },
+  "other": {
+    "default": {
+      "flipkart": {"category": "Home Decor", "subcategory": "Showpieces & Decoratives", "category_label": "Showpiece", "path": ["Home Decor", "Showpieces & Decoratives"]},
+      "meesho": {"category": "Home Decor", "subcategory": "Home Decor", "category_label": "Home Decor", "path": ["Home", "Home Decor"]},
+      "myntra": {"category": "Home", "subcategory": "Home Decor", "category_label": "Home Decor", "path": ["Home", "Home Decor"]},
+      "amazon_in": {"category": "Home", "subcategory": "Home Décor", "category_label": "HOME", "path": ["Home & Kitchen", "Home Décor"], "product_type": "HOME"}
+    },
+    "cues": {
+      "latkan|applique|embroidered leaf|decorative leaf|embellishment|felt": {
+        "flipkart": {"category": "Jewellery", "subcategory": "Brooches", "category_label": "Brooch", "path": ["Jewellery", "Brooches"], "note": "Confirm Brooch vs Home Decor with Flipkart QC"},
+        "meesho": {"category": "Jewellery", "subcategory": "Brooch", "category_label": "Brooch", "path": ["Women", "Jewellery", "Brooch"]},
+        "myntra": {"category": "Jewellery", "subcategory": "Brooch", "category_label": "Brooch", "path": ["Jewellery", "Brooch"]},
+        "amazon_in": {"category": "Arts, Crafts & Sewing", "subcategory": "Appliques", "category_label": "ART_AND_CRAFT_SUPPLY", "path": ["Arts, Crafts & Sewing", "Appliques"], "product_type": "ART_AND_CRAFT_SUPPLY"}
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+name: vidyora-ai-staging
+x-stage: &stage
+  build: .
+  env_file: .env.staging
+  environment:
+    SELLER_AI_DB: /data/vidyora-ai-staging.sqlite3
+    SELLER_AI_SECURE_COOKIE: "1"
+    SELLER_AI_STANDALONE_SIGN_IN: "1"
+    SELLER_AI_RAZORPAY_LIVE_ENABLED: "0"
+    SELLER_AI_AMAZON_ALLOW_LIVE: "0"
+    SELLER_AI_FLIPKART_ALLOW_LIVE: "0"
+  volumes:
+    - staging-catalogue:/data
+  restart: unless-stopped
+services:
+  web:
+    <<: *stage
+    ports:
+      - "127.0.0.1:5073:5071"
+  worker:
+    <<: *stage
+    command: ["python", "-m", "flask", "--app", "seller_ai.app", "worker"]
+volumes:
+  staging-catalogue:

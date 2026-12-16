@@ -1,0 +1,17 @@
+.env
+.venv/
+data/
+__pycache__/
+*.pyc
+.build/
+.env.staging
+*.sqlite3
+*.log
+.DS_Store
+local-*.txt
+local-*.log
+exports/
+live-upload-batches/
+new-products-groups/
+*.xlsx
+!tests/**/*.xlsx

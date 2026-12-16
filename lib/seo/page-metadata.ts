@@ -19,6 +19,17 @@ export function publicPageMetadata({
     title: { absolute: branded },
     description,
     alternates: { canonical: path },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
       type, title: branded, description, url: path, siteName: SEO_BRAND_NAME,
       locale: "en_IN", images: [{ url: image, alt: title }],

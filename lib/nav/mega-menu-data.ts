@@ -553,6 +553,42 @@ export const MEGA_MENU: MegaMenuItem[] = [
     },
   },
   {
+    id: "vidyora-ai",
+    label: "Vidyora AI",
+    href: "/vidyora-ai/",
+    layout: "links",
+    sidebar: ["Workspace", "Listing tools"],
+    links: [
+      { label: "Open Vidyora AI", href: "/vidyora-ai/", image: "/brand/gift-packaging.jpg" },
+      { label: "Add product with AI", href: "/vidyora-ai/#add", image: IMG.pendant },
+      { label: "Master catalogue", href: "/vidyora-ai/#catalogue", image: IMG.earrings },
+      { label: "Export centre", href: "/vidyora-ai/#listing", image: IMG.bracelet },
+    ],
+    banner: {
+      title: "Vidyora AI",
+      subtitle: "Upload once. Map once. Sell everywhere.",
+      href: "/vidyora-ai/",
+      thumbs: ["/brand/gift-packaging.jpg", IMG.pendant, IMG.earrings],
+    },
+    promo: {
+      image: "/brand/gift-packaging.jpg",
+      title: "Photo to marketplace listing",
+      cta: "Open studio",
+      href: "/vidyora-ai/#add",
+    },
+    panels: {
+      "Listing tools": {
+        kind: "links",
+        items: [
+          { label: "Bulk import", href: "/vidyora-ai/#import", image: IMG.hoop },
+          { label: "Templates & mapping", href: "/vidyora-ai/#templates", image: IMG.bracelet },
+          { label: "Image library", href: "/vidyora-ai/#library", image: IMG.pearl },
+          { label: "AI content studio", href: "/vidyora-ai/#content", image: IMG.pendant },
+        ],
+      },
+    },
+  },
+  {
     id: "under50k",
     label: "Under 50K",
     href: shopHref({ maxPrice: "50000", collection: "Under 50K" }),

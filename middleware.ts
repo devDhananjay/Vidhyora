@@ -8,6 +8,7 @@ import {
   isSellerAdmin,
 } from "@/lib/roles";
 import { safeCallbackPath } from "@/lib/auth/callback-url";
+import { sanitizeVidyoraAiNext } from "@/lib/vidyora-ai/entry";
 
 const { auth } = NextAuth(authConfig);
 
@@ -82,6 +83,19 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
+  // Vidyora AI shell: guests must sign in on the storefront first (then SSO).
+  const isVidyoraAiShell =
+    pathname === "/vidyora-ai" || pathname === "/vidyora-ai/";
+  if (isVidyoraAiShell && !session?.user) {
+    const next = sanitizeVidyoraAiNext(request.nextUrl.searchParams.get("next"));
+    const ssoPath = next
+      ? `/api/vidyora-ai/sso?next=${encodeURIComponent(next)}`
+      : "/api/vidyora-ai/sso";
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("callbackUrl", ssoPath);
+    return NextResponse.redirect(loginUrl);
+  }
+
   return NextResponse.next();
 }
 
@@ -92,6 +106,8 @@ export const config = {
     "/account/:path*",
     "/orders/:path*",
     "/checkout/:path*",
+    "/vidyora-ai",
+    "/vidyora-ai/",
     "/login",
     "/register",
     "/seller/register",

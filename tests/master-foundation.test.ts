@@ -46,7 +46,7 @@ test("sitemap XML escapes URLs and dates only entries with supported timestamps"
   ]);
   assert.match(xml, /a\.png\?v=1&amp;width=640/);
   assert.equal(xml.match(/<lastmod>/g)?.length, 1);
-  assert.match(xml, /2026-12-13T08:00:00\.000Z/);
+  assert.match(xml, /<lastmod>2026-12-13<\/lastmod>/);
   assert.match(buildSitemapIndexXml(["https://vidyora.co.in/sitemap-products-1.xml"]), /<sitemapindex/);
 });
 

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 PEM="${PEM:-/Users/meondev/Downloads/content.pem}"
-HOST="${HOST:-ec2-user@52.66.204.66}"
+HOST="${HOST:-ec2-user@3.7.13.124}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SSH=(ssh -F /dev/null -i "$PEM" -o StrictHostKeyChecking=no -o IdentitiesOnly=yes)
 

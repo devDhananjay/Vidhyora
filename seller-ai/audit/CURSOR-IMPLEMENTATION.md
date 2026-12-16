@@ -1,0 +1,35 @@
+# Vidyora AI implementation brief for Cursor
+
+Work in `seller-ai/`. Read [the audit](AUDIT.md), `../TESTING.md`, `../MARKETPLACE_MAPPING.md`, and the relevant tests before editing. Start with production-safe usability and data correctness, then test a single seller/category per marketplace. Keep the existing Vidyora brand and typography. Reuse the current master catalogue, attribute provenance, template revisions, marketplace QC receipts, and queue.
+
+## 1. Restore clean entry and approval
+
+- Resolve the initial workspace request and account capabilities before routing. Keep ordinary storefront SSO, standalone staging login and invited/recovery workflows working, including direct links to an existing draft. Avoid re-rendering on an expected unauthenticated bootstrap response.
+- Use one accessible error summary that links to the field and lists blockers by label. Keep existing required-field and portal validation checks. An optional unverified AI field can remain a suggestion outside the approved/exported data. Keep explicit conflicts visible and preserve audit history.
+- Present category and type as distinct controls with descriptive labels. In the AI drawer let a seller answer an empty field, change the suggested type, remove or replace a photo, and return to the saved draft. Enforce factual fields at the server. Keep measurement, composition, origin, manufacturer/packer, tax classification and compliance claims blank or quarantined until seller-verified evidence is provided. No bulk confirmation for those fields.
+- Bring the browser smoke suite in sync with the current UI. Exercise the actual HTTP outcomes and field values before relying on a toast.
+
+**Acceptance:** Fresh supported-browser staging visits show test sign-in without a storefront hop. Production sign-in reaches the canonical Vidyora storefront. Direct links preserve their destination after sign-in. A simple test listing can be approved after confirming the required facts, while an unverified optional suggestion stays out of the export. A missing ring size can be answered from the review screen, with persistence after reload. Failed analysis keeps drafts/photos; retry consumes at most one credits reservation for the same idempotency key.
+
+## 2. Make the first listing flow discoverable
+
+- Dashboard primary action **Add products** with Photos, Excel/CSV and Manual entry. Show one resumption action for the latest unfinished batch or product. Group plan, usage, templates, stock and admin under secondary navigation. On phone, use a compact menu and keep the current main action visible. Preserve URLs and keyboard use.
+- One task sequence for **Add → Review → Choose marketplaces → Fix issues → Preview/export → Track**. Select one or more channels from the same approved set. In review, group duplicate blockers, preserve approved values and allow safe channel-scoped defaults, inline corrections and preview of the exact exported row. Save step and selection through refresh/back. Statuses include Draft, Needs input, Ready to export, Exported, Submitted, QC failed, QC passed and Live confirmed. Only evidence may set the last three.
+- Surface each channel's enablement, versioned category template and available delivery mode at selection. Add template import preview with example-row, header-row, unmapped-field and duplicate-SKU reporting. Make user-defined column binding available for all supported master fields. Offer dry-run Skip/Update for existing SKUs with per-field diffs and version-aware writes. Apply confirmed updates only and supply rejected rows with reasons.
+
+**Acceptance:** Five first-time sellers from the target segment complete a synthetic photos-to-file task, at least four without assistance. From a clean dashboard, a seller reaches the AI photo picker in at most two primary actions. A 390px screen can complete the task with no document-level horizontal scrolling. In a 4-channel review, changing one channel's field does not mutate the others. A failed QC row jumps to the matching verified SKU/field. Approved rows and previous submissions remain intact on correction or retry.
+
+## 3. Support repeatable bulk work and safer SaaS operations
+
+- Add a resumable import run with validated chunk boundaries, limits per plan, progress counters, bounded concurrency, stable row identities, errors workbook and retry failed rows. Keep manual upload size/row safeguards and marketplace row caps. Add edit/audit attribution and idempotency for imports, jobs, billing and remote writes.
+- Benchmark 1k and 10k products with variant rows, images and two active workspaces. Profile search and deep pagination on representative data. Prefer indexed search and cursor pagination where profiling justifies them. Keep auth and private catalogue responses uncached. Fingerprint public static files and serve immutable versions. Use minimal polling/conditional requests.
+- Add observability and backup restore rehearsal. Make editor/owner capabilities explicit per route and scope output downloads, jobs, reports and attachments to the workspace. Check reverse-proxy handling and dedicated email authentication/recovery before sales launch. Billing must follow signed provider events and reconciliation.
+- Keep SQLite while measured write concurrency is within goals. Plan Postgres and object storage with parity, restore/rollback, permission review and tenant checks before horizontal workers.
+
+**Acceptance:** Test-environment targets for approval are p95 catalogue API ≤300ms with 10k products and 10 concurrent testers, first import acknowledgement ≤2s, 10k text rows processed asynchronously in ≤120s, and no missing/duplicate successful rows after a worker restart in the middle. UI progress remains usable while processing. Billing checks cover successful payment, duplicate delivery and reconciliation in Test Mode. Independently validate restore within 60 minutes and record measured recovery point. Establish separate targets for AI/image workloads based on a measured baseline.
+
+## Protect the existing jewellery application
+
+- Production storefront, live inventory, seller listings and customer charges require separate release steps. Use synthetic products, an isolated DB, staging credentials and mocked integrations for development. Keep real seller files read-only and out of demo packs. Keep real identifiers and secrets out of commits, logs and fixtures.
+- Work from a separate branch/worktree once the concurrent storefront changes are identified. Do not run broad formatters or migrations against the repository root. Scope storefront changes to an agreed SSO contract if needed, add compatibility and redirect tests, and run its existing suite before deploying such a change.
+- Validate backup and rollback before any deploy. Verify the same route, category and template versions on staging. Promote only with production catalogue integrity checks and an explicit change summary. Seller panel acceptance and shopper-visible confirmation are per SKU and channel. Keep live writes disabled for channels without documented and approved access.

@@ -41,8 +41,8 @@ import {
   generateWebSiteStructuredData,
 } from "@/lib/structured-data";
 import { getSiteSettings } from "@/lib/content/get-site-settings";
-import { getCartLinesForPlp } from "@/actions/cart/get-cart";
 import type { ReactNode } from "react";
+import type { CartPlpLine } from "@/actions/cart/get-cart";
 import {
   APP_DESCRIPTION,
   APP_NAME,
@@ -94,9 +94,9 @@ const ASSURANCE_ICONS = [Hammer, HeartHandshake, Gem] as const;
 const EXCHANGE_ICONS = [RefreshCcw, Shield, Sparkles, Award] as const;
 
 async function getHomepageProductData() {
-  const [catalog, cartLines, badgeSets] = await Promise.all([
+  // Avoid cart/session cookie reads here so the homepage stays crawl-friendly.
+  const [catalog, badgeSets] = await Promise.all([
     getInStockHomepageCatalog(72),
-    getCartLinesForPlp(),
     getProductBadgeSets(),
   ]);
 
@@ -104,7 +104,7 @@ async function getHomepageProductData() {
 
   return {
     catalog,
-    cartLines,
+    cartLines: [] as CartPlpLine[],
     products: featured.map((p) => ({
       id: p.id,
       name: p.name,

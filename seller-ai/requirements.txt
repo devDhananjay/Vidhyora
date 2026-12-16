@@ -1,0 +1,8 @@
+Flask>=3.1,<4
+gunicorn>=26.2,<27
+Pillow>=12.2,<14
+openpyxl==3.1.5
+xlrd==2.0.2
+defusedxml==0.7.1
+lxml>=6.1,<7
+pypdf>=6.18,<7

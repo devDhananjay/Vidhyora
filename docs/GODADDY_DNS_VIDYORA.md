@@ -1,6 +1,6 @@
 # Point vidyora.co.in to EC2
 
-Server IP: `52.66.204.66`
+Server IP: `3.7.13.124`
 
 ## GoDaddy steps
 
@@ -10,8 +10,8 @@ Server IP: `52.66.204.66`
 
 | Type | Name | Value | TTL |
 |------|------|-------|-----|
-| A | `@` | `52.66.204.66` | 600 |
-| A | `www` | `52.66.204.66` | 600 |
+| A | `@` | `3.7.13.124` | 600 |
+| A | `www` | `3.7.13.124` | 600 |
 
 4. Delete old A records pointing to `3.33.130.190` / `15.197.148.33`
 5. Save, wait 2–10 minutes

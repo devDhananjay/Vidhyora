@@ -100,10 +100,22 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [{
-      source: "/sitemap-:section(products|categories|blog|collections|tools|pages)-:part(\\d+).xml",
-      destination: "/sitemaps/:section/:part",
-    }];
+    const vidyoraAi =
+      process.env.VIDYORA_AI_ORIGIN?.replace(/\/$/, "") || "http://127.0.0.1:5071";
+    return [
+      {
+        source: "/sitemap-:section(products|categories|blog|collections|tools|pages)-:part(\\d+).xml",
+        destination: "/sitemaps/:section/:part",
+      },
+      {
+        source: "/vidyora-ai",
+        destination: `${vidyoraAi}/vidyora-ai/`,
+      },
+      {
+        source: "/vidyora-ai/:path*",
+        destination: `${vidyoraAi}/vidyora-ai/:path*`,
+      },
+    ];
   },
   async redirects() {
     return [

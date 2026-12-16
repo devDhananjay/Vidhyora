@@ -39,7 +39,9 @@ type SitemapEntry = {
 };
 
 function publicUrl(path: string) {
-  return new URL(path, getSiteUrl()).href;
+  // Keep homepage canonical aligned with metadata (`https://vidyora.co.in`, no trailing slash).
+  if (path === "/" || path === "") return getSiteUrl().replace(/\/$/, "");
+  return new URL(path, `${getSiteUrl().replace(/\/$/, "")}/`).href;
 }
 
 function cleanImageUrl(value: string | null) {
@@ -92,10 +94,12 @@ export async function getSitemapCounts() {
 
 export async function getSitemapShards() {
   const counts = await getSitemapCounts();
+  const stamped = new Date();
   return Object.entries(counts).flatMap(([section, total]) => (
-    Array.from({ length: Math.ceil(total / SHARD_SIZE) }, (_, i) => (
-      publicUrl(`/sitemap-${section}-${i + 1}.xml`)
-    ))
+    Array.from({ length: Math.ceil(total / SHARD_SIZE) }, (_, i) => ({
+      url: publicUrl(`/sitemap-${section}-${i + 1}.xml`),
+      lastModified: stamped,
+    }))
   ));
 }
 

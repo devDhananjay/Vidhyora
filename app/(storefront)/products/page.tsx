@@ -26,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
       description: "Browse earrings, rings, necklaces, bracelets and bangles for everyday wear and gifting at VIDYORA.",
       path: seo.path,
     }),
-    robots: seo.robots,
+    ...(seo.robots ? { robots: seo.robots } : {}),
   };
 }
 

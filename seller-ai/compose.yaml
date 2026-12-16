@@ -1,0 +1,23 @@
+name: vidyora-ai
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      SELLER_AI_DB: /data/vidyora-ai.sqlite3
+    ports:
+      - "127.0.0.1:5071:5071"
+    volumes:
+      - catalogue:/data
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["python", "-m", "flask", "--app", "seller_ai.app", "worker"]
+    env_file: .env
+    environment:
+      SELLER_AI_DB: /data/vidyora-ai.sqlite3
+    volumes:
+      - catalogue:/data
+    restart: unless-stopped
+volumes:
+  catalogue:
